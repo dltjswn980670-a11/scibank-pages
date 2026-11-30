@@ -396,9 +396,9 @@ nav.tabs{display:flex;background:var(--card);border-top:1px solid var(--line);pa
 @keyframes wslR{from{transform:translateX(-40px);opacity:.2}to{transform:none;opacity:1}}
 .wtabs button{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 13px;font:inherit;font-size:13px;font-weight:700;color:var(--muted)}
 .wtabs button[aria-selected="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
-.wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:8px;align-content:start;min-height:150px}
+.wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));grid-auto-rows:max-content;gap:8px;align-content:start;min-height:150px}
 .wgrid .wi{position:relative;aspect-ratio:1;border:1.5px solid var(--line);border-radius:14px;background:linear-gradient(var(--sky),var(--sky2));padding:3px;display:grid;place-items:center;overflow:hidden}
-.wgrid .wi img{width:100%;height:100%;image-rendering:pixelated;object-fit:contain}
+.wgrid .wi img{position:absolute;inset:3px;width:calc(100% - 6px);height:calc(100% - 6px);image-rendering:pixelated;object-fit:contain}
 .wgrid .wi[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent)}
 .wgrid .wi:disabled{opacity:.42;cursor:default}
 .wgrid .wi .lk{position:absolute;right:3px;bottom:3px;width:16px;height:16px;border-radius:50%;background:rgba(30,30,40,.75);display:grid;place-items:center}
@@ -1352,17 +1352,17 @@ const PETS=[
   {id:'sparrow',n:'참새',k:'sparrow',b:'#a5723f',d:'#5e3e22',l:'#efe3c8',e:'#1f1a17',f:'#c09060'},
   {id:'eowl',n:'부엉이',k:'owl',b:'#a06a3a',d:'#5e3a1c',l:'#e6c896',e:'#f28a20',f:'#7a5230'},
   /* 히든 펫: 도감 영역을 모두 채우면 하나씩 (얻기 전에는 옷장에 안 보임) */
-  {id:'haetae',n:'해태',k:'dog',hid:'sub',b:'#5ab0a0',d:'#2a7a6a',l:'#bfe8dc',e:'#1f1a17'},
+  {id:'haetae',n:'해태',k:'dog',hid:'sub',b:'#5cc0a8',d:'#2f6fb0',l:'#d8f4ea',e:'#1f1a17',f:'#3a8a7a'},
   {id:'bonghwang',n:'봉황',k:'sparrow',hid:'plant',b:'#f2c230',d:'#e8452e',l:'#ffe8a0',e:'#1f1a17',f:'#c8961a'},
-  {id:'girin',n:'기린',k:'dog',hid:'animal',b:'#e8c060',d:'#c89030',l:'#fff0c0',e:'#1f1a17'},
+  {id:'girin',n:'기린',k:'dog',hid:'animal',b:'#f0c860',d:'#c8843a',l:'#fff2c8',e:'#1f1a17',o:'#4cc0b0'},
   {id:'yong',n:'용',k:'dragon',hid:'paleo',b:'#3aa66a',d:'#2a7a4a',l:'#c8e8a0',e:'#1f1a17',f:'#2a7a4a'},
   {id:'baekho',n:'백호',k:'cat',hid:'mount',b:'#f4f4f0',d:'#2a2a30',l:'#ffffff',e:'#3aa0e0'},
-  {id:'byeoljubu',n:'별주부',k:'turtle',hid:'coral',b:'#8ac46a',d:'#4e7a3a',l:'#d8e8a0',e:'#1f1a17',f:'#6aa84a'},
-  {id:'bulgasari',n:'불가사리',k:'dog',hid:'rock',b:'#8a929c',d:'#5a626c',l:'#b8c0c8',e:'#ff6a3a'},
+  {id:'byeoljubu',n:'별주부',k:'turtle',hid:'coral',b:'#8ac46a',d:'#4e7a3a',l:'#c8e08a',e:'#1f1a17',f:'#6aa84a'},
+  {id:'bulgasari',n:'불가사리',k:'dog',hid:'rock',b:'#8a929c',d:'#4e5660',l:'#c0c8d0',e:'#1f1a17',o:'#ff8a3a'},
   {id:'gumiho',n:'구미호',k:'dog',hid:'gem',b:'#f8f4ee',d:'#f0a060',l:'#ffffff',e:'#d84a6a'},
   {id:'jujak',n:'주작',k:'sparrow',hid:'terrain',b:'#e8452e',d:'#ff9a3d',l:'#ffd080',e:'#1f1a17',f:'#a8301e'},
-  {id:'samjogo',n:'삼족오',k:'sparrow',hid:'tile',b:'#2e2b2e',d:'#1e1b1e',l:'#4a464a',e:'#f2c230',f:'#f2c230'},
-  {id:'hyeonmu',n:'현무',k:'turtle',hid:'river',b:'#4a6a7a',d:'#1e2e3a',l:'#8aa8b8',e:'#ffd34d',f:'#2e4250'}
+  {id:'samjogo',n:'삼족오',k:'sparrow',hid:'tile',b:'#2e2b36',d:'#3e3a4c',l:'#55516a',e:'#f2c230',f:'#f2c230'},
+  {id:'hyeonmu',n:'현무',k:'turtle',hid:'river',b:'#4a6a7a',d:'#24384a',l:'#8aa8b8',e:'#ffd34d',f:'#2e4250',o:'#4aa070'}
 ];
 /* 도감 영역 → 히든 펫 */
 const HID_PET={};PETS.forEach(p=>{if(p.hid)HID_PET[p.hid]=p.id;});
@@ -1907,6 +1907,34 @@ const PET_FX={
   bonghwang:[[7,2,'G'],[8,1,'G'],[8,2,'c']],jujak:[[7,2,'y'],[8,1,'c'],[8,2,'y']],
   haetae:[[7,-1,'G'],[8,-1,'G']]
 };
+/* 히든 펫 전용 그림 (옆모습 PET_TI 18칸 너비·정면 PET_FI 16칸 너비) · o·m = 펫마다 덧색 */
+const PET_TI={
+  haetae:["....GG............","...dGGd...........","..ddbbbdd.........",".ddbbbbbdd........",".dbkwbbbbd.....dd.","ddbkkbbbbdd...d..d","dlllbbbbbdd...dd..","Klllrbbbbbbbbbbd..",".lttlbbbbbbbbbb...","..dGGbbbbbbbbbb...","...lllllllllbbb...","....bb.bb..bb.bb..","....ff.ff..ff.ff.."],
+  bonghwang:["...c..............","..cGc.............","...bbbb...........","..bbbbbb..........",".ybkwbbbb.........","yybkkbddddd.......","...lbbddddddd.....","...llbbdddddbmm...","....llbbbbbbbbomm.",".....llbbbbb..oo.m","......f.f....cc..o","......f.f.....c..."],
+  girin:["..G.G.............","..GoG.............",".oobbo............","oobkwbo...........","oobkkbbo..........",".blllbbo......o...","Kllllbbbo....oo...",".lttlbbbbbbbbbo...","...lbbdbbdbbbb....","...lbbbbbdbbdb....","....llllllllll....","....bb.bb..bb.bb..","....KK.KK..KK.KK.."],
+  yong:["..G.G.............","..GbG.............",".bbbbb............","bbkwbbb...........","bbkkbbbd..........","lllbbbbdd...G.G...","Kllybbdddd.bbbbb..",".ly.lbbddddbbbG...","..y..lbbbbbbbG....",".....lllbbbbG.....","......llbbb.......","......f..f........"],
+  baekho:[".b...b............","bib.bib...........","bdbdbdb.........dd","bKkbKkb.........b.","bkbbkbb........b..","rbbnbbr.........b.",".blllbdbbdbbdbbb..","..lllbdbbdbbdbbb..","....lbbbbbbbbbbb..","....lllllllllllb..",".....llllllllll...","....b.b.....b.b...","....f.f.....f.f..."],
+  byeoljubu:["..................","..KKK.............",".KKKKK............","..bbb...ddddd.....",".bbbbb.dlddddd....","bkwbbbddddlddddd..","bkkbbbdlddddddld..","rbbbbbddddlddddd..",".bbbbblllllllllbb.","..bb.bb.....bb.bb.","..ff.ff.....ff.ff."],
+  bulgasari:["..K.K.K.K.........",".KbKbKbKbK........",".bbbbbbbbbK.......","bbowbbbbbbK.......","bbbbbbbbbbbK....K.","bbbbbbbbbbbKKKKK.K","bb.lbbbbbbbbbbbK..",".bb.lbbbbbbbbbbK..","..bb.lbbbbbbbbbK..","...b..llllllllll..","......KK.KK.KK.KK."],
+  gumiho:[".b..b.............",".bi.bi......y..y..",".bbcbb.....yby.yby","bbkbbb....ybbbybbb","lbbbbbb...bbbbbbbb","Klllbbb..bbbbbbbbb","..llbbbbbbbbbbbbb.","...lbbbbbbbbbbbb..","...lbbbbbbbbbb....","....llllllllll....","....bb.bb.bb.bb...","....ff.ff.ff.ff..."],
+  jujak:["..y.y.............","...yy.............","...bbbb...........","..bbbbbb..........",".Gbkwbbbb.........","GGbkkbddddd.......","...lbbddddddd.....","...llbbdddddby....","....llbbbbbbbbyyc.",".....llbbbbb.yc.yc","......f.f.....y..y","......f.f........."],
+  samjogo:["..................","...GGGG...........","..GbbbbG..........",".GbbbbbbG.........","yGbkbbbbbG........","yybbbbdddddG......","..Gbbddddddd......","...bbbdddddbbb....","....bbbbbbbb.bbb..",".....bbbbbb....b..","......f.f.f.......","......f.f.f......."],
+  hyeonmu:["...........oo.....","..........okko....","..........ooo.....","...bbb..ddddoo....","..bbbbddlddldoo...","bkwbbbdddlllddo...","bkkbbbdlddddldo...","bbbbbbdddlddddo...",".bbbbllllllllllbo.","..bb.bb.....bb.oo.","..ff.ff.....ff...."]
+};
+const PET_FI={
+  haetae:["......GG........",".....dGGd.......","...dddbbbbddd...","..ddbbbbbbbbdd..",".ddbwkbbbbwkbdd.",".ddbkkbbbbkkbdd.","dddrbllllllbrddd","ddd.bllKKllb.ddd",".dd.bllttllb.dd.","....bbbGGbbb....","..bbbbbGGbbbbb..",".bbbbllllllbbbb.",".bbbbllllllbbbb.","..bbbbllllbbbb.."],
+  bonghwang:[".......c........","......cGc.......",".......G........",".....bbbbbb.....","....bbbbbbbb....","....bwkbbwkb....","d...bkkyykkb...d","dd.rbbbyybbbr.dd","ddbbllllllllbbdd","ddbllllllllllbdd",".dbllllllllllbd.","..bbllllllllbb..","...mobbbbbbom...","..m.o.cbbc.o.m.."],
+  girin:["....G......G....","....Go....oG....","....oobbbboo....","...obbbbbbbbo...","..obwkbbbbwkbo..","..obkkbbbbkkbo..","..orbbllllbbro..","...obllKKllbo...","....bllttllb....",".....bbbbbb.....","...bbdbbbbdbb...","..bbbllllllbbb..","..bdbllllllbdb..","...bbbllllbbb..."],
+  yong:["...G........G...","...Gb......bG...","...bbbbbbbbbb...","..bbbbbbbbbbbb..","..bbwkbbbbwkbb..","..bbkkbbbbkkbb..","y.rbbbbnnbbbbr.y","dyd.bbllllbb.dyd","ddd.bllllllb.ddd","dddbbllllllbbddd",".ddbbllllllbbdd.","...bbllllllbb...","....bbllllbb....",".....bbbbbb....."],
+  baekho:["..b..........b..","..bb........bb..","..bib......bib..","..bbbbdddddbbb..",".bbbbbbbdbbbbbb.",".dbKkbbdddbKkbd.",".dbkkbbbbbbkkbd.",".rbbbbbnnbbbbbr.",".dbbbbllllbbbbd.","..bbbbbbbbbbbb..",".bdbbllllllbbdb.","bbdbllllllllbdbb","bbdbllllllllbdbb",".bbbbllllllbbbb."],
+  byeoljubu:["......KKKK......",".....KKKKKK.....","....KKKKKKKK....",".....bbbbbb.....","....bbbbbbbb....","....bwkbbwkb....","....bkkbbkkb....","....rbbttbbr....","..ddddbbbbdddd..",".ddldddllddddld.",".dddldddddddlddd","..llllllllllll..","...bb......bb..."],
+  bulgasari:["..K..K..K..K....",".KbKKbKKbKKbK...","..bbbbbbbbbbbb..",".bbbbbbbbbbbbbb.",".bbowbbbbbbowbb.",".bbookbbbbookbb.",".bbbbbbbbbbbbbb.","..bbbbbbbbbbbb..","......bbbb......","..bbbbbbbbbbbb..",".dbbbllbbllbbbd.","dbbbllllllllbbbd","dbbbllllllllbbbd",".dbbbllllllbbbd."],
+  gumiho:["...b........b...","..bib......bib..","..biibbbbbbiib..","y.bbbbbcbbbbbb.y","yb.bkkbbbbkkb.by","ybbbbkbbbbkbbbby","ybb.bbllllbb.bby",".bb..blKKlb..bb.","..y...llll...y..","...bbbbbbbbbb...","..bbbllllllbbb..",".bbbllllllllbbb.",".bbbllllllllbbb.","..bbbllllllbbb.."],
+  jujak:["......y.y.......",".......yy.......","......yy........",".....bbbbbb.....","....bbbbbbbb....","....bwkbbwkb....","d...bkkGGkkb...d","dd.rbbbGGbbbr.dd","ddbbllllllllbbdd","ddbllllllllllbdd",".dbllllllllllbd.","..bbllllllllbb..","...ybbbbbbbby...","..y.c.y..y.c.y.."],
+  samjogo:[".....GGGGGG.....","....GbbbbbbG....","...GbbbbbbbbG...","...GbkbbbbkbG...","...GbbbyybbbG...","d...GbbyybbG...d","dd.bbbbbbbbbb.dd","ddbbbllllllbbbdd","ddbbllllllllbbdd",".dbbllllllllbbd.","..bbbllllllbbb..","...bbbbbbbbbb...","......bbbb......"],
+  hyeonmu:["......oooo......",".....okwwko.....","......oooo......",".......oo.......",".....bbbbbb.....","....bwkbbwkb....","....bkkbbkkb....","..ddddbbbbdddd..",".ddldddoooddddld",".dddldddddddlddd","..llllllllllll..","...bb......bb..."]
+};
+const fitRow=(r,w)=>(r+'.'.repeat(w)).slice(0,w);
 /* 날갯짓: 날개(d) 칸을 위로 옮기고 빈 자리는 몸색으로 */
 function flapGrid(grid,test,dx,dy){const mv=[];grid.forEach((row,y)=>row.forEach((c,x)=>{if(c==='d'&&test(x,y))mv.push([x,y]);}));
   mv.forEach(([x,y])=>grid[y][x]=(x===0||x===row0len(grid)-1)?'.':'b');mv.forEach(([x,y])=>{const Y=y+dy,X=x+dx;if(Y>=0&&grid[Y])grid[Y][X]='d';});}
@@ -1914,8 +1942,8 @@ const row0len=g=>g[0].length;
 const pfCache={},PF_W=18,PF_H=19;
 function petFront(id,hat,step){const key=id+'|'+hat+'|'+step;if(pfCache[key])return pfCache[key];const p=PETS.find(x=>x.id===id);
   const cv=document.createElement('canvas');cv.width=PF_W;cv.height=PF_H;const g=cv.getContext('2d');
-  const pal={b:p.b,d:p.d,l:p.l||shade(p.b,28),k:p.e,w:'#ffffff',n:'#ff8fa3',K:'#1f1a17',i:'#ffb3c4',r:'#ff9fb0',f:p.f||shade(p.b,-22),t:'#ff6f8a',c:'#e0443a',G:'#f2c230',y:'#f5a623'};
-  const grid=PET_F[p.k].map(r=>r.split(''));(PET_FX[id]||[]).forEach(([x,y,c])=>{if(y<0)(grid[-1]=grid[-1]||[])[x]=c;else if(grid[y])grid[y][x]=c;});
+  const pal={b:p.b,d:p.d,l:p.l||shade(p.b,28),k:p.e,w:'#ffffff',n:'#ff8fa3',K:'#1f1a17',i:'#ffb3c4',r:'#ff9fb0',f:p.f||shade(p.b,-22),t:'#ff6f8a',c:'#e0443a',G:'#f2c230',y:'#f5a623',o:p.o||'#3aa0e0',m:p.m||'#7cc75a'};
+  const own=PET_FI[id];const grid=(own?own.map(r=>fitRow(r,16)):PET_F[p.k]).map(r=>r.split(''));if(!own)(PET_FX[id]||[]).forEach(([x,y,c])=>{if(y<0)(grid[-1]=grid[-1]||[])[x]=c;else if(grid[y])grid[y][x]=c;});
   const fly=PET_FLY[p.k],up=step%2===1;if(fly&&up)flapGrid(grid,(x,y)=>y>=5&&y<=10&&(x<=1||x>=14),0,-3);
   const ox=1,oy=up?2:3,put=(x,y,c)=>{if(c){g.fillStyle=c;g.fillRect(x+ox,y+oy,1,1);}};
   if(grid[-1])grid[-1].forEach((c,x)=>put(x,-1,pal[c]));grid.forEach((row,y)=>row.forEach((c,x)=>put(x,y,pal[c])));
@@ -1963,9 +1991,9 @@ function fatPet(G){if(G.length>=14)return;let bi=-1,bw=0;for(let y=4;y<G.length-
   const a=xs[0],b=xs[xs.length-1],up=G[bi+1];if(a>0&&up[a-1]!=='.'&&r[a-1]==='.')r[a-1]=up[a-1];if(b<r.length-1&&up[b+1]!=='.'&&r[b+1]==='.')r[b+1]=up[b+1];}
 function petSpr(id,hat,fr){fr=fr?1:0;const key=id+'|'+hat+'|'+fr;if(psCache[key])return psCache[key];const p=PETS.find(x=>x.id===id);
   const cv=document.createElement('canvas');cv.width=PET_W;cv.height=PET_H;const g=cv.getContext('2d');
-  const lt=p.l||shade(p.b,28),pal={b:p.b,d:p.d,l:lt,k:p.e,w:'#ffffff',n:'#ff8fa3',K:'#1f1a17',i:'#ffb3c4',r:'#ff9fb0',f:p.f||shade(p.b,-22),t:'#ff6f8a',c:'#e0443a',G:'#f2c230',y:'#f5a623'};
-  const grid=PET_T[p.k].map(r=>r.split(''));(PET_X[id]||[]).forEach(([x,y,c])=>{if(y<0){(grid[-1]=grid[-1]||[])[x]=c;}else if(grid[y])grid[y][x]=c;});
-  fatPet(grid);
+  const lt=p.l||shade(p.b,28),pal={b:p.b,d:p.d,l:lt,k:p.e,w:'#ffffff',n:'#ff8fa3',K:'#1f1a17',i:'#ffb3c4',r:'#ff9fb0',f:p.f||shade(p.b,-22),t:'#ff6f8a',c:'#e0443a',G:'#f2c230',y:'#f5a623',o:p.o||'#3aa0e0',m:p.m||'#7cc75a'};
+  const own=PET_TI[id];const grid=(own?own.map(r=>fitRow(r,18)):PET_T[p.k]).map(r=>r.split(''));
+  if(!own){(PET_X[id]||[]).forEach(([x,y,c])=>{if(y<0){(grid[-1]=grid[-1]||[])[x]=c;}else if(grid[y])grid[y][x]=c;});fatPet(grid);}
   if(PET_FLY[p.k]&&fr)flapGrid(grid,(x,y)=>y>=5&&y<=9&&x>=5&&x<=12,1,-4);
   const draw=(row,y)=>{for(let x=0;x<row.length;x++){const c=pal[row[x]];if(c){g.fillStyle=c;g.fillRect(x+1,y+3,1,1);}}};
   if(grid[-1])draw(grid[-1],-1);grid.forEach(draw);
