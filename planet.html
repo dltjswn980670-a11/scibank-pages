@@ -74,6 +74,12 @@ nav.tabs{display:flex;background:var(--card);border-top:1px solid var(--line);pa
 .knob{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:#fff;box-shadow:0 3px 0 rgba(0,0,0,.25)}
 .hatk{position:absolute;right:max(20px,env(safe-area-inset-right,0px));bottom:30px;width:96px;height:96px;border-radius:50%;border:3px solid #7a2a20;background:#e0553d;color:#fff;font-family:var(--display);font-size:20px;box-shadow:0 5px 0 #7a2a20;touch-action:none}
 .hatk:active{transform:translateY(3px);box-shadow:0 2px 0 #7a2a20}
+.hkeys{display:none;position:absolute;left:50%;bottom:16px;transform:translateX(-50%);background:rgba(40,24,30,.72);color:#fff;border-radius:999px;padding:6px 14px;font-size:14px;white-space:nowrap;pointer-events:none}
+.hkeys b{color:#ffe08a}
+.hauto{position:absolute;right:max(12px,env(safe-area-inset-right,0px));top:52px;background:rgba(40,24,30,.72);color:#fff;border:2px solid rgba(255,255,255,.5);border-radius:999px;padding:6px 14px;font-family:var(--display);font-size:15px}
+.hauto.on,#autoMB.on{background:#3e9a52;color:#fff;border-color:#2c7a3e}
+/* PC(마우스): 조이스틱·공격 버튼 대신 방향키·스페이스바 안내 */
+@media (hover:hover) and (pointer:fine){#v-hunt .joy,#v-hunt .hatk{display:none}.hkeys{display:block}}
 .hout{position:absolute;inset:0;background:rgba(30,16,24,.7);display:grid;place-items:center;text-align:center;color:#fff;padding:20px}
 .hout h3{font-family:var(--display);font-size:24px;margin:0 0 8px}
 .hout p{margin:0;font-size:16px;line-height:1.6}
@@ -378,10 +384,16 @@ nav.tabs{display:flex;background:var(--card);border-top:1px solid var(--line);pa
 .sellist button.chg b{color:var(--accent)}
 .chleft .btn,#lookSave{width:100%;padding:11px;font-size:15px;flex:none}
 .chedit .wtabs{flex:none}
-.chedit .wgrid{flex:1;min-height:0;overflow-y:auto;padding:3px;margin:-3px}
+.chedit .wgrid{flex:1;min-height:0;overflow-y:auto;padding:3px;margin:-3px;touch-action:pan-y}
 #lookSave:disabled{opacity:.5}
 .wtabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:2px 16px}
 .wtabs::-webkit-scrollbar{display:none}
+.wnav{display:flex;align-items:center;gap:6px;flex:none}
+.wnav .wtabs{flex:1;min-width:0;margin:0;padding:2px 0}
+.wstep{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:13px;display:grid;place-items:center}
+.wgrid.slideL{animation:wslL .25s ease-out}.wgrid.slideR{animation:wslR .25s ease-out}
+@keyframes wslL{from{transform:translateX(40px);opacity:.2}to{transform:none;opacity:1}}
+@keyframes wslR{from{transform:translateX(-40px);opacity:.2}to{transform:none;opacity:1}}
 .wtabs button{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 13px;font:inherit;font-size:13px;font-weight:700;color:var(--muted)}
 .wtabs button[aria-selected="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
 .wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:8px;align-content:start;min-height:150px}
@@ -492,6 +504,16 @@ nav.tabs{display:flex;background:var(--card);border-top:1px solid var(--line);pa
 .tag{font-size:11px;border-radius:6px;padding:1px 6px;background:#eef2f7;color:#47566b}
 .k-req .tag{background:#fff0d6;color:#9a5a00}
 .k-brag .tag{background:#ffe3ec;color:#b03060}
+.post header .del+.del{margin-left:0}
+.post .pbody{white-space:pre-wrap}
+.post .pbody.fold{max-height:8.6em;overflow:hidden;-webkit-mask-image:linear-gradient(#000 60%,transparent);mask-image:linear-gradient(#000 60%,transparent)}
+.post [data-pfold]{justify-self:start;color:#b06a00;font-weight:700}
+.post.k-notice{border:2px solid #f0b429;background:#fffaeb}
+.k-notice .tag{background:#f0b429;color:#3a2a00;font-weight:700}
+.k-notice header b{color:#b06a00}
+.pedit{display:grid;gap:6px}
+.pedit textarea{width:100%;box-sizing:border-box;font:inherit;font-size:14px;border:1px solid var(--line);border-radius:10px;padding:8px;resize:vertical}
+.pedit div{display:flex;gap:6px}
 .req{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#fff8ea;border-radius:10px;padding:6px 8px;font-size:13px}
 .req>span:not(.el){flex:1;min-width:120px}
 .req .el,.inbox .el{flex:none}
@@ -543,6 +565,39 @@ nav.tabs{display:flex;background:var(--card);border-top:1px solid var(--line);pa
 .whbox{overflow-x:hidden}
 .whcols>div{min-width:0}
 .whe{color:var(--muted);font-size:12px;text-align:center;margin:8px 0}
+/* 작업대 · 집 안 */
+.wbc .el{width:22px;height:22px;font-size:11px;border-width:1px;box-shadow:none}
+.wbbody{display:grid;gap:6px;max-height:56dvh;overflow:auto;align-content:start}
+.wbnote{font-size:12px;color:var(--muted);margin:0}
+.wbr{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:12px;padding:6px 8px;background:var(--card);min-width:0}
+.wbr img{width:40px;height:40px;image-rendering:pixelated;flex:none;object-fit:contain}
+.wbr .wbi{flex:1;min-width:0;display:grid;gap:2px}
+.wbr .wbi b{font-size:14px}
+.wbr .wbi small{font-size:11px;color:var(--muted);overflow-wrap:anywhere}
+.wbr .wbc{display:flex;flex-wrap:wrap;gap:3px;align-items:center;font-size:12px}
+.wbr .wbc .lack{color:#d0403a;font-weight:700}
+.wbr button{flex:none;border:0;border-radius:10px;padding:8px 10px;background:var(--ink);color:#fff;font:inherit;font-size:13px;font-weight:700}
+.wbr button.sub{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.wbr button:disabled{opacity:.35}
+.roomo{position:fixed;inset:0;z-index:60;background:#2b2530;color:#fff;display:flex;flex-direction:column;gap:6px;padding:max(8px,env(safe-area-inset-top,0px)) max(10px,env(safe-area-inset-right,0px)) max(8px,env(safe-area-inset-bottom,0px)) max(10px,env(safe-area-inset-left,0px))}
+.roomhd{display:flex;align-items:center;gap:10px}
+.roomhd .btn{flex:none;padding:8px 12px;background:#fff;color:#222;border:0;border-radius:10px;font-weight:700}
+.roomti h2{margin:0;font-size:17px}
+.roomo .sm{font-size:12px;color:#d8cfe0;margin:0}
+.roomroof{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.roomroof .whcol{margin:0}
+.roomwrap{flex:1;min-height:0;position:relative;touch-action:none}
+.roomwrap canvas{position:absolute;inset:0;display:block}
+.roombar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px;min-height:34px}
+.roombar .txt{flex:1;min-width:0}
+.roombar button{border:0;border-radius:10px;padding:7px 12px;background:#fff;color:#222;font:inherit;font-size:13px;font-weight:700}
+.roombar button.warn{background:#e05a4a;color:#fff}
+.roomtray{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;min-height:64px}
+.roomtray .fc{flex:none;width:64px;display:grid;justify-items:center;gap:2px;border:2px solid transparent;border-radius:12px;background:rgba(255,255,255,.1);color:#fff;padding:4px 2px;font:inherit;font-size:11px;position:relative}
+.roomtray .fc[aria-pressed=true]{border-color:#ffd84a;background:rgba(255,216,74,.18)}
+.roomtray .fc img{width:40px;height:32px;object-fit:contain;image-rendering:pixelated}
+.roomtray .fc b{position:absolute;top:2px;right:4px;font-size:11px}
+.roomtray .fe{color:#d8cfe0;font-size:12px;align-self:center}
 /* 이주 행성 고르기 */
 .migc{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .migc button{display:grid;justify-items:center;gap:4px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:8px;font:inherit}
@@ -593,6 +648,9 @@ nav.tabs{display:flex;background:var(--card);border-top:1px solid var(--line);pa
 .ghost{position:fixed;left:0;top:0;z-index:50;pointer-events:none;opacity:.92}
 .ghost>*{transform:translate(-50%,-50%) scale(1.1)}
 .tico{width:28px;height:28px;vertical-align:middle;image-rendering:pixelated}
+.trnote{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:97;width:min(94vw,420px);display:flex;align-items:center;gap:8px;background:#fffaf0;color:var(--ink);border:2px solid #f08a3c;border-radius:14px;padding:8px 10px;box-shadow:0 6px 18px rgba(0,0,0,.25);font-size:14px}
+.trnote img{width:40px;height:40px;image-rendering:pixelated;flex:none}.trnote span{flex:1;min-width:0;line-height:1.35}.trnote small{display:block;color:#7a6a58}
+.trnote .go{flex:none;background:#f08a3c;color:#fff;border:0;border-radius:10px;padding:8px 10px;font:inherit;font-weight:700}.trnote .x{flex:none;background:none;border:0;font-size:20px;color:#9a8e80;padding:0 4px}
 #toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:96;background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;max-width:min(92vw,420px);text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.25);transition:opacity .2s;pointer-events:none}
 #toast.hide{opacity:0}
 /* 내 행성 크게 보기 */
@@ -609,6 +667,11 @@ nav.tabs{display:flex;background:var(--card);border-top:1px solid var(--line);pa
 .helpB{flex:none;width:32px;height:32px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);font-family:var(--display);font-size:18px;line-height:1}
 .mbox.man{gap:12px;max-height:88vh}
 .man section{display:grid;gap:4px}
+.man h4{font-size:14px;margin:8px 0 2px}
+.mtoc{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mtoc button{display:grid;gap:2px;text-align:left;padding:12px;border:1px solid var(--line);border-radius:14px;background:#fffaf0;color:var(--ink);font:inherit}
+.mtoc b{font-family:var(--display);font-size:16px}.mtoc small{font-size:12px;color:#7a6a58;line-height:1.35}
+.mpbar{display:flex;align-items:center;gap:10px}.mpbar .btn{padding:8px 12px;flex:none}.mpbar b{font-size:12px;font-weight:400;color:#7a6a58;line-height:1.35}
 .man h3{font-size:16px}
 .man p,.man li{font-size:13px;color:var(--ink);line-height:1.5}
 .man ul{margin:0;padding-left:18px}
@@ -680,7 +743,7 @@ nav.tabs{display:flex;background:var(--card);border-top:1px solid var(--line);pa
     <div class="stage" id="stage"><canvas id="mcv" aria-label="채굴장 블록"></canvas>
       <button class="bag" id="bag" aria-label="가방 열기 (끌어서 옮기기)"><img id="bagImg" alt=""><span class="cnt" id="bagCnt">0</span></button></div>
     <p class="hint">맨 아래 흙 탭: 가서 캐기 · 빈 바닥 탭: 이동 · 가방은 끌어서 옮겨요</p>
-    <div class="row mbtns"><button class="btn" id="upB">지상으로</button><button class="btn primary" id="downB" hidden>다음층으로</button></div>
+    <div class="row mbtns"><button class="btn" id="upB">지상으로</button><button class="btn" id="floorB" hidden>층 고르기</button><button class="btn" id="autoMB" hidden>자동 캐기</button><button class="btn primary" id="downB" hidden>다음층으로</button></div>
   </section>
 
   <!-- 행성 창 -->
@@ -719,7 +782,7 @@ nav.tabs{display:flex;background:var(--card);border-top:1px solid var(--line);pa
       <div id="lab-combine" class="lpane">
         <div class="lfix">
           <div class="board" id="board"><div class="bformula ph" id="bformula">원소를 여기에 놓으세요</div><div class="btokens" id="btokens"></div></div>
-          <div class="row"><button class="btn" id="clearB">비우기</button><button class="btn primary" id="makeB">물질 만들기</button></div>
+          <div class="row"><button class="btn" id="hintB">힌트</button><button class="btn" id="clearB">비우기</button><button class="btn primary" id="makeB">물질 만들기</button></div>
         </div>
         <div class="bagbox"><p class="label">원소 가방 <span>탭하거나 조합판으로 끌어 놓으세요</span></p>
           <div class="bagscroll"><div class="echips" id="labInv"></div></div></div>
@@ -781,6 +844,8 @@ nav.tabs{display:flex;background:var(--card);border-top:1px solid var(--line);pa
     <div class="hhud"><div class="hhp"><b>HP</b><div class="hbar"><i id="hHpBar"></i></div><span id="hHp">100</span></div><div class="hkill" id="hKill">사냥 0</div></div>
     <div class="joy" id="hJoy" aria-label="움직이기"><div class="knob" id="hKnob"></div></div>
     <button class="hatk" id="hAtk" aria-label="공격">공격</button>
+    <button class="hauto" id="hAuto" hidden>자동 사냥</button>
+    <div class="hkeys" id="hKeys"><b>방향키</b> 움직이기 · <b>스페이스바</b> 공격 (누르고 있으면 계속)</div>
     <div class="hout" id="hOut" hidden><div><h3>HP가 0이 되었어요</h3><p>사냥터에서 쫓겨났어요.<br><b id="hOutS">30</b>초 뒤에 다시 들어갈 수 있어요.</p></div></div>
   </section>
 
@@ -813,7 +878,7 @@ nav.tabs{display:flex;background:var(--card);border-top:1px solid var(--line);pa
         <div class="chleft"><div class="chstage" id="editStage"><canvas class="chbg" id="bgEdit" width="64" height="64" aria-hidden="true"></canvas></div><button class="btn" id="chBack">돌아가기</button></div>
         <div class="chsel"><div class="sellist" id="selList" aria-label="고른 요소"></div><button class="btn primary" id="lookSave">저장</button></div>
       </div>
-      <div class="wtabs" id="wtabs" role="tablist" aria-label="꾸미기 요소"></div>
+      <div class="wnav"><button class="wstep" id="wPrev" aria-label="이전 요소">◀</button><div class="wtabs" id="wtabs" role="tablist" aria-label="꾸미기 요소"></div><button class="wstep" id="wNext" aria-label="다음 요소">▶</button></div>
       <div class="wgrid" id="wgrid" role="tabpanel"></div>
     </div>
   </section>
@@ -855,6 +920,23 @@ nav.tabs{display:flex;background:var(--card);border-top:1px solid var(--line);pa
     <p class="sm">누르면 반대쪽 행성 창고로 옮겨져요</p>
     <div class="whcols"><div><h4 id="whHereT"></h4><div class="whlist" id="whHere"></div></div><div><h4 id="whThereT"></h4><div class="whlist" id="whThere"></div></div></div>
   </div></div></div>
+<div id="wbM" class="modal" hidden><div class="mbox whbox" role="dialog" aria-modal="true" aria-labelledby="wbT">
+  <button class="trx" id="wbX" aria-label="닫기">×</button>
+  <div class="whhead"><img id="wbImg" alt=""><div><h2 id="wbT">작업대</h2><p class="sm" id="wbHave"></p></div></div>
+  <div class="whseg" id="wbTab"><button data-wt="mat">재료</button><button data-wt="house">집</button><button data-wt="furn">가구</button></div>
+  <div class="wbbody" id="wbBody"></div></div></div>
+<div id="roomO" class="roomo" hidden role="dialog" aria-modal="true" aria-labelledby="roomT">
+  <div class="roomhd"><button class="btn" id="roomX">‹ 밖으로</button><div class="roomti"><h2 id="roomT">내 집</h2><p class="sm" id="roomSub"></p></div></div>
+  <div class="roomroof"><span class="sm">지붕 색 · 불꽃 원소 1개</span><div class="whcol" id="roomCol"></div></div>
+  <div class="roomwrap" id="roomWrap"><canvas id="roomC"></canvas></div>
+  <div class="roombar" id="roomBar"></div>
+  <div class="roomtray" id="roomTray"></div></div>
+<div id="gmM" class="modal" hidden><div class="mbox whbox" role="dialog" aria-modal="true" aria-labelledby="gmT">
+  <h2 id="gmT" style="margin:0;font-size:18px">업데이트 공지 올리기</h2>
+  <p class="sm">아래 내용을 확인하고 고친 뒤 '공지 올리기'를 누르면 캐릭터 이름 앞에 GM이 붙어 게시판 맨 위에 올라가요. 올라갈 이름: <b id="gmWho"></b>. 학생들은 로그인할 때 "업데이트가 완료되었어요. 게시판 공지글을 확인해주세요." 알림을 받아요.</p>
+  <textarea id="gmBody" maxlength="3000" rows="12" aria-label="공지 내용" style="width:100%;box-sizing:border-box;font:inherit;font-size:13px;border:1px solid var(--line);border-radius:10px;padding:8px;resize:vertical"></textarea>
+  <p class="err" id="gmErr"></p>
+  <div style="display:flex;gap:8px"><button class="btn primary big" id="gmGo" style="flex:1">공지 올리기</button><button class="btn big" id="gmLater">나중에</button></div></div></div>
 <div id="flyO" class="flyo" hidden><canvas id="flyC"></canvas></div>
 <div id="gift" class="modal gift" hidden><div class="giftbox" role="dialog" aria-modal="true" aria-labelledby="gT"><h2 id="gT"></h2>
   <button class="gcase" id="gCase" aria-label="선물 상자 열기"><canvas id="gCv" width="18" height="18"></canvas></button>
@@ -876,34 +958,49 @@ nav.tabs{display:flex;background:var(--card);border-top:1px solid var(--line);pa
 <div id="btM" class="modal" hidden style="z-index:95"><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="btT"><h2 id="btT">베타 진행 옮기기</h2><div id="btBody" class="btbody"></div></div></div>
 <div id="tutM" class="modal" hidden><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="tutT"><h2 id="tutT">튜토리얼</h2><div id="tutP"></div><div class="row" id="tutBtns"></div></div></div>
 <div id="manual" class="modal" hidden><div class="mbox man" role="dialog" aria-modal="true" aria-labelledby="manT">
-  <h2 id="manT">꾸미기 메뉴얼</h2>
+  <h2 id="manT">메뉴얼</h2>
+  <div class="mpbar" id="manBar" hidden><button class="btn" id="manBack">‹ 목차</button><b id="manPT"></b></div>
+  <div class="mtoc" id="manToc"></div>
   <button class="btn primary manTut" id="tutAgain">튜토리얼 다시 하기</button>
-  <section><h3>1. 원소 캐기</h3><p>채굴 창에서 흙을 탭하면 캐릭터가 걸어가서 캐요. 층마다 숨은 원소를 모두 찾으면 '다음층으로' 버튼이 생겨요. 채굴장은 마지막으로 있던 층이 저장돼서, 다시 들어오면 그 층에서 이어서 캘 수 있어요.</p></section>
-  <section><h3>2. 물질 만들기 (실험실 › 조합)</h3><p>위의 조합판(고정)에 아래 원소 가방의 원소를 놓고(가방은 밀어서 더 볼 수 있어요) 원자 개수를 맞춰 '물질 만들기'를 눌러요. 예: 수소 2개 + 산소 1개 → 물 H<sub>2</sub>O. 성공하면 반짝이며 분자 모형이 돌고, 도감에 없는 조합이면 펑 하고 터져요.</p></section>
-  <section><h3>도감 (실험실 › 도감)</h3><p>책이 펼쳐지면 위의 목록에서 종류를 고르고, 그림을 눌러 카드를 뽑아요. 카드에는 놓았을 때 모습, 이름과 필요한 원소, 설치 장소·특징·주변 변화가 있어요. 아직 못 찾은 것은 검은 그림이고, 누르면 힌트가 나와요.</p></section>
-  <section><h3>3. 생명체 조건</h3><p>행성에 생명체를 놓으려면 조건 5가지가 필요해요. 조건은 정해진 순서대로 하나씩 채워지고, 아직 못 채운 조건은 ?로 보여요. 물질은 순서와 상관없이 언제든 만들 수 있어요.</p></section>
-  <section><h3>4. 아이템 합성 (실험실 › 합성)</h3><p>아래 목록 위의 작은 탭(기본 물질 / 화석 / 원소)에서 종류를 골라, 기본 물질 + 원소를 합성판에 놓고 '합성하기'를 눌러요. 도감 탭의 검은 그림을 누르면 필요한 개수와 원소 수, 힌트를 볼 수 있어요. 힌트는 원소 이름 대신 그 원소가 하는 일을 알려 주고, 합성에 성공하면 카드에서 원소 이름이 보여요.</p>
+  <section data-mp="mine"><h3>사냥터</h3><p>사냥 탭에서 조이스틱으로 움직이고 공격 버튼으로 오물 괴물을 물리쳐요. PC에서는 방향키로 움직이고 스페이스바로 공격해요(누르고 있으면 계속). 괴물을 잡으면 원소 1~5개를 받아요. 작은 괴물은 빠르고 약하고, 큰 괴물은 느리지만 세요. 내 HP가 0이 되면 30초 동안 들어갈 수 없어요. 공격력은 곡괭이 단계가 높을수록 세져요.</p></section>
+  <section data-mp="char"><h3>캐릭터 꾸미기</h3><p>캐릭터 탭에서 '꾸미기'를 누르면 옷장이 열려요. 요소 이름 줄을 옆으로 밀거나 ◀ ▶ 버튼으로 요소를 바꾸고, 아래 그림을 눌러 골라요. '저장'을 누르면 바뀐 모습이 저장돼요. 모습 바꾸기는 원소를 쓰지 않아요(무료). 자물쇠가 있는 것은 테라포밍 레벨업 선물 상자에서 얻어요. 이름 바꾸기는 원소 10개를 써요.</p></section>
+  <section data-mp="level"><h3>도감 완성 선물: 히든 펫</h3><p>도감의 한 영역(물질, 식물, 동물, 지질시대 생물, 산, 산호초, 바위, 보석, 지형, 타일, 강)을 모두 채우면 그 영역의 히든 펫이 찾아와요. 히든 펫은 얻기 전에는 옷장에 보이지 않아요. 어떤 펫이 나올지는 채워 보면 알 수 있어요!</p></section>
+  <section data-mp="friend"><h3>교환</h3><p>친구 목록의 '교환'을 누르면 교환 창이 열려요. 서로 내놓을 물건을 고르고 둘 다 '교환'을 누르면 바뀌어요. 친구가 교환을 신청하면 화면 위에 알림이 뜨고, '교환 열기'로 바로 들어갈 수 있어요.</p></section>
+  <section data-mp="color"><h3>색 바꾸기 원소 한눈에 보기</h3><p>기본 물질 1개에 아래 원소 1개를 더해 합성하면 그 색이 나와요. 원소 없이 기본 물질만 넣으면 맨 앞의 기본 색이에요.</p><div id="manColors"></div></section>
+  <section data-mp="mine"><h3>1. 원소 캐기</h3><p>채굴 창에서 흙을 탭하면 캐릭터가 걸어가서 캐요. 층마다 숨은 원소를 모두 찾으면 '다음층으로' 버튼이 생겨요. 채굴장은 마지막으로 있던 층이 저장돼서, 다시 들어오면 그 층에서 이어서 캘 수 있어요. 원소를 모두 찾은 층은 '층 고르기'로 다시 갈 수 있어요. 휴대폰에서는 흙더미 위를 손가락으로 쓸어도 캐져요. 테라포밍 Lv.7부터는 '자동 캐기'와 사냥터의 '자동 사냥'을 쓸 수 있어요.</p>
+    <p><b>귀금속:</b> 지하 4층부터는 은(Ag), 지하 6층부터는 금(Au)이 아주 드물게 나와요. 조합판에 금 원소 1개를 놓으면 금 물질이 되고, 금 5개를 모으면 꾸미기 창고에서 금괴를 놓을 수 있어요(은괴도 같아요).</p></section>
+  <section data-mp="mix"><h3>2. 물질 만들기 (실험실 › 조합)</h3><p>위의 조합판(고정)에 아래 원소 가방의 원소를 놓고(가방은 밀어서 더 볼 수 있어요) 원자 개수를 맞춰 '물질 만들기'를 눌러요. 예: 수소 2개 + 산소 1개 → 물 H<sub>2</sub>O. 성공하면 반짝이며 분자 모형이 돌고, 도감에 없는 조합이면 펑 하고 터져요.</p></section>
+  <section data-mp="syn"><h3>도감 (실험실 › 도감)</h3><p>책이 펼쳐지면 위의 목록에서 종류를 고르고, 그림을 눌러 카드를 뽑아요. 카드에는 놓았을 때 모습, 이름과 필요한 원소, 설치 장소·특징·주변 변화가 있어요. 아직 못 찾은 것은 검은 그림이고, 누르면 힌트가 나와요.</p></section>
+  <section data-mp="mix"><h3>3. 생명체 조건</h3><p>행성에 생명체를 놓으려면 조건 5가지가 필요해요. 조건은 정해진 순서대로 하나씩 채워지고, 아직 못 채운 조건은 ?로 보여요. 물질은 순서와 상관없이 언제든 만들 수 있어요.</p></section>
+  <section data-mp="mix"><h3>조합 힌트</h3><p>조합 탭의 '힌트'를 두 번 누르면 가방 속 원소 3개를 무작위로 쓰고, 아직 못 만든 물질 하나의 이름과 원소 개수를 알려 줘요. 지금 가방으로 만들 수 있는 물질을 먼저 알려 줘요.</p></section>
+  <section data-mp="syn"><h3>4. 아이템 합성 (실험실 › 합성)</h3><p>아래 목록 위의 작은 탭(기본 물질 / 화석 / 원소)에서 종류를 골라, 기본 물질 + 원소를 합성판에 놓고 '합성하기'를 눌러요. 도감 탭의 검은 그림을 누르면 필요한 개수와 원소 수, 힌트를 볼 수 있어요. 힌트는 원소 이름 대신 그 원소가 하는 일을 알려 주고, 합성에 성공하면 카드에서 원소 이름이 보여요.</p>
     <ul><li>식물: 포도당 1~4개 + 원소</li><li>동물: 포도당 5개 + 원소</li><li>산: 이산화 규소 + 원소 → 산 색깔</li><li>산호초: 탄산 칼슘 + 원소 / 바위: 산화 철(Ⅲ) + 원소</li><li>보석: 산화 알루미늄 + 원소</li></ul>
     <p>조건을 채우기 전에도 모든 아이템을 합성할 수 있어요. 식물·동물·산호초·지질시대 생물은 조건을 다 채운 뒤에 놓을 수 있어요.</p></section>
-  <section><h3>화석과 지질시대 생물</h3><p>채굴장에서 흙을 깨면 가끔 화석이 나와요. 깊을수록 오래된 시대예요: 지하 1~2층 신생대, 3~4층 중생대, 5~6층 고생대, 7층 아래 선캄브리아대. 합성 탭에서 화석 + 포도당 + 원소를 합성하면 그 생물을 복원해요.</p></section>
-  <section><h3>날씨와 화산</h3><p>대기가 생기면 날마다 날씨(맑음·구름·비·눈)와 바람 방향이 바뀌어요. 내 행성 화면에서 오늘 날씨를 볼 수 있어요. 식물은 바람에 흔들리고, 동물은 꾸민 땅을 돌아다녀요. 화산은 놓을 때 휴화산(연기 없음, 둘레 갈색 땅)이나 활화산(가운데 용암, 둘레 갈색 땅, 바람 방향으로 연기)을 골라요.</p></section>
-  <section><h3>5. 바닥 타일 색 바꾸기</h3><p>회색 산 1개 + 색깔 원소 1개를 합성하면 타일 1칸이 생겨요. 타일 색은 그 원소의 불꽃 반응색이에요.</p>
-    <div class="flames" id="manFlames"></div><p>타일은 아이템이 없는 땅 칸에만 칠할 수 있어요.</p>
+  <section data-mp="mine"><h3>화석과 지질시대 생물</h3><p>채굴장에서 흙을 깨면 가끔 화석이 나와요. 깊을수록 오래된 시대예요: 지하 1~2층 신생대, 3~4층 중생대, 5~6층 고생대, 7층 아래 선캄브리아대. 합성 탭에서 화석 + 포도당 + 원소를 합성하면 그 생물을 복원해요.</p></section>
+  <section data-mp="deco"><h3>날씨와 화산</h3><p>대기가 생기면 날마다 날씨(맑음·구름·비·눈)와 바람 방향이 바뀌어요. 내 행성 화면에서 오늘 날씨를 볼 수 있어요. 식물은 바람에 흔들리고, 동물은 꾸민 땅을 돌아다녀요. 화산은 놓을 때 휴화산(연기 없음, 둘레 갈색 땅)이나 활화산(가운데 용암, 둘레 갈색 땅, 바람 방향으로 연기)을 골라요.</p></section>
+  <section data-mp="color"><h3>5. 바닥 타일 색 바꾸기</h3><p>회색 산 1개 + 색깔 원소 1개를 합성하면 타일 1칸이 생겨요. 타일 색은 그 원소의 불꽃 반응색이에요.</p>
+    <div class="flames" id="manFlames"></div><p>타일은 아이템이 없는 땅 칸에만 칠할 수 있어요. 깔아 둔 타일·늪·강·호수·얼음 칸을 누르면 옮기거나 '치우기'로 돌려받을 수 있어요. 회색 산 1개만 합성하면 <b>일반 땅 타일</b> 4칸이 생겨요. 일반 땅 타일을 깔면 그 칸은 원래 땅으로 돌아가요.</p>
     <p><b>산 합치기:</b> 같은 색 산을 합성판에 넣고 합성하면 큰 산이 돼요. 3개 → 중간 산(2×2칸), 5개 → 큰 산(3×3칸), 8개 → 거대한 산(4×4칸). 큰 산은 누른 칸을 왼쪽 위로 해서 놓여요.</p></section>
-  <section><h3>테라포밍 레벨</h3><p>행성을 가꿀수록 경험치가 쌓여요.</p>
+  <section data-mp="level"><h3>테라포밍 레벨</h3><p>행성을 가꿀수록 경험치가 쌓여요.</p>
     <ul><li>원소 1개 채굴: 1</li><li>새 물질 만들기: 10</li><li>새 합성 아이템 만들기: 20</li><li>창고에서 아이템 놓기: 2</li></ul>
     <p>Lv.1→2는 경험치 50, 그 뒤로는 레벨마다 10씩 더 필요해요. 레벨이 오르면 선물 상자가 나오고, 상자를 누르면 캐릭터 꾸미기 요소를 하나 얻어요. 5레벨마다 펫, 펫이 생긴 뒤 3레벨마다 펫 옷, 돌 곡괭이를 얻은 뒤에는 레벨마다 곡괭이 모양도 함께 받아요.</p></section>
-  <section><h3>다른 행성으로 이주</h3><p>테라포밍 Lv.20이 되면 다른 행성을 테라포밍하러 갈 수 있어요. 새 행성은 이름을 새로 짓고 땅 색이 달라요. 땅·생명체 조건·창고·도감·채굴장·레벨은 처음부터 시작하고 곡괭이도 나무 곡괭이로 돌아가요. 캐릭터 꾸미기 요소는 그대로예요. '행성 더 꾸미기'를 고르면 내 행성 탭 아래 '다른 행성 테라포밍' 버튼으로 나중에 떠날 수 있어요. 예전 행성은 내 행성 탭 아래 그림을 누르면 다시 갈 수 있어요.</p></section>
-  <section><h3>친구</h3><p>친구 탭에서 친구 행성을 구경하고 좋아요와 방명록을 남겨요. 친구 목록의 '선물'을 누르면 무작위 원소 1~5개가 친구에게 가요(내 가방에서는 빠지지 않아요). 친구마다 하루 1번, 하루에 보내기 15번·받기 15번까지예요. 게시판에는 글, 원소 요청, 행성 자랑을 올리고 댓글을 달 수 있어요. 원소 요청 글에 '1개 보내기'를 누르면 내 가방의 원소가 친구에게 가요. 친구가 보내 준 원소는 '받은 선물'에서 가방에 넣어요. 행성 이름과 캐릭터 이름은 다른 친구와 겹칠 수 없고, 내 행성끼리도 이름이 달라야 해요.</p></section>
-  <section><h3>꾸밀 땅 넓히기</h3><p>처음에는 가로 24칸 × 세로 36칸을 꾸밀 수 있어요. 테라포밍 Lv.5가 되면 32×48칸, Lv.12가 되면 48×60칸으로 넓어져요. 아직 열리지 않은 땅은 어둡게 보여요.</p></section>
-  <section><h3>꾸미기 지도</h3><p>꾸미기 지도는 비스듬히 내려다보는 네모 칸이에요. 땅은 물보다 조금 높게 솟아 있고, 꾸밀 수 있는 땅 바깥은 우주 쪽으로 흐려져요. 손가락으로 끌어 움직이고, 두 손가락이나 +·− 버튼으로 크게·작게 봐요. 놓인 아이템은 그림을 눌러 고를 수 있어요.</p></section>
-  <section><h3>6. 강 만들기</h3><p>물 H<sub>2</sub>O을 만든 개수만큼 땅 위에 강을 1칸씩 놓을 수 있어요. 물고기와 연꽃은 바다와 강 모두에 놓을 수 있어요.</p></section>
-  <section><h3>7. 아이템 놓기</h3><p>꾸미기 창에서 '창고'를 눌러 아이템을 고르고, 놓을 자리를 손가락으로 눌러요. 누르는 동안 아이템 크기만큼 빗금 상자가 손가락을 따라다녀요(파랑: 놓을 수 있음, 빨강: 안 됨). 화면 가장자리로 끌면 지도도 같이 움직이고, 손을 떼면 놓여요. 놓은 아이템을 탭하면 옮기거나 치울 수 있어요. 두 손가락으로 확대·축소하고 지도를 움직여요.</p>
+  <section data-mp="level"><h3>다른 행성으로 이주</h3><p>테라포밍 Lv.20이 되면 다른 행성을 테라포밍하러 갈 수 있어요. 새 행성은 이름을 새로 짓고 땅 색이 달라요. 땅·생명체 조건·창고·도감·채굴장·레벨은 처음부터 시작하고 곡괭이도 나무 곡괭이로 돌아가요. 캐릭터 꾸미기 요소는 그대로예요. '행성 더 꾸미기'를 고르면 내 행성 탭 아래 '다른 행성 테라포밍' 버튼으로 나중에 떠날 수 있어요. 예전 행성은 내 행성 탭 아래 그림을 누르면 다시 갈 수 있어요.</p></section>
+  <section data-mp="friend"><h3>친구</h3><p>친구 탭에서 친구 행성을 구경하고 좋아요와 방명록을 남겨요. 친구 목록의 '선물'을 누르면 무작위 원소 1~5개가 친구에게 가요(내 가방에서는 빠지지 않아요). 친구마다 하루 1번, 하루에 보내기 15번·받기 15번까지예요. 게시판에는 글, 원소 요청, 행성 자랑을 올리고 댓글을 달 수 있어요. 원소 요청 글에 '1개 보내기'를 누르면 내 가방의 원소가 친구에게 가요. 친구가 보내 준 원소는 '받은 선물'에서 가방에 넣어요. 행성 이름과 캐릭터 이름은 다른 친구와 겹칠 수 없고, 내 행성끼리도 이름이 달라야 해요.</p></section>
+  <section data-mp="deco"><h3>꾸밀 땅 넓히기</h3><p>처음에는 가로 24칸 × 세로 36칸을 꾸밀 수 있어요. 테라포밍 Lv.5가 되면 32×48칸, Lv.12가 되면 48×60칸으로 넓어져요. 아직 열리지 않은 땅은 어둡게 보여요.</p></section>
+  <section data-mp="deco"><h3>꾸미기 지도</h3><p>꾸미기 지도는 비스듬히 내려다보는 네모 칸이에요. 땅은 물보다 조금 높게 솟아 있고, 꾸밀 수 있는 땅 바깥은 우주 쪽으로 흐려져요. 손가락으로 끌어 움직이고, 두 손가락이나 +·− 버튼으로 크게·작게 봐요. 놓인 아이템은 그림을 눌러 고를 수 있어요.</p></section>
+  <section data-mp="deco"><h3>6. 강 만들기</h3><p>물 H<sub>2</sub>O을 만든 개수만큼 땅 위에 강을 1칸씩 놓을 수 있어요. 물고기와 연꽃은 바다와 강 모두에 놓을 수 있어요.</p></section>
+  <section data-mp="deco"><h3>7. 아이템 놓기</h3><p>꾸미기 창에서 '창고'를 눌러 아이템을 고르고, 놓을 자리를 손가락으로 눌러요. 누르는 동안 아이템 크기만큼 빗금 상자가 손가락을 따라다녀요(파랑: 놓을 수 있음, 빨강: 안 됨). 화면 가장자리로 끌면 지도도 같이 움직이고, 손을 떼면 놓여요. 놓은 아이템을 탭하면 옮기거나 치울 수 있어요. 두 손가락으로 확대·축소하고 지도를 움직여요.</p>
     <ul><li>식물을 놓으면 주변 땅이 초록색으로 바뀌어요.</li><li>활화산을 놓으면 가운데는 용암(붉은색), 둘레는 갈색 땅이 돼요. 휴화산은 3×3칸이 모두 갈색 땅이 돼요.</li><li>물고기·연꽃은 바다나 강에, 연잎은 강에만, 산호초·미역·고래·문어·게는 바다에, 나머지는 땅 위에 놓아요.</li><li>개구리는 땅이나 연잎 위에 올릴 수 있어요.</li><li>아이템을 고르면 놓을 수 있는 칸은 파란 빗금, 놓을 수 없는 칸은 빨간 빗금으로 보여요.</li></ul></section>
-  <section><h3>8. 창고 (테라포밍 Lv.20)</h3><p>행성이 Lv.20이 되면 합성판에 이산화 규소 2개 + 탄산 칼슘 2개 + 원하는 원소 5개를 넣어 창고를 지어요. 꾸미기 지도에 놓은 창고를 누르고 '창고 열기'를 누르면, 창고가 있는 다른 내 행성과 원소·물질·아이템을 주고받을 수 있어요. 불꽃 반응 원소(리튬·스트론튬·칼슘·나트륨·바륨·붕소·구리·칼륨) 1개로 지붕 색을 바꿀 수 있어요.</p></section>
-  <section><h3>9. 레벨업 원소 선물</h3><p>레벨이 오를 때마다 원소 선물 상자가 와요. Lv.2~5는 C·H·O 5개, Lv.6~10은 C·H·O 10개, Lv.11~15는 C·H·O 10개 + 다른 원소 3개, Lv.16~20은 C·H·O 15개 + 다른 원소 5개예요.</p></section>
-  <section><h3>10. 놀러 가기 (Lv.10부터)</h3><p>친구 탭에서 친구 행성이나 모르는 행성에 놀러 가 그곳 캐릭터를 누르면 인사하고 원소를 받아요. 친구는 하루 5번(원소 1~5개), 모르는 행성은 하루 10번(원소 1~3개), 같은 캐릭터와는 하루 1번이에요.</p></section>
-  <section><h3>11. 친구 추천번호</h3><p>과학수업을 듣지 않는 친구가 내 추천번호(캐릭터 › 계정)로 가입하면 나에게 '받은 선물'로 무작위 원소 10개와 아이템 고르기 상자가 와요. 상자는 채굴장 가방을 눌러 열고, 합성 아이템 5개 중 1개를 골라요. 추천번호로 가입한 친구는 테라포밍 Lv.3이 될 때 원소 10개를 더 받아요.</p></section>
+  <section data-mp="deco"><h3>작업대와 집</h3><p>포도당 3개가 있으면 꾸미기 창고 › 건물에 <b>작업대</b>가 생겨요(행성마다 1개). 지도에 놓은 작업대를 누르고 '작업대 열기'를 눌러요.</p>
+    <ul><li><b>재료:</b> 창고에 있는 바위 1개 → 벽돌 4개, 다 자란 나무(나무·소나무·사과나무·벚나무·포도나무·대나무·고사리 나무) 1그루 → 통나무 4개, 어린나무는 1개.</li>
+    <li><b>집:</b> 통나무 10 + 벽돌 10으로 집 1채(행성마다 1채). 지도에 놓은 집을 누르고 '집 들어가기'를 누르면 20×20칸 방으로 들어가요.</li>
+    <li><b>넓히기:</b> 24×24(통나무 15·벽돌 15·철 3·규소 3) → 28×28(통나무 20·벽돌 20·알루미늄 3·구리 3) → 32×32(통나무 30·벽돌 30·마그네슘 4·아연 4).</li>
+    <li><b>가구 20가지:</b> 침대, 옷장, 러그, 램프, 책상, 의자, 책장, 주기율표 포스터, 실험대, 망원경, 소파, 식탁, 텔레비전, 피아노, 난로, 냉장고, 화분, 벽시계, 액자, 어항. 통나무·벽돌과 쓰임에 맞는 원소로 만들어요.</li>
+    <li><b>집 안:</b> 아래 가구를 누르고 놓을 칸을 눌러요(벽시계·액자·포스터는 뒷벽). 놓은 가구를 누르면 옮기거나 치워요. 바닥을 누르면 캐릭터가 걸어가고 펫이 따라와요. 지붕 색은 불꽃 원소 1개로 바꿔요.</li></ul></section>
+  <section data-mp="level"><h3>8. 창고 (테라포밍 Lv.20)</h3><p>행성이 Lv.20이 되면 합성판에 이산화 규소 2개 + 탄산 칼슘 2개 + 원하는 원소 5개를 넣어 창고를 지어요. 꾸미기 지도에 놓은 창고를 누르고 '창고 열기'를 누르면, 창고가 있는 다른 내 행성과 원소·물질·아이템을 주고받을 수 있어요. 불꽃 반응 원소(리튬·스트론튬·칼슘·나트륨·바륨·붕소·구리·칼륨) 1개로 지붕 색을 바꿀 수 있어요.</p></section>
+  <section data-mp="level"><h3>9. 레벨업 원소 선물</h3><p>레벨이 오를 때마다 원소 선물 상자가 와요. Lv.2~5는 C·H·O 5개, Lv.6~10은 C·H·O 10개, Lv.11~15는 C·H·O 10개 + 다른 원소 3개, Lv.16~20은 C·H·O 15개 + 다른 원소 5개예요.</p></section>
+  <section data-mp="friend"><h3>10. 놀러 가기 (Lv.10부터)</h3><p>친구 탭에서 친구 행성이나 모르는 행성에 놀러 가 그곳 캐릭터를 누르면 인사하고 원소를 받아요. 친구는 하루 5번(원소 1~5개), 모르는 행성은 하루 10번(원소 1~3개), 같은 캐릭터와는 하루 1번이에요.</p></section>
+  <section data-mp="friend"><h3>11. 친구 추천번호</h3><p>과학수업을 듣지 않는 친구가 내 추천번호(캐릭터 › 계정)로 가입하면 나에게 '받은 선물'로 무작위 원소 10개와 아이템 고르기 상자가 와요. 상자는 채굴장 가방을 눌러 열고, 합성 아이템 5개 중 1개를 골라요. 추천번호로 가입한 친구는 테라포밍 Lv.3이 될 때 원소 10개를 더 받아요.</p></section>
   <button class="btn primary" id="manClose">닫기</button>
 </div></div>
 
@@ -974,10 +1071,13 @@ const ELEM={
   P:{n:'인',c:'#e08a3a',t:'#fff',w:3}, I:{n:'아이오딘',c:'#5a3a8a',t:'#fff',w:2},
   Zn:{n:'아연',c:'#8a9aa8',t:'#fff',w:2}, F:{n:'플루오린',c:'#9ad0e6',t:'#1d3a46',w:2},
   B:{n:'붕소',c:'#b08a6a',t:'#fff',w:2}, Mn:{n:'망가니즈',c:'#9a6a8a',t:'#fff',w:2},
-  Ba:{n:'바륨',c:'#c2c98a',t:'#2f3310',w:2}
+  Ba:{n:'바륨',c:'#c2c98a',t:'#2f3310',w:2},
+  Ag:{n:'은',c:'#c4cad2',t:'#2a2e33',w:1}, Au:{n:'금',c:'#e8b820',t:'#3a2a00',w:1}
 };
+/* 귀금속: 채굴장 깊은 곳에서만 드물게 (은 지하 4층부터, 금 지하 6층부터) */
+const DEEP_EL={Ag:4,Au:6};
 /* 원소는 어디서나 원자번호 순으로 보여 줌 */
-const ZNUM={H:1,Li:3,B:5,C:6,N:7,O:8,F:9,Na:11,Mg:12,Al:13,Si:14,P:15,S:16,Cl:17,K:19,Ca:20,Mn:25,Fe:26,Cu:29,Zn:30,Sr:38,I:53,Ba:56};
+const ZNUM={H:1,Li:3,B:5,C:6,N:7,O:8,F:9,Na:11,Mg:12,Al:13,Si:14,P:15,S:16,Cl:17,K:19,Ca:20,Mn:25,Fe:26,Cu:29,Zn:30,Sr:38,Ag:47,I:53,Ba:56,Au:79};
 const ORDER=Object.keys(ELEM).sort((a,b)=>(ZNUM[a]||999)-(ZNUM[b]||999));
 const RECIPES=[
   {k:'H2O',n:'물',f:'H2O',a:{H:2,O:1},u:'바다와 호수를 이루는 물질'},
@@ -1009,6 +1109,8 @@ const RECIPES=[
   {k:'H3BO3',n:'붕산',f:'H3BO3',a:{H:3,B:1,O:3},u:'약한 산, 소독약과 안약에 쓰여요'},
   {k:'CuSO4',n:'황산 구리(Ⅱ)',f:'CuSO4',a:{Cu:1,S:1,O:4},u:'푸른 결정, 물에 녹이면 파란색'}
 ];
+RECIPES.push({k:'Ag',n:'은',f:'Ag',a:{Ag:1},u:'전기와 열이 가장 잘 통하는 귀금속 · 5개로 은괴를 만들어요'},
+  {k:'Au',n:'금',f:'Au',a:{Au:1},u:'녹슬지 않고 반짝이는 귀금속 · 5개로 금괴를 만들어요'});
 const R={};RECIPES.forEach(r=>R[r.k]=r);
 /* 생명체를 놓기 위한 조건 5가지: 이 순서대로만 채워짐 (물질은 언제든 만들 수 있음) */
 const LAYERS=[
@@ -1104,7 +1206,17 @@ const SYN=[
   {id:'g_sapphire',n:'사파이어',cat:'gem',spr:'gem',col:'#3a6fe0',base:['Al2O3',1],el:['Fe'],h:'녹스는 금속이 섞여 파랗게 빛나요'},
   {id:'g_spinel',n:'스피넬',cat:'gem',spr:'gem',col:'#ff6fa0',base:['Al2O3',1],el:['Mg'],h:'엽록소의 중심 원소가 섞인 분홍 보석'},
   {id:'g_topaz',n:'토파즈',cat:'gem',spr:'gem',col:'#f2b632',base:['Al2O3',1],el:['Si'],h:'모래와 유리를 이루는 원소가 들어간 노란 보석'},
-  {id:'g_violet',n:'자수정빛 보석',cat:'gem',spr:'gem',col:'#9a5fd6',base:['Al2O3',1],el:['K'],h:'바나나에 많은 영양 원소와 함께 보랏빛으로'}
+  {id:'g_violet',n:'자수정빛 보석',cat:'gem',spr:'gem',col:'#9a5fd6',base:['Al2O3',1],el:['K'],h:'바나나에 많은 영양 원소와 함께 보랏빛으로'},
+  {id:'g_turq',n:'터키석',cat:'gem',spr:'gem',col:'#3cc0b4',base:['Al2O3',1],el:['Cu'],h:'푸른 녹이 스는 금속 원소가 들어간 청록 보석'},
+  {id:'g_rhodo',n:'로도크로사이트',cat:'gem',spr:'gem',col:'#e06a8a',base:['Al2O3',1],el:['Mn'],h:'건전지에 쓰는 금속 원소가 만든 장밋빛 보석'},
+  {id:'g_kunz',n:'쿤자이트',cat:'gem',spr:'gem',col:'#d9a0e0',base:['Al2O3',1],el:['Li'],h:'휴대폰 전지에 쓰는 가벼운 금속 원소가 든 연보라 보석'},
+  {id:'g_tourm',n:'토르말린',cat:'gem',spr:'gem',col:'#3a9a5a',base:['Al2O3',1],el:['B'],h:'유리 그릇을 단단하게 하는 원소가 든 초록 보석'},
+  {id:'r_jasper',n:'벽옥 바위',cat:'rock',spr:'rock',col:'#a83a2a',base:['Fe2O3',1],el:['Si'],h:'모래 원소와 섞여 단단하고 매끈한 붉은 바위'},
+  {id:'r_mn',n:'흑망간 바위',cat:'rock',spr:'rock',col:'#3a2e2e',base:['Fe2O3',1],el:['Mn'],h:'건전지에 쓰는 금속 원소가 섞여 거무스름한 바위'},
+  {id:'r_mala',n:'공작석 바위',cat:'rock',spr:'rock',col:'#3a9a6a',base:['Fe2O3',1],el:['Cu'],h:'푸른 녹이 스는 금속 원소가 초록 무늬를 만든 바위'},
+  {id:'stream',n:'시냇물',cat:'river',spr:'tile',col:'#6ab8f0',base:['H2O',1],el:[],paint:'stream',qty:2,h:'물 1개로 얕고 맑은 시냇물 2칸'},
+  {id:'cu_river',n:'청록 강',cat:'river',spr:'tile',col:'#2fb0a0',base:['H2O',1],el:['Cu'],paint:'cu_river',qty:2,h:'구리가 녹아 청록빛을 띠는 강 2칸'},
+  {id:'fe_river',n:'붉은 강',cat:'river',spr:'tile',col:'#b8502a',base:['H2O',1],el:['Fe'],paint:'fe_river',qty:2,h:'철이 녹아 붉게 흐르는 강 2칸 · 스페인 리우틴투강처럼'}
 ].concat(FLAME.map(([e,cn,col,h])=>({id:'t_'+e.toLowerCase(),n:cn+' 타일',cat:'tile',spr:'tile',col,base:['@m_grey',1],el:[e],h,paint:'f_'+e.toLowerCase()})));
 /* 같은 색 산 3·5·8개를 합치면 2×2·3×3·4×4칸 큰 산 */
 const MOUNT_IDS=['m_grey','m_red','m_white','m_green','m_yellow','m_black'];
@@ -1146,19 +1258,39 @@ const PALEO=[
   {id:'smilodon',n:'검치호랑이',era:'cen',mv:'a',base:[G,5],el:['Ca','F'],h:'뼈의 재료와 긴 송곳니를 단단하게 하는 원소'}
 ].map(o=>Object.assign({cat:'paleo',spr:o.id,fos:1},o));
 SYN.push(...PALEO);
+/* 합성판에서 물·황산으로 만드는 지형: 얼음 타일(물 2), 큰 화산(황산 3·5·8 → 2×2·3×3·4×4칸) */
+SYN.push({id:'ice',n:'얼음',cat:'terrain',spr:'tile',col:'#dff2ff',base:['H2O',2],el:[],paint:'ice',h:'물 2개를 합성판에서 얼려 얼음 1칸 · 붙여 놓으면 빙하가 돼요'},
+  ...MSIZES.map(([sz,n,adj])=>({id:'volcano_'+sz,n:adj+' 화산',cat:'terrain',spr:'volcano',sz,volc:1,base:['H2SO4',n],el:[],h:`황산 ${n}개를 합쳐 ${sz}×${sz}칸 화산`})));
+/* 일반 땅 타일: 회색 산 1개 → 4칸, 칠한 색을 지우고 원래 땅으로 (식물이 와도 초록으로 안 바뀜) */
+SYN.push({id:'t_plain',n:'일반 땅 타일',cat:'tile',spr:'tile',col:'#c9a777',base:['@m_grey',1],el:[],paint:'plain',qty:4,h:'회색 산 1개로 4칸 · 칠한 색을 지우고 원래 땅으로 돌려요'});
+const SYN_SUBS=['H2O','H2SO4'];
 const DIRECT=[
   {id:'lake',n:'호수',cat:'terrain',spr:'lake',need:'H2O',h:'물 1개로 호수 1칸 · 붙여 놓으면 이어져요',paint:'lake'},
   {id:'salt',n:'소금 결정',cat:'terrain',spr:'salt',need:'NaCl',h:'염화 나트륨 1개로 놓아요'},
   {id:'volcano',n:'화산',cat:'terrain',spr:'volcano',need:'H2SO4',h:'황산 1개로 놓아요'},
   {id:'swamp',n:'늪',cat:'terrain',spr:'swamp',need:'CH4',h:'메테인 1개로 늪 1칸 · 붙여 놓으면 이어져요',paint:'swamp'},
-  {id:'river',n:'강',cat:'river',spr:'tile',col:'#3d8fe0',need:'H2O',h:'만든 물 1개로 강 1칸',paint:'river'}
+  {id:'river',n:'강',cat:'river',spr:'tile',col:'#3d8fe0',need:'H2O',h:'만든 물 1개로 강 1칸',paint:'river'},
+  {id:'iceberg',n:'빙산',cat:'terrain',spr:'iceberg',need:'H2O',needN:3,water:1,h:'물 3개로 바다나 얼음 위에 빙산 1개'},
+  {id:'dune',n:'모래 언덕',cat:'terrain',spr:'dune',need:'SiO2',needN:2,h:'이산화 규소 2개로 바람이 쌓은 모래 언덕 1개'},
+  {id:'geyser',n:'간헐천',cat:'terrain',spr:'geyser',need:'H2O',needN:2,h:'물 2개로 뜨거운 물을 뿜는 간헐천 1개'},
+  {id:'cave',n:'석회 동굴',cat:'terrain',spr:'cave',need:'CaCO3',needN:2,h:'탄산 칼슘 2개로 석회 동굴 입구 1개'},
+  {id:'silverbar',n:'은괴',cat:'gem',spr:'silverbar',need:'Ag',needN:5,h:'은 5개를 녹여 굳힌 은괴'},
+  {id:'goldbar',n:'금괴',cat:'gem',spr:'goldbar',need:'Au',needN:5,h:'금 5개를 녹여 굳힌 금괴'},
+  {id:'wbench',n:'작업대',cat:'build',spr:'wbench',need:'C6H12O6',needN:3,wbn:1,h:'포도당 3개로 작업대 1개 · 놓고 누르면 통나무·벽돌·집·가구를 만들어요'}
 ];
+const isVol=id=>id==='volcano'||!!(ITEM[id]&&ITEM[id].volc);
 const ITEM={};SYN.forEach(i=>ITEM[i.id]=i);DIRECT.forEach(i=>ITEM[i.id]=Object.assign({direct:1},i));
 /* 창고 (Lv.20, 합성: 이산화 규소 2 + 탄산 칼슘 2 + 아무 원소 5개) · 지붕 색은 불꽃 원소 1개로 바꿈 → id wh / wh_원소 */
 const WH_BASE='#8a8f98';
 ITEM.wh={id:'wh',n:'창고',cat:'build',spr:'warehouse',col:WH_BASE,wh:1};
 FLAME.forEach(([e,cn,c])=>ITEM['wh_'+e]={id:'wh_'+e,n:'창고',cat:'build',spr:'warehouse',col:c,wh:1,whc:e,cn});
 const isWH=id=>!!(ITEM[id]&&ITEM[id].wh);
+/* 집 (작업대에서 통나무 10 + 벽돌 10) · 지붕 색은 불꽃 원소 1개 → id house / house_원소 · 누르면 안으로 들어감 */
+const HOUSE_BASE='#b84a3a';
+ITEM.house={id:'house',n:'집',cat:'build',spr:'house',col:HOUSE_BASE,hs:1};
+FLAME.forEach(([e,cn,c])=>ITEM['house_'+e]={id:'house_'+e,n:'집',cat:'build',spr:'house',col:c,hs:1,whc:e,cn});
+const isHouse=id=>!!(ITEM[id]&&ITEM[id].hs);
+const isWB=id=>!!(ITEM[id]&&ITEM[id].wbn);
 const GROUPS=[['plant','식물'],['animal','동물'],['paleo','지질시대 생물'],['mount','산'],['coral','산호초'],['rock','바위'],['gem','보석'],['terrain','지형'],['tile','타일'],['river','강']];
 /* 합성판의 기본 재료: 물질 키 또는 '@아이템' (회색 산) */
 const baseName=k=>k[0]==='@'?ITEM[k.slice(1)].n:R[k].n;
@@ -1183,11 +1315,15 @@ const WEAR={
   bag:WL([['none','없음',1],['cross','크로스백',1],['back','백팩'],['kbag','유치원 가방'],['tote','에코백'],['hip','힙색'],['jet','제트팩'],['wing','천사 날개'],
     ['bearbag','곰 인형 가방'],['guitar','기타 가방'],['basket','바구니'],['shell','거북 등딱지'],['oxygen','산소통'],['balloon','풍선'],['lunch','도시락 가방']]),
   hair:WL([['black','검정',1,'#2b2220'],['dbrown','진갈색',1,'#4a2e1e'],['brown','갈색',1,'#7a4a28'],['lbrown','밝은 갈색',1,'#a8703a'],['blond','금발',0,'#e8c860'],['red','빨강',0,'#c8402e'],['pink','분홍',0,'#f08ab0'],['blue','파랑',0,'#4a6fd6'],['green','초록',0,'#4aa86a'],['silver','은색',0,'#c8ccd4'],
-    ['purple','보라',0,'#8a5bd6'],['mint','민트',0,'#6fd6c0'],['orange','주황',0,'#f07a30'],['white','하양',0,'#f0f0ea'],['navy','남색',0,'#2f3f8a']]),
+    ['purple','보라',0,'#8a5bd6'],['mint','민트',0,'#6fd6c0'],['orange','주황',0,'#f07a30'],['white','하양',0,'#f0f0ea'],['navy','남색',0,'#2f3f8a'],
+    ['wine','와인',0,'#7a2040'],['lavender','연보라',0,'#b8a0e8'],['teal','청록',0,'#2a9a9a'],['coral','산호색',0,'#f07a6a'],['ash','회갈색',0,'#8a8078'],
+    ['sky','하늘',0,'#7ac4f0'],['lemon','레몬',0,'#f0e060'],['peach','복숭아',0,'#f8b890'],['dgreen','진초록',0,'#2a6a3a'],['rose','장미',0,'#d8305a']]),
   hstyle:WL([['short','짧은 머리',1],['bob','단발',1],['shaggy','더벅머리'],['buzz','까까머리'],['long','긴 생머리'],['pony','포니테일'],['twin','양갈래'],['curly','곱슬머리'],['spiky','뾰족머리'],
     ['bun','똥머리'],['side','옆가르마'],['braid','땋은 머리'],['afro','뽀글 큰머리'],['wave','웨이브'],['hime','일자 앞머리']]),
   cloth:WL([['blue','파랑',1,'#3d7be0'],['red','빨강',1,'#e0553d'],['green','초록',1,'#3aa66a'],['gray','회색',1,'#6a707a'],['yellow','노랑',0,'#f0b020'],['purple','보라',0,'#8a5bd6'],['pink','분홍',0,'#f08ab0'],['sky','하늘',0,'#6ec0f0'],['orange','주황',0,'#f07a30'],['black','검정',0,'#2e2e34'],
-    ['mint','민트',0,'#5ad6b4'],['navy','남색',0,'#2f3f8a'],['brown','갈색',0,'#8a5a3a'],['white','하양',0,'#eeeeea'],['lime','연두',0,'#a8d64a']])
+    ['mint','민트',0,'#5ad6b4'],['navy','남색',0,'#2f3f8a'],['brown','갈색',0,'#8a5a3a'],['white','하양',0,'#eeeeea'],['lime','연두',0,'#a8d64a'],
+    ['wine','와인',0,'#8a2a40'],['lavender','연보라',0,'#b8a0e8'],['teal','청록',0,'#2a9a9a'],['coral','산호색',0,'#f07a6a'],['beige','베이지',0,'#d8c4a0'],
+    ['khaki','카키',0,'#8a8a4a'],['gold','금색',0,'#d8b040'],['silver','은색',0,'#c0c4cc'],['peach','복숭아',0,'#f8b890'],['dgreen','진초록',0,'#2a6a3a']])
 };
 const WEAR_CAT={hat:'모자',top:'상의',bottom:'하의',outer:'겉옷',shoes:'신발',bag:'가방',hair:'머리 염색약',hstyle:'머리 모양',cloth:'옷 염색약'};
 const EYES=WL([['dot','점 눈',1],['sparkle','반짝 눈',1],['happy','웃는 눈',1],['sleepy','졸린 눈',1],['wink','윙크',1],['round','동그란 눈',1],['star','별 눈',1],['heart','하트 눈',1],
@@ -1214,11 +1350,25 @@ const PETS=[
   {id:'wowl',n:'흰 올빼미',k:'owl',b:'#f4f2ea',d:'#cfc8b8',l:'#ffffff',e:'#f2c230',f:'#9a8a70'},
   {id:'gowl',n:'회색 올빼미',k:'owl',b:'#9a9aa4',d:'#686874',l:'#d4d4da',e:'#f2c230',f:'#5a5a60'},
   {id:'sparrow',n:'참새',k:'sparrow',b:'#a5723f',d:'#5e3e22',l:'#efe3c8',e:'#1f1a17',f:'#c09060'},
-  {id:'eowl',n:'부엉이',k:'owl',b:'#a06a3a',d:'#5e3a1c',l:'#e6c896',e:'#f28a20',f:'#7a5230'}
+  {id:'eowl',n:'부엉이',k:'owl',b:'#a06a3a',d:'#5e3a1c',l:'#e6c896',e:'#f28a20',f:'#7a5230'},
+  /* 히든 펫: 도감 영역을 모두 채우면 하나씩 (얻기 전에는 옷장에 안 보임) */
+  {id:'haetae',n:'해태',k:'dog',hid:'sub',b:'#5ab0a0',d:'#2a7a6a',l:'#bfe8dc',e:'#1f1a17'},
+  {id:'bonghwang',n:'봉황',k:'sparrow',hid:'plant',b:'#f2c230',d:'#e8452e',l:'#ffe8a0',e:'#1f1a17',f:'#c8961a'},
+  {id:'girin',n:'기린',k:'dog',hid:'animal',b:'#e8c060',d:'#c89030',l:'#fff0c0',e:'#1f1a17'},
+  {id:'yong',n:'용',k:'dragon',hid:'paleo',b:'#3aa66a',d:'#2a7a4a',l:'#c8e8a0',e:'#1f1a17',f:'#2a7a4a'},
+  {id:'baekho',n:'백호',k:'cat',hid:'mount',b:'#f4f4f0',d:'#2a2a30',l:'#ffffff',e:'#3aa0e0'},
+  {id:'byeoljubu',n:'별주부',k:'turtle',hid:'coral',b:'#8ac46a',d:'#4e7a3a',l:'#d8e8a0',e:'#1f1a17',f:'#6aa84a'},
+  {id:'bulgasari',n:'불가사리',k:'dog',hid:'rock',b:'#8a929c',d:'#5a626c',l:'#b8c0c8',e:'#ff6a3a'},
+  {id:'gumiho',n:'구미호',k:'dog',hid:'gem',b:'#f8f4ee',d:'#f0a060',l:'#ffffff',e:'#d84a6a'},
+  {id:'jujak',n:'주작',k:'sparrow',hid:'terrain',b:'#e8452e',d:'#ff9a3d',l:'#ffd080',e:'#1f1a17',f:'#a8301e'},
+  {id:'samjogo',n:'삼족오',k:'sparrow',hid:'tile',b:'#2e2b2e',d:'#1e1b1e',l:'#4a464a',e:'#f2c230',f:'#f2c230'},
+  {id:'hyeonmu',n:'현무',k:'turtle',hid:'river',b:'#4a6a7a',d:'#1e2e3a',l:'#8aa8b8',e:'#ffd34d',f:'#2e4250'}
 ];
-const PET_KIND={cat:'고양이',dog:'강아지',rabbit:'토끼',chick:'병아리 · 땅',owl:'새 · 하늘',sparrow:'새 · 하늘'};
+/* 도감 영역 → 히든 펫 */
+const HID_PET={};PETS.forEach(p=>{if(p.hid)HID_PET[p.hid]=p.id;});
+const PET_KIND={cat:'고양이',dog:'강아지',rabbit:'토끼',chick:'병아리 · 땅',owl:'새 · 하늘',sparrow:'새 · 하늘',turtle:'거북 · 땅',dragon:'용 · 하늘'};
 /* 하늘을 나는 펫: 캐릭터 위쪽에서 날갯짓하며 따라다님 */
-const PET_FLY={owl:1,sparrow:1};
+const PET_FLY={owl:1,sparrow:1,dragon:1};
 const PET_HATS=WL([['none','없음',1],['kinder','유치원 모자'],['sprout','새싹핀'],['flowerpin','꽃 핀'],['straw','밀짚모자']]);
 function baseUnl(){const u={};Object.keys(WEAR).forEach(c=>u[c]=WEAR[c].filter(x=>x.base).map(x=>x.id));u.tool=['pick'];u.pets=[];u.petHat=['none'];return u;}
 
@@ -1283,6 +1433,13 @@ function migrate(){
   /* 호수·늪: 예전엔 하나씩 놓는 아이템 → 이제 이어지는 바닥 칸 */
   const lakeFix=o=>{if(!o||!Array.isArray(o.pl))return;o.paint=o.paint||{};o.pl=o.pl.filter(q=>{if(q.item==='lake'||q.item==='swamp'){o.paint[q.x+','+q.y]=q.item;return false;}return true;});};
   lakeFix(S);S.worlds.forEach(lakeFix);
+  /* 모습 바꾸기 무료화: 예전에는 저장마다 원소 3개를 썼음. 기록이 없어서 처음 모습과 달라진 부위 수 × 3개(최대 45)를 한 번 돌려줌 */
+  if(!S.lookRef){S.lookRef=1;
+    if(S.created){const skip=['name','planet','pet','petHat','bg','pick','tool'];
+      const n=Object.keys(DEF.look).filter(k=>!skip.includes(k)&&S.look[k]!==DEF.look[k]).length,g=Math.min(45,n*3);
+      const els=['H','O','C','N','Na','Cl','Si','Fe','Ca','S','Mg','Al','K'];
+      for(let i=0;i<g;i++){const e=els[Math.floor(Math.random()*els.length)];S.inv[e]=(S.inv[e]||0)+1;}
+      if(g)S.lookRefN=g;}}
 }
 /* ── 테라포밍 경험치: 원소 채굴 1, 새 물질 10, 새 합성 아이템 20, 창고에서 아이템 놓기 2 · 레벨업에 50, 60, 70 … ── */
 var XP={mine:1,sub:10,syn:20,place:2};
@@ -1693,7 +1850,33 @@ const PET_T={
        ".....llbbdddb.dd..",
        "......llbbbb......",
        ".......f.f........",
-       ".......f.f........",]
+       ".......f.f........",],
+  turtle:["..................",
+       "..................",
+       "..................",
+       "..................",
+       ".......dddddd.....",
+       ".....ddldddlddd...",
+       "....dddddldddddd..",
+       ".bbbdldddddddldd..",
+       "bkwbbddddddddddd..",
+       "bbbbbllllllllllbb.",
+       ".bbb.bb.....bb....",
+       ".....ff.....ff....",
+       ".................."],
+  dragon:["..................",
+       "..G...............",
+       ".bbbG.............",
+       "bkwbbb............",
+       "ybbbbbb.......b...",
+       "..lbbbbddddb..bb..",
+       "...lbbbdddddbbbb..",
+       "....lbbbddddbbb...",
+       ".....llbbbbbbb....",
+       "......llbbbb......",
+       ".......f..f.......",
+       "..................",
+       ".................."]
 };
 /* 정면 펫 (캐릭터 창): 16×15, 통통한 몸 · 발은 걸음마다 번갈아 듦 */
 const PET_F={
@@ -1702,9 +1885,11 @@ const PET_F={
   chick:["................","................","................","......bbbb......",".....bbbbbb.....","....bkbbbbkb....","....bbbyybbb....","...rbbbyybbbr...","..bbbbbbbbbbbb..",".dbbbllllllbbbd.",".dbbllllllllbbd.","..bbllllllllbb..","...bbbllllbbb...",".....bbbbbb.....",],
   owl:["...bbbbbbbbbb...","..bbbbbbbbbbbb..",".bllllbbbbllllb.",".lkkKlbbbblKkkl.",".lkKKllyyllKKkl.","dbbllllllllllbbd","ddbbbbllllbbbbdd","ddbbllllllllbbdd","ddbllllllllllbdd","ddbllllllllllbdd",".dbbllllllllbbd.","..bbbbbbbbbbbb..","...bbbbbbbbbb...","....bbbbbbbb....",],
   sparrow:["................","................","................",".....dddddd.....","....dbbbbbbd....","....bkbbbbkb....","....bbbyybbb....","...bbllllllbb...","..dbllllllllbd..",".ddbllllllllbdd.",".ddbllllllllbdd.","..dbbllllllbbd..","...bbbbbbbbbb...","......bbbb......",],
-  rabbit:["....bb....bb....","....bi....ib....","....bi....ib....","....bi....ib....","...bbbbbbbbbb...","..bbbbbbbbbbbb..","..bwkbbbbbbwkb..","..bkkbbbbbbkkb..","..rbbbbnnbbbbr..","...bbbllllbbb...","..bbbllllllbbb..",".bbbllllllllbbb.",".bbbllllllllbbb.","..bbbllllllbbb.."]
+  rabbit:["....bb....bb....","....bi....ib....","....bi....ib....","....bi....ib....","...bbbbbbbbbb...","..bbbbbbbbbbbb..","..bwkbbbbbbwkb..","..bkkbbbbbbkkb..","..rbbbbnnbbbbr..","...bbbllllbbb...","..bbbllllllbbb..",".bbbllllllllbbb.",".bbbllllllllbbb.","..bbbllllllbbb.."],
+  turtle:["................","................","................","................","......bbbb......",".....bbbbbb.....",".....bwkbwkb....",".....bkkbkkb....","...ddddbbdddd...","..dddldddddlddd.",".ddddddlldddddd.",".dddldddddddldd.","..llllllllllll..","...bb......bb..."],
+  dragon:["....G......G....","....bG....Gb....","...bbbbbbbbbb...","..bbwkbbbbwkbb..","..bbkkbbbbkkbb..","..ybbbbnnbbbby..","dd.bbbllllbbb.dd","ddd.bllllllb.ddd","dddbbllllllbbddd",".ddbbllllllbbdd.","...bbllllllbb...","....bbllllbb....",".....bbbbbb.....","......bbbb......"]
 };
-const PET_FFEET={cat:[4,10],dog:[4,10],rabbit:[4,10],chick:[5,9],owl:[5,9],sparrow:[5,9]},PET_FHEAD={cat:3,dog:0,rabbit:4,chick:3,owl:0,sparrow:3};
+const PET_FFEET={cat:[4,10],dog:[4,10],rabbit:[4,10],chick:[5,9],owl:[5,9],sparrow:[5,9],turtle:[3,11],dragon:[5,9]},PET_FHEAD={cat:3,dog:0,rabbit:4,chick:3,owl:0,sparrow:3,turtle:4,dragon:1};
 const PET_FX={
   persian:[[0,7,'l'],[15,7,'l'],[0,8,'l'],[15,8,'l'],[1,9,'l'],[14,9,'l']],
   siamese:[[2,0,'d'],[13,0,'d'],[2,1,'d'],[3,1,'d'],[12,1,'d'],[13,1,'d'],[2,2,'d'],[4,2,'d'],[11,2,'d'],[13,2,'d'],[6,6,'d'],[7,6,'d'],[8,6,'d'],[9,6,'d'],[5,7,'d'],[6,7,'d'],[9,7,'d'],[10,7,'d'],[6,8,'d'],[9,8,'d']],
@@ -1716,7 +1901,11 @@ const PET_FX={
   brabbit:[[6,10,'w'],[7,10,'w'],[8,10,'w'],[9,10,'w'],[5,11,'w'],[10,11,'w'],[6,11,'w'],[7,11,'w'],[8,11,'w'],[9,11,'w'],[6,12,'w'],[7,12,'w'],[8,12,'w'],[9,12,'w']],
   prabbit:[[5,1,'d'],[10,1,'d'],[5,2,'d'],[10,2,'d']],
   eowl:[[3,-1,'d'],[12,-1,'d'],[3,0,'d'],[4,0,'d'],[11,0,'d'],[12,0,'d'],[7,8,'d'],[8,8,'d'],[6,9,'d'],[9,9,'d']],
-  gowl:[[7,8,'l'],[8,8,'l']]
+  gowl:[[7,8,'l'],[8,8,'l']],
+  girin:[[7,-1,'G'],[8,-1,'G'],[7,0,'G'],[8,0,'G']],
+  baekho:[[6,3,'d'],[9,3,'d'],[7,4,'d'],[8,4,'d'],[1,8,'d'],[14,8,'d']],
+  bonghwang:[[7,2,'G'],[8,1,'G'],[8,2,'c']],jujak:[[7,2,'y'],[8,1,'c'],[8,2,'y']],
+  haetae:[[7,-1,'G'],[8,-1,'G']]
 };
 /* 날갯짓: 날개(d) 칸을 위로 옮기고 빈 자리는 몸색으로 */
 function flapGrid(grid,test,dx,dy){const mv=[];grid.forEach((row,y)=>row.forEach((c,x)=>{if(c==='d'&&test(x,y))mv.push([x,y]);}));
@@ -1750,7 +1939,14 @@ const PET_X={
   wrabbit:[[3,6,'r']],
   brabbit:[[1,8,'w'],[2,9,'w'],[3,10,'w'],[2,8,'w'],[3,9,'w'],[4,10,'w'],[14,8,'w'],[14,9,'w'],[15,9,'w']],
   prabbit:[[8,7,'d'],[9,7,'d'],[8,8,'d'],[9,8,'d'],[10,8,'d'],[11,6,'d'],[11,7,'d']],
-  eowl:[[3,-1,'d'],[7,-1,'d'],[3,0,'d'],[7,0,'d'],[3,6,'d'],[3,8,'d'],[4,7,'d']]
+  eowl:[[3,-1,'d'],[7,-1,'d'],[3,0,'d'],[7,0,'d'],[3,6,'d'],[3,8,'d'],[4,7,'d']],
+  girin:[[3,-1,'G'],[4,-2,'G'],[4,-1,'G'],[9,6,'d'],[11,7,'d'],[7,7,'d']],
+  gumiho:[[15,1,'d'],[16,2,'d'],[13,1,'d'],[16,4,'d'],[15,0,'l'],[16,3,'l'],[12,2,'d']],
+  baekho:[[9,6,'d'],[9,7,'d'],[12,6,'d'],[12,7,'d'],[15,6,'d'],[3,2,'d'],[5,2,'d']],
+  bonghwang:[[4,2,'G'],[5,1,'G'],[6,2,'c'],[13,8,'c'],[14,9,'G']],
+  jujak:[[4,2,'y'],[5,1,'c'],[6,2,'y'],[13,8,'y']],
+  haetae:[[1,2,'d'],[2,1,'d'],[1,4,'d'],[5,0,'G']],
+  bulgasari:[[2,1,'K'],[6,6,'K'],[10,6,'K']]
 };
 /* 펫 그리기 (채굴장·사냥터·행성 지도 공용): 땅 펫은 통통 걷고, 새는 위에서 날갯짓 */
 function drawPetAt(g,x,y,dir,now,walk){const p=PETS.find(q=>q.id===S.look.pet);if(!p)return;const fly=PET_FLY[p.k];
@@ -1760,7 +1956,7 @@ function drawPetAt(g,x,y,dir,now,walk){const p=PETS.find(q=>q.id===S.look.pet);i
   if(dir>0){g.save();g.translate(x,0);g.scale(-1,1);g.drawImage(ps,-10,y-PET_H+1-bob);g.restore();}else g.drawImage(ps,x-10,y-PET_H+1-bob);}
 const PH={kinder:{r:[".yyy.","yyyyy"],p:{y:'#ffd34d'},x:1,y:2},sprout:{r:[".g.g.","..G.."],p:{g:'#7cc75a',G:'#3f8f3a'},x:1,y:1},
   flowerpin:{r:[".p.","pyp",".p."],p:{p:'#ff8fb3',y:'#ffd34d'},x:3,y:1},straw:{r:["..sss..","sssssss"],p:{s:'#ecc96a'},x:0,y:2}};
-const psCache={},PET_W=20,PET_H=17,PET_HA={cat:[0,0],dog:[2,0],rabbit:[0,2],chick:[3,3],owl:[2,0],sparrow:[3,3]};
+const psCache={},PET_W=20,PET_H=17,PET_HA={cat:[0,0],dog:[2,0],rabbit:[0,2],chick:[3,3],owl:[2,0],sparrow:[3,3],turtle:[-1,7],dragon:[0,2]};
 /* 옆모습 통통하게: 가장 넓은 몸통 줄을 한 줄 더 넣고, 그 아래 배 줄 양 끝을 1칸씩 둥글게 채움 */
 function fatPet(G){if(G.length>=14)return;let bi=-1,bw=0;for(let y=4;y<G.length-2;y++){const w=G[y].filter(c=>c!=='.'&&c!=='f').length;if(w>=bw){bw=w;bi=y;}}
   if(bi<0)return;G.splice(bi,0,G[bi].slice());const r=G[bi+2];if(!r)return;const xs=r.map((c,x)=>c!=='.'&&c!=='f'?x:-1).filter(x=>x>=0);if(xs.length<4)return;
@@ -1981,8 +2177,9 @@ function strike(t,inc,onBreak,p,shakeKey){const pw=S.look.pick+1;anim.swingUntil
   if(n<need){sfx('hit');burst(p.x+16,p.y+14,TIER_BASE[t],4);anim.shake={k:shakeKey,until:performance.now()+140};save();return;}
   burst(p.x+16,p.y+14,soilCol(S.mine.lv),12);const got=onBreak();sfx('dig');tryFossil();tutEv('dig');
   const m=S.mine;if(got){m.left=Math.max(0,m.left-1);giveElement(p.x+16,p.y+6);
+    if(m.left===0)S.mDone=Math.max(S.mDone==null?-1:S.mDone,m.lv);
     if(m.left===0)setTimeout(()=>toast(deepest(m.lv)?'이 곡괭이로 갈 수 있는 가장 깊은 층의 원소를 모두 찾았어요!<br>\'지상으로\' 버튼으로 올라가요':(m.lv>0?'숨은 원소를 모두 찾았어요!<br>\'다음층으로\' 내려가거나 \'지상으로\' 올라갈 수 있어요':'숨은 원소를 모두 찾았어요!<br>\'다음층으로\' 버튼을 눌러 보세요'),2600),900);}
-  else toast('원소가 채굴되지 않았어요.',1400);
+  else if(!autoM)toast('원소가 채굴되지 않았어요.',1400);
   save();renderMineInfo();
 }
 function goDown(){const m=S.mine;if(anim.walk||m.left>0||deepest(m.lv))return;const lv=m.lv+1,t=tierOf(lv);
@@ -2038,6 +2235,7 @@ function renderMineInfo(){const m=ensureMine(),t=tierOf(m.lv),pw=S.look.pick+1,d
   const era=eraOfLv(m.lv);
   $('#mSoil').innerHTML=`${TIER_NAMES[t]}${era?' · '+ERA[era].n+' 지층':''} · <em class="left">${m.left>0?`남은 원소 ${m.left}개`:'원소를 모두 찾았어요'}</em>`;
   $('#downB').hidden=m.left>0||deep;
+  if(S.mDone==null&&m.lv>0)S.mDone=m.lv-1;$('#floorB').hidden=floorsOpen().length<2;renderAutoBtns();
   $('#upB').disabled=!(m.lv>0&&m.left===0);
   $('#upB').title=m.left===0?'':'이 층의 숨은 원소를 모두 찾으면 켜져요';
   $('#mPick').textContent=`${PICKS[S.look.pick].n} 곡괭이 · 캘 수 있는 흙`;
@@ -2046,7 +2244,42 @@ function renderMineInfo(){const m=ensureMine(),t=tierOf(m.lv),pw=S.look.pick+1,d
 }
 $('#downB').addEventListener('click',goDown);
 $('#upB').addEventListener('click',goUp);
-function pickElem(){let tot=0;ORDER.forEach(k=>tot+=ELEM[k].w);let r=Math.random()*tot;for(const k of ORDER){r-=ELEM[k].w;if(r<0)return k;}return 'H';}
+/* 자동 캐기·자동 사냥: 테라포밍 Lv.7부터 */
+const AUTO_LV=7;let autoM=false,autoH=false;
+const autoOK=()=>((S.tf&&S.tf.lv)||1)>=AUTO_LV;
+function renderAutoBtns(){const ok=autoOK();if(!ok){autoM=autoH=false;}
+  const a=$('#autoMB');a.hidden=!ok;a.classList.toggle('on',autoM);a.textContent=autoM?'자동 멈추기':'자동 캐기';
+  const h=$('#hAuto');h.hidden=!ok;h.classList.toggle('on',autoH);h.textContent=autoH?'자동 사냥 중':'자동 사냥';}
+const D4=[[1,0],[-1,0],[0,1],[0,-1]];
+/* 가장 가까이 걸어갈 수 있는 흙을 골라 캠 (못 캐는 층이거나 다 찾았으면 false) */
+function autoMineStep(){const m=S.mine;if(anim.walk)return true;if(m.left===0||tierOf(m.lv)>S.look.pick+2)return false;
+  const dist=new Map([[idx(m.cx,m.cy),0]]),q=[[m.cx,m.cy]];
+  while(q.length){const [x,y]=q.shift(),d=dist.get(idx(x,y));for(const [dx,dy] of D4){const nx=x+dx,ny=y+dy;if(!isFloor(nx,ny)||dist.has(idx(nx,ny)))continue;dist.set(idx(nx,ny),d+1);q.push([nx,ny]);}}
+  let best=null,bd=1e9;
+  for(let y=0;y<GN;y++)for(let x=0;x<GN;x++){if(!m.col[idx(x,y)].length)continue;
+    for(const [dx,dy] of D4){const nx=x+dx,ny=y+dy;if(!isFloor(nx,ny))continue;const d=dist.get(idx(nx,ny));if(d!=null&&d<bd){bd=d;best={x,y,col:true};}}}
+  if(!best)return false;tapCell(best);return true;}
+setInterval(()=>{if(!autoM||$('#v-mine').hidden||!gate.hidden||!$('#modal').hidden)return;
+  if(!autoMineStep()){autoM=false;renderAutoBtns();toast(S.mine.left===0?'이 층의 원소를 모두 찾아서 자동 캐기를 멈췄어요':'자동으로 캘 수 있는 흙이 없어서 멈췄어요',2200);}},420);
+$('#autoMB').addEventListener('click',()=>{if(!autoOK())return;autoM=!autoM;sfx('put');renderAutoBtns();
+  if(autoM&&S.mine.left===0){autoM=false;renderAutoBtns();toast('이 층의 원소를 이미 모두 찾았어요. 다른 층으로 가서 켜 보세요',2200);}});
+$('#hAuto').addEventListener('click',()=>{if(!autoOK())return;autoH=!autoH;if(!autoH&&HT)HT.held=false;sfx('put');renderAutoBtns();
+  if(autoH)toast('가장 가까운 괴물에게 가서 공격해요 · HP가 25 이하가 되면 멈춰요',2200);});
+/* 층 고르기: 원소를 모두 찾은 적 있는 층과 그 바로 아래층까지 (지금 곡괭이로 갈 수 있는 곳만) */
+function floorsOpen(){const top=S.mDone==null?-1:S.mDone,L=[];for(let lv=0;lv<=Math.min(LAST_LV,top+1);lv++){if(lv>0&&tierOf(lv)>S.look.pick+2)break;L.push(lv);}return L;}
+function goFloor(lv){if(anim.walk)return;anim.target=-1;anim.falls={};S.mine=newLevel(lv);sfx('dig');save();renderMineInfo();
+  toast(lv===0?'지상으로 왔어요':`지하 ${lv}층으로 왔어요 · ${TIER_NAMES[tierOf(lv)]}`,1800);}
+$('#floorB').addEventListener('click',()=>{if(anim.walk)return;const L=floorsOpen(),cur=S.mine.lv;
+  openModal('몇 층에서 캘까요?','원소를 모두 찾은 층과 그 바로 아래층으로 갈 수 있어요. 고른 층은 흙이 새로 쌓여요',
+    L.map(lv=>({v:lv,img:scaledURL(cubeSprite(lv,lv===0,0),3),t:lv===0?'지상':`지하 ${lv}층`,s:(lv===cur?'지금 층 · ':'')+TIER_NAMES[tierOf(lv)]+(S.mDone>=lv?' · 다 찾음':'')})),
+    v=>goFloor(+v),'층 고르기 버튼으로 언제든 다시 고를 수 있어요');});
+/* 휴대폰: 흙더미 위를 손가락으로 쓸면 그 자리 흙을 캠 */
+(function(){let down=false,last=-1,lt=0;
+  mcv.addEventListener('pointerdown',()=>{down=true;last=-1;lt=performance.now();});
+  addEventListener('pointerup',()=>{down=false;});addEventListener('pointercancel',()=>{down=false;});
+  mcv.addEventListener('pointermove',e=>{if(!down||anim.walk)return;const r=mcv.getBoundingClientRect(),c=pickCell((e.clientX-r.left)/r.width*BW,(e.clientY-r.top)/r.height*BH);
+    if(!c||!c.col)return;const k=idx(c.x,c.y),now=performance.now();if(k===last&&now-lt<260)return;if(now-lt<200)return;last=k;lt=now;tapCell(c);});})();
+function pickElem(){const lv=(S.mine&&S.mine.lv)||0,L=ORDER.filter(k=>!(DEEP_EL[k]>lv));let tot=0;L.forEach(k=>tot+=ELEM[k].w);let r=Math.random()*tot;for(const k of L){r-=ELEM[k].w;if(r<0)return k;}return 'H';}
 function totalInv(){return ORDER.reduce((s,k)=>s+(S.inv[k]||0),0);}
 function renderMine(){
   $('#mTitle').textContent=(S.look.name||'나')+'의 채굴장';
@@ -2081,6 +2314,12 @@ const SPR={
   lake:{p:{g:'#5fae4b',w:'#3f8fe0',L:'#bfe0ff'},r:["...ggggggggg....","..gwwwwwwwwwgg..",".gwwLwwwwwwwwwg.","gwwwwwwwwLwwwwwg","gwwwwwwwwwwwwwwg",".gwwwwwLwwwwwgg.","..ggwwwwwwwggg..","....ggggggg....."]},
   salt:{p:{w:'#f4f6f8',W:'#c4ccd4',s:'#d9cfb4'},r:["......ww....",".....wWWw...","..ww.wWWw...",".wWWwwwwwww.",".wWWwwWWWww.",".wwwwwWWWww.","..sssssssss."]},
   volcano:{p:{k:'#9aa0a8',o:'#ff9a3d',r:'#e5483d',v:'#6b4a3a',V:'#8a6650',D:'#4a3328'},r:["......orro......",".....vroorv.....","....vvrvvvvv....","...vVvvrvvvvv...","..vVvvvvrvvvvv..",".vVvvvvvvvvvvvv.","vVvvvvvvvvvvvvvv","DDDDDDDDDDDDDDDD"]},
+  dune:{p:{s:'#e6cf8a',S:'#cdb06a',l:'#f4e2a8',d:'#b0904e'},r:["................","......llll......","....llsssSS.....","..llsssssSSSS...",".lssssssssSSSSS.","lsssssssssSSSSSS","dddddddddddddddd"]},
+  geyser:{p:{w:'#ffffff',b:'#9fd8ff',k:'#9a8a78',K:'#6a5a4a',g:'#c8c0b0'},r:["......wbw.......",".....wbbbw......","......bwb.......",".......b........","......wbw.......",".......b........","....kkgbgkk.....","..kkKKbbbKKkk...",".kKKKKKKKKKKKk..","kkkkkkkkkkkkkkk."]},
+  cave:{p:{r:'#d8d2c4',R:'#b0a898',d:'#2a2420',s:'#ece6d8',D:'#4a4038'},r:[".....ssss.......","...ssrrrrss.....","..srrrrrrrRr....",".srrrddddrRRr...",".rrrdDDDDdrRR...","rrrdDDDDDDdRRr..","rrrdDDDDDDdRRR..","RRRRRRRRRRRRRRR."]},
+  goldbar:{p:{y:'#f2c230',Y:'#c8961a',l:'#fff2a0',d:'#8a6410'},r:["................","....llllllll....","...lyyyyyyyyY...","..lyyyyyyyyyYY..",".dddddddddddYYY.",".dyyyyyyyyyydYY.",".dYYYYYYYYYYdY..",".dddddddddddd..."]},
+  silverbar:{p:{y:'#d4dae2',Y:'#9aa2ac',l:'#ffffff',d:'#5a626c'},r:["................","....llllllll....","...lyyyyyyyyY...","..lyyyyyyyyyYY..",".dddddddddddYYY.",".dyyyyyyyyyydYY.",".dYYYYYYYYYYdY..",".dddddddddddd..."]},
+  iceberg:{p:{w:'#ffffff',l:'#dff2ff',b:'#a8d4f0',d:'#6fa8d0',s:'#5aaee8'},r:["......ww........",".....wwlw.......","....wwllbw......","...wwlllbbw.ww..","..wwllllbbdwlbw.",".wwlllllbbbdlbbw","wwllllllbbbddbbd","ssbbbbbdddddddss","..ssddddddddss..","....ssssssss...."]},
   swamp:{p:{r:'#3e5b25',g:'#5b7a3a',m:'#6f8f45',M:'#87a85a',o:'#c6dc9a'},r:["..r.......r.....","..r..o...rr.....",".gggggggggggg...","gmmmmmmmmmmmmgg.","gmmMmmmmomMmmmg.",".gmmmmmmmmmmmg..","..ggggggggggg...."]},
   tulip:{p:{y:'#ff7a3d',Y:'#d9531a',g:'#5fb84a',l:'#3f8f3a'},r:["..y.y.y...","..yyyyy...","..yYyYy...","...yyy....","....g.....","..l.g.l...","..llgll...","...lgl....","....g.....","...lll...."]},
   moss:{p:{m:'#6faa3a',M:'#4f8a2a',d:'#8cc24a'},r:["..d...d.d...",".mmd.mmmd...","mMmmmMmmmmd.","mmMmmmmMmmmm","MMMMMMMMMMMM"]},
@@ -2228,8 +2467,11 @@ const isBaby=id=>!!(ITEM[id]&&ITEM[id].baby);
 function halfRows(R){const W=Math.max(...R.map(r=>r.length)),out=[];for(let y=0;y<R.length;y+=2){let s='';
   for(let x=0;x<W;x+=2){const c=[R[y][x],R[y][x+1],R[y+1]&&R[y+1][x],R[y+1]&&R[y+1][x+1]].find(q=>q&&q!=='.');s+=c||'.';}out.push(s);}return out;}
 SPR.warehouse={p:{},r:["......rr......","....rrRRrr....","..rrRRRRRRrr..","rrRRRRRRRRRRrr","DrrrrrrrrrrrrD",".wwwwwwwwwwww.",".wWWWwwwwWWWw.",".wWddWwwWddWw.",".wWddWwwWddWw.",".wwwwoooowwww.",".wwwwoOOowwww.",".wwwwoOOowwww.",".wwwwoOOowwww.","ssssssssssssss"]};
+SPR.house={p:{},r:["..........cc..","......rr..cc..","....rrRRrrcc..","..rrRRRRRRrr..","rrRRRRRRRRRRrr","DrrrrrrrrrrrrD",".bbbbbbbbbbbb.",".bBbbBbbBbbBb.",".bddbbbbbbddb.",".bddboooobddb.",".bbbboOOobbbb.",".bBbboOOobBbb.",".bbbboOOobbbb.","ssssssssssssss"]};
+SPR.wbench={p:{t:'#c08a52',T:'#8a5a2e',l:'#6e4524',h:'#7a7f88',H:'#5a3820',s:'#c9ced6'},r:["............","..hhh...s...","...H...sss..","...H..ssss..","tttttttttttt","TTTTTTTTTTTT",".l........l.",".l........l.",".llllllllll.",".l........l.",".l........l."]};
 function itemPal(it){
   const s=SPR[it.spr],c=it.col;
+  if(it.spr==='house')return {r:c,R:shade(c,40),D:shade(c,-50),c:'#7a6a60',b:'#d0764a',B:'#a8553a',d:'#8fc4e8',o:'#5a3820',O:'#8a5a32',s:'#9a9288'};
   if(it.spr==='warehouse')return {r:c,R:shade(c,40),D:shade(c,-50),w:'#efe4cc',W:'#c9b48f',d:'#8fc4e8',o:'#5a3820',O:'#8a5a32',s:'#9a9288'};
   if(it.spr==='b_coral')return {c:c,C:shade(c,-40)};
   if(it.spr==='mount')return {m:c,M:shade(c,30),d:shade(c,-30),D:shade(c,-60),s:'#ffffff',S:'#dfe8f0'};
@@ -2280,14 +2522,16 @@ function tileType(x,y,Lo){const h=heights()[y*MAP+x],A=area(),pn=Lo.warm?1:2,pol
   if(Lo.land){if(Lo.ocean&&h<HC.qs)return 'sand';if(pole)return 'snow';return S.found.Fe2O3?'redsoil':'soil';}
   return pole?'snow':'rock';}
 const TT={rock:'#8e8780',soil:'#c9a777',redsoil:'#b9603f',sand:'#e6d39a',grass:'#5fae4b',water:'#2f7fd1',ice:'#cfe8f5',snow:'#eef3f8',
-  green:'#5fae4b',brown:'#7a5236',lava:'#d8452b',river:'#3d8fe0',lake:'#4a9fe6',swamp:'#56693a'};
+  green:'#5fae4b',brown:'#7a5236',lava:'#d8452b',river:'#3d8fe0',lake:'#4a9fe6',swamp:'#56693a',stream:'#6ab8f0',cu_river:'#2fb0a0',fe_river:'#b8502a'};
+/* 강 종류: 강·시냇물·청록 강·붉은 강 (물살이 움직이고, 강에 사는 것이 들어갈 수 있음) */
+const RIV=t=>t==='river'||t==='stream'||t==='cu_river'||t==='fe_river';
 FLAME.forEach(([e,,col])=>TT['f_'+e.toLowerCase()]=col);
-const LOW=t=>t==='water'||t==='ice'||t==='river'||t==='lake'||t==='swamp';
+const LOW=t=>t==='water'||t==='ice'||RIV(t)||t==='lake'||t==='swamp';
 /* 바닥 색: 바다·얼음이 아닌 땅 칸에만 칠해짐 (식물→초록, 화산→갈색·용암, 타일→불꽃색, 강) */
 const isLand=t=>!(t==='water'||t==='ice');
-function surf(x,y,Lo){const b=tileType(x,y,Lo);if(!isLand(b)||!Lo.land)return b;return (S.paint&&S.paint[x+','+y])||b;}
+function surf(x,y,Lo){const b=tileType(x,y,Lo);if(!isLand(b)||!Lo.land)return b;const p=S.paint&&S.paint[x+','+y];return p&&p!=='plain'?p:b;}
 function paintAt(x,y,type){if(!inArea(x,y))return;const Lo=layersNow();if(!isLand(tileType(x,y,Lo)))return;
-  const k=x+','+y,cur=S.paint[k];if(cur==='river'||cur==='lake'||cur==='swamp')return;
+  const k=x+','+y,cur=S.paint[k];if(RIV(cur)||cur==='lake'||cur==='swamp'||cur==='ice'||cur==='plain')return;
   if((type==='green'||type==='brown')&&cur&&cur!=='green'&&cur!=='brown')return;
   S.paint[k]=type;}
 const tileCache={};
@@ -2298,7 +2542,7 @@ function tileSprite(type,v,fr){const key=type+v+fr+(S.ptint&&TINTED[type]?S.ptin
     if((type==='grass'||type==='green')&&hash(x,y,v+99)>.93){c=[63,143,58];}
     if(type==='lava'){const n2=hash(x>>1,y>>1,v+fr*7);if(n2>.78)c=[255,200,60];else if(n2>.55)c=[245,120,40];}
     if(type.startsWith('f_')&&(x===0||y===0||x===TS-1||y===TS-1))c=c.map(q=>q-40);
-    if(type==='water'||type==='river'||type==='lake'){const w=(x+y*2+fr*3)%11;if(w===0&&hash(x,y,fr)>.5)c=[140,195,245];}
+    if(type==='water'||RIV(type)||type==='lake'){const w=(x+y*2+fr*3)%11;if(w===0&&hash(x,y,fr)>.5)c=[140,195,245];}
     if(type==='swamp'){const n3=hash(x,y,v+57);if(n3>.95)c=[198,220,154];else if(n3>.88)c=[62,91,37];else if(((x*3+y*5+fr*2)%23)===0)c=[150,175,110];}
     if(type==='rock'&&v===0){const dx=x-8,dy=y-8,r2=dx*dx+dy*dy;if(r2<12)c=c.map(q=>q-28);else if(r2<18&&dy<0)c=c.map(q=>q+16);}
     const o=(y*TS+x)*4;d[o]=c[0];d[o+1]=c[1];d[o+2]=c[2];d[o+3]=255;}
@@ -2401,6 +2645,18 @@ function renderLab(){
 $('#btokens').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;const k=b.dataset.s;if(!(S.board[k]>0))return;S.board[k]--;S.inv[k]=(S.inv[k]||0)+1;save();renderLab();renderSynth();});
 function addBoard(k){if(!(S.inv[k]>0))return;S.inv[k]--;S.board[k]=(S.board[k]||0)+1;if(!S.bOrder.includes(k))S.bOrder.push(k);sfx('put');save();renderLab();renderSynth();}
 $('#clearB').addEventListener('click',()=>{Object.keys(S.board).forEach(k=>{S.inv[k]=(S.inv[k]||0)+(S.board[k]||0);});S.board={};S.bOrder=[];save();renderLab();renderSynth();});
+/* 조합 힌트: 한 번 더 눌러 확인 → 가방 속 원소 3개를 무작위로 쓰고, 아직 못 만든 물질 하나의 원소 개수를 알려 줌 (지금 가방으로 만들 수 있는 것 먼저) */
+let hintArm=0,hintT=null;
+$('#hintB').addEventListener('click',()=>{const hb=$('#hintB'),left=RECIPES.filter(r=>!S.found[r.k]);
+  if(!left.length){toast('모든 물질을 찾았어요!',1800);return;}
+  if(!hintArm){hintArm=1;hb.textContent='원소 3개 쓰기';hb.classList.add('primary');clearTimeout(hintT);
+    hintT=setTimeout(()=>{hintArm=0;hb.textContent='힌트';hb.classList.remove('primary');},4000);
+    toast('한 번 더 누르면 가방 속 원소 3개를 무작위로 쓰고 힌트를 봐요',2600);return;}
+  hintArm=0;clearTimeout(hintT);hb.textContent='힌트';hb.classList.remove('primary');
+  const u=payElems(3);if(!u)return;
+  const can=r=>Object.keys(r.a).every(k=>(S.inv[k]||0)>=r.a[k]),pool=left.filter(can).length?left.filter(can):left,r=pool[Math.floor(Math.random()*pool.length)];
+  save();renderLab();renderSynth();sfx('put');
+  toast(`<b>힌트 · ${r.n}</b><br>${Object.keys(r.a).map(k=>`${ELEM[k].n} ${r.a[k]}개`).join(' + ')}<br><small>${r.u} · 원소 3개 사용: ${u}</small>`,6000);});
 function bestPick(){const k=Object.keys(S.found).length;let b=0;PICK_TH.forEach((th,i)=>{if(k>=th)b=i;});return b;}
 $('#makeB').addEventListener('click',()=>{
   const keys=Object.keys(S.board).filter(k=>S.board[k]>0);
@@ -2440,7 +2696,7 @@ function onLevelUp(lv){
   if(S.unl.pets.length||S.pend.some(p=>p.k==='pet'&&p.lv<lv)){S.petCnt=(S.petCnt||0)+1;if(S.petCnt%3===0&&giftLeft('petHat').length)S.pend.push({t:'box',k:'petHat',lv});}
   if(S.pickMax>=1&&giftLeft('tool').length)S.pend.push({t:'box',k:'tool',lv});}
 function giftLeft(k){if(k==='el'||k==='ref')return [k];if(k==='wear')return wearPool();
-  if(k==='pet')return PETS.filter(x=>!S.unl.pets.includes(x.id)).map(x=>x.id);
+  if(k==='pet')return PETS.filter(x=>!x.hid&&!S.unl.pets.includes(x.id)).map(x=>x.id);
   if(k==='petHat')return PET_HATS.filter(h=>!S.unl.petHat.includes(h.id)).map(h=>h.id);
   if(k==='tool')return TOOLS.filter(t=>!S.unl.tool.includes(t.id)).map(t=>t.id);return [];}
 /* 상자를 열 때 무작위로 정해서 바로 얻음 */
@@ -2504,7 +2760,10 @@ function showNextReward(){if(!$('#modal').hidden||!$('#gift').hidden||!$('#migM'
         v=>{const [c,id]=v.split(':');if(!S.unl[c].includes(id))S.unl[c].push(id);S.pend.shift();save();
           toast(`${WEAR_CAT[c]} ${josa(WEAR[c].find(q=>q.id===id).n,'을를')} 옷장에 넣었어요`);if(!$('#v-char').hidden)renderChar();});
       return;}
-    if(p.t==='pet'){const left=PETS.filter(x=>!S.unl.pets.includes(x.id));if(!left.length){S.pend.shift();continue;}
+    if(p.t==='hpet'){S.pend.shift();const P=PETS.find(x=>x.id===p.id),G=DEX_CATS.find(c=>c[0]===p.cat);if(!P)continue;
+      openModal(`도감 '${G?G[1]:''}' 완성! 히든 펫이 찾아왔어요`,`도감 ${G?G[1]:''} 칸을 모두 채운 선물이에요. 옷장 › 펫에서 함께 다닐 수 있어요`,[{v:P.id,img:scaledURL(petFront(P.id,'none',0),5),t:P.n,s:'히든 펫'}],
+        v=>{S.look.pet=v;save();toast(`${josa(P.n,'과와')} 함께 다녀요!`,2000);if(!$('#v-char').hidden)renderChar();},'옷장 › 펫에서 언제든 고를 수 있어요');return;}
+    if(p.t==='pet'){const left=PETS.filter(x=>!x.hid&&!S.unl.pets.includes(x.id));if(!left.length){S.pend.shift();continue;}
       openModal('새 친구가 생겼어요! 펫을 골라요','고른 펫은 채굴장에서 함께 다녀요',left.map(x=>({v:x.id,img:scaledURL(petSpr(x.id,'none'),6),t:x.n,s:PET_KIND[x.k]})),
         v=>{S.unl.pets.push(v);S.look.pet=v;S.pend.shift();save();toast(`${josa(PETS.find(q=>q.id===v).n,'과와')} 친구가 되었어요`);if(!$('#v-char').hidden)renderChar();});
       return;}
@@ -2519,7 +2778,7 @@ $('#scats').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if
 function renderSynth(){
   const sb=S.sb;
   const subsBox=$('#synSubs');subsBox.innerHTML='';
-  const haveB=BASES.concat(MOUNT_IDS.map(m=>'@'+m)).filter(k=>baseHave(k)>0);
+  const haveB=BASES.concat(SYN_SUBS,MOUNT_IDS.map(m=>'@'+m)).filter(k=>baseHave(k)>0);
   if(!haveB.length)subsBox.innerHTML='<div class="empty">조합 탭에서 포도당, 이산화 규소, 탄산 칼슘, 산화 철(Ⅲ), 산화 알루미늄을 만들어 오세요</div>';
   haveB.forEach(k=>{const b=document.createElement('button');b.className='ichip';b.setAttribute('aria-label',`${baseName(k)} ${baseHave(k)}개, 합성판에 넣기`);
     b.innerHTML=`${baseChip(k)}<span class="cnt">${baseHave(k)}</span><span class="nm">${baseName(k)}</span>`;
@@ -2575,7 +2834,7 @@ $('#synB').addEventListener('click',()=>{
     fxFail('도감에 없는 조합이에요.<br>도감 탭에서 검은 그림을 눌러 힌트를 보세요');tutEv('syn');return;}
   /* 생명체는 새끼(새싹)가 나옴 */
   const oid=ITEM['b_'+it.id]?'b_'+it.id:it.id,O=ITEM[oid];
-  const first=!S.synFound[it.id];S.synFound[it.id]=1;S.items[oid]=(S.items[oid]||0)+1;S.sb={s:{},e:{},o:[],f:{}};
+  const first=!S.synFound[it.id];S.synFound[it.id]=1;S.items[oid]=(S.items[oid]||0)+(it.qty||1);S.sb={s:{},e:{},o:[],f:{}};
   const notes=first?addXP(XP.syn):[];save();sfx('make');tutEv('syn');
   fxWin({img:bigItemURL(oid),name:O.n,sub:(it.fos?`${ERA[it.era].n} 생물을 복원했어요!`:'')+(first?(it.fos?' · ':'')+'꾸미기 탭에서 행성에 놓아 보세요':'')+(O.baby?`<br><small>같은 ${O.n} 3${babyUnit(O)}를 합치면 다 자란 ${josa(it.n,'이가')} 돼요</small>`:'')});
   if(notes.length)toast(notes.join('<br>'),3000);
@@ -2602,6 +2861,7 @@ function molOf(k){if(MOLC[k])return MOLC[k];const a=[],b=[];
     case 'CO2':lin('C','O',1.2);break; case 'MnO2':lin('Mn','O',1.35);break; case 'CaF2':lin('Ca','F',1.4);break;
     case 'NaCl':lattice('Na','Cl');break; case 'KCl':lattice('K','Cl');break; case 'MgO':lattice('Mg','O');break;
     case 'ZnO':lattice('Zn','O');break; case 'KI':lattice('K','I');break;
+    case 'Au':lattice('Au','Au');break; case 'Ag':lattice('Ag','Ag');break;   /* 금속 결정: 같은 원자가 촘촘히 */
     case 'CH4':{const c=add('C',0,0,0);TET.forEach(v=>at(c,v,1.05,'H'));break;}
     case 'NH3':{const c=add('N',0,.3,0);TET.slice(1).forEach(v=>at(c,nrm([v[0],v[1]-.6,v[2]]),1.05,'H'));break;}
     case 'SiO2':{const c=add('Si',0,0,0);TET.forEach(v=>at(c,v,1.3,'O'));break;}
@@ -2688,6 +2948,12 @@ let dexCat='sub';
 const dexItems=cat=>cat==='sub'?RECIPES.map(r=>r.k):Object.keys(ITEM).filter(id=>ITEM[id].cat===cat&&!ITEM[id].baby);
 const dexFound=(cat,id)=>cat==='sub'?!!S.found[id]:(ITEM[id].direct?!!S.found[ITEM[id].need]:!!S.synFound[id]);
 /* 생명체 칸은 기본(새끼) 그림 */
+/* 도감 영역을 모두 채우면 그 영역의 히든 펫 (한 번만) */
+function checkDexGift(){if(!S||!S.created)return;S.dexGift=S.dexGift||{};let got=0;
+  DEX_CATS.forEach(([c])=>{const pid=HID_PET[c];if(!pid||S.dexGift[c])return;const ids=dexItems(c);
+    if(ids.length&&ids.every(id=>dexFound(c,id))){S.dexGift[c]=1;if(!S.unl.pets.includes(pid))S.unl.pets.push(pid);S.pend.push({t:'hpet',id:pid,cat:c});got=1;}});
+  if(got){save();showNextReward();}}
+setInterval(()=>{if(gate.hidden)checkDexGift();},3000);
 const dexImg=(cat,id)=>cat==='sub'?molThumb(id):thumb(ITEM['b_'+id]?'b_'+id:id);
 const silC={};
 function silURL(id){if(silC[id])return silC[id];const sp=itemSprite(id),c=document.createElement('canvas'),n=Math.max(sp.width,sp.height)+6;c.width=c.height=n;const g=c.getContext('2d');
@@ -2759,6 +3025,8 @@ const FEAT={
   g_white:'산화 알루미늄 결정. 다이아몬드 다음으로 단단해요',g_sapphire:'커런덤에 철이 섞여 파랗게 빛나는 보석이에요',g_spinel:'마그네슘이 섞인 분홍 보석이에요',
   g_topaz:'규소가 들어간 노란 보석이에요',g_violet:'칼륨과 함께 보랏빛을 띠는 보석이에요',
   lake:'땅에 물이 고여 생긴 잔잔한 호수예요',salt:'바닷물이 마르면 남는 정육면체 모양 소금 결정이에요',volcano:'땅속 마그마가 뿜어져 나오는 산이에요. 화산 가스에는 황 성분이 있어요',
+  ice:'물이 0 ℃ 아래에서 얼어 고체가 된 것. 얼면 부피가 늘어 물에 떠요',iceberg:'빙하에서 떨어져 나온 얼음 덩어리. 물 위로는 전체의 약 10분의 1만 보여요',
+  volcano_2:'용암이 여러 번 흘러 쌓여 커진 화산이에요',volcano_3:'넓게 퍼진 용암이 쌓여 만든 큰 화산이에요',volcano_4:'하와이 마우나로아처럼 아주 넓고 거대한 화산이에요',
   swamp:'물이 고인 축축한 땅, 메테인 거품이 올라와요',river:'높은 곳에서 낮은 곳으로 흐르는 물길이에요',
   stroma:'남세균이 만든 층 모양 암석. 지구 대기에 산소를 처음 늘린 주인공이에요',dickin:'에디아카라 생물. 얇은 방석처럼 납작한 몸을 가졌어요',
   spriggina:'에디아카라 생물. 머리 같은 부분과 마디가 있는 몸을 가졌어요',trilobite:'몸이 세 부분으로 나뉜 바다 절지동물로, 고생대에 크게 번성했어요',
@@ -2784,17 +3052,23 @@ const FEAT={
 };
 function featOf(it){if(FEAT[it.id])return FEAT[it.id];
   if(it.cat==='mount'&&it.sz)return `${baseName(it.base[0])} ${it.base[1]}개를 합쳐 만든 ${it.sz}×${it.sz}칸 크기의 큰 산이에요`;
+  if(it.id==='t_plain')return '칠한 바닥색을 지우고 행성의 원래 땅으로 돌려요. 식물을 놓아도 초록으로 바뀌지 않아요';
   if(it.cat==='tile')return `불꽃 반응: ${it.h}. 그 색으로 칠하는 바닥 타일이에요`;return it.h;}
 const isMob=it=>it.cat==='animal'||(it.cat==='paleo'&&it.mv==='a');
 const isSway=it=>(it.cat==='plant'&&(it.adult||it.id)!=='lilypad')||(it.cat==='paleo'&&it.mv==='p');
 function placeOf(it){const life=LIFE_CATS.includes(it.cat)?' (생명체 조건 5가지를 채운 뒤)':'';
   if(it.id==='frog')return '땅 위나 연잎 위'+life;if(it.id==='river'||it.id==='lake'||it.id==='swamp')return '땅 위 1칸';
   if(it.paint)return '아이템이 없는 땅 칸';
+  if(it.id==='iceberg')return '바다나 얼음 위';
   if(it.water)return (it.water===3?'강 위':it.water===2?'바다나 강':'바다')+life;
   if(it.sz)return `땅 위 ${it.sz}×${it.sz}칸`;return '땅 위'+life;}
 function envOf(it){
+  if(it.volc)return `${it.sz}×${it.sz}칸 화산 · 휴화산은 둘레까지 갈색 땅, 활화산은 가운데가 용암·둘레가 갈색 땅이 되고 연기가 나요 · 치우면 땅이 원래대로 돌아와요`;
+  if(it.id==='iceberg')return '바다나 얼음 위에 떠 있는 커다란 얼음 덩어리예요';
   if(it.id==='volcano')return '휴화산은 둘레 3×3칸이 갈색 땅이 되고, 활화산은 가운데가 용암·둘레가 갈색 땅이 되며 바람 방향으로 연기가 나요';
-  if(it.id==='river'||it.id==='lake'||it.id==='swamp')return `놓은 칸이 ${it.n}${it.id==='river'?'이':'가'} 돼요 · 붙여 놓으면 이어져요`;if(it.paint)return `놓은 칸 바닥이 ${it.n.replace(' 타일','색')}으로 바뀌어요`;
+  if(it.id==='river'||it.id==='lake'||it.id==='swamp')return `놓은 칸이 ${it.n}${it.id==='river'?'이':'가'} 돼요 · 붙여 놓으면 이어져요`;
+  if(it.cat==='river')return `놓은 칸이 ${josa(it.n,'이가')} 돼요 · 붙여 놓으면 이어지고, 물고기·연꽃·연잎이 살 수 있어요`;
+  if(it.id==='t_plain')return '놓은 칸이 원래 땅으로 돌아가요 · 깔아 둔 타일은 눌러서 옮기거나 치울 수 있어요';if(it.paint)return `놓은 칸 바닥이 ${it.n.replace(' 타일','색')}으로 바뀌어요`;
   if(isSway(it))return (it.water?'':'주변 3×3칸이 초록 풀밭으로 바뀌고, ')+(it.water?'물결과 ':'')+'바람에 천천히 흔들려요';
   if(isMob(it))return `행성의 ${it.water?'물속을':'땅 위를'} 천천히 돌아다녀요`;
   if(it.id==='lilypad')return '강 위에 떠 있고, 개구리가 올라갈 수 있어요';
@@ -2830,7 +3104,7 @@ function openCard(cat,id,tab){let img,name,need,rows,tabs='';const bid='b_'+id,B
   else if(cat==='sub'){const r=R[id];img=molThumb(id,96);name=r.n;need=`${fmt(r.f)}<br><small>필요 원소</small> ${Object.keys(r.a).map(k=>`${k} ${r.a[k]}개`).join(' · ')}`;
     rows=[['쓰는 곳',subUse(id)],['특징',r.u],['행성 변화',subEnv(id)]];}
   else{const it=ITEM[id];img=sceneURL(id);name=it.n;
-    need=it.direct?`<small>필요</small> ${R[it.need].n} 1개`:`<small>필요 원소</small> ${it.fos?it.n+' 화석 + ':''}${baseName(it.base[0])} ${it.base[1]}${it.el.length?' + '+it.el.join(' + '):''}`;
+    need=it.direct?`<small>필요</small> ${R[it.need].n} ${it.needN||1}개`:`<small>필요 원소</small> ${it.fos?it.n+' 화석 + ':''}${baseName(it.base[0])} ${it.base[1]}${it.el.length?' + '+it.el.join(' + '):''}`;
     rows=[['설치 장소',placeOf(it)],['특징',featOf(it)],['주변 변화',envOf(it)]];if(it.fos)rows.unshift(['시대',ERA[it.era].n]);}
   $('#cardFly').innerHTML=`<div class="dc">${tabs}<div class="ci"><img src="${img}" alt=""></div><div class="ct"><b>${name}</b><span>${need}</span></div>
     <div class="cd">${rows.map(([a,b])=>`<p><i>${a}</i>${b}</p>`).join('')}</div></div><p class="cardtip">화면을 누르면 닫혀요</p>`;
@@ -2863,7 +3137,7 @@ const WICON={
 const arrowSvg=(dx,dy)=>`<svg viewBox="0 0 24 24" style="width:18px;height:18px;transform:rotate(${Math.atan2(dy,dx)*180/Math.PI}deg)" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 6l6 6-6 6"/></svg>`;
 function renderWx(){const box=$('#wxBox');if(!box)return;const w=weatherToday();
   if(!w){box.innerHTML=`<div class="wrow">${WICON.none}<span><b>오늘 날씨: 없음</b><br><small>대기가 생기면 날마다 날씨가 바뀌어요</small></span></div>`;return;}
-  const act=(S.pl||[]).filter(p=>p.item==='volcano'&&p.act!==0).length;
+  const act=(S.pl||[]).filter(p=>isVol(p.item)&&p.act!==0).length;
   box.innerHTML=`<div class="wrow">${WICON[w.k]}<span><b>오늘 날씨: ${w.n}</b><br><small>바람: ${w.dir}으로 ${w.sn} 불어요</small></span>${arrowSvg(w.dx,w.dy)}</div>`
     +(act?`<div class="wrow">${WICON.volcano}<span><b>활화산 ${act}개</b><br><small>연기가 나고 있어요 · 바람을 따라 ${w.dir}으로 날려요</small></span></div>`:'');}
 
@@ -2880,7 +3154,7 @@ const fromIso=(X,Y)=>{const {a,b,c,d}=PV,det=a*d-b*c;return {x:(d*X-c*Y)/det,y:(
 const isoP=(wx,wy,h)=>({x:PV.a*wx+PV.c*wy,y:PV.b*wx+PV.d*wy-(h||0)});
 let HITS=[];
 /* 화산·생명체는 조금 더 크게 */
-const itemK=(id,it)=>id==='volcano'||it.wh?1.6:LIFE_CATS.includes(it.cat)?1.4:1;
+const itemK=(id,it)=>isVol(id)||it.wh?1.6:LIFE_CATS.includes(it.cat)?1.4:1;
 let placing=null,selId=null,dragTile=null,trayCat='all';
 function lockedMsg(){const lv=(S.tf&&S.tf.lv)||1,nx=MAP_STEPS.find(([k,s])=>s>areaN());
   return nx?`아직 열리지 않은 땅이에요<br><small>테라포밍 Lv.${nx[0]}이 되면 ${nx[1]}×${Math.min(MAPH,Math.round(nx[1]*1.5))}로 넓어져요 (지금 Lv.${lv})</small>`:'꾸밀 수 없는 곳이에요';}
@@ -2911,8 +3185,8 @@ function pickTile(cx,cy,spr){
 const szOf=p=>(ITEM[p.item]&&ITEM[p.item].sz)||1;
 const covers=(p,x,y)=>{const s=szOf(p);return x>=p.x&&y>=p.y&&x<p.x+s&&y<p.y+s;};
 const itemAt=(x,y)=>{const h=S.pl.filter(p=>covers(p,x,y));return h.find(p=>p.item!=='lilypad')||h[0];};
-const avail=id=>{const it=ITEM[id];return it.direct?(S.subs[it.need]||0):(S.items[id]||0);};
-function useItem(id,d){const it=ITEM[id];if(it.direct)S.subs[it.need]=(S.subs[it.need]||0)+d;else S.items[id]=(S.items[id]||0)+d;}
+const avail=id=>{const it=ITEM[id];if(it.wbn&&(S.pl||[]).some(p=>isWB(p.item)))return 0;return it.direct?Math.floor((S.subs[it.need]||0)/(it.needN||1)):(S.items[id]||0);};
+function useItem(id,d){const it=ITEM[id];if(it.direct)S.subs[it.need]=(S.subs[it.need]||0)+d*(it.needN||1);else S.items[id]=(S.items[id]||0)+d;}
 const CLOUD=["...wwww.....",".wwwwwwww...","wwwwwwwwwww.",".wwwwwwwwwww","...wwwwww..."];
 let cloudCv=null,cloudSh=null;
 const hatchC={};
@@ -2948,7 +3222,7 @@ function drawMap(now){
   const tAt=(x,y)=>x<gx0||y<gy0||x>gx1||y>gy1?null:T[(y-gy0)*GW+(x-gx0)];
   const hOf=t=>!t||LOW(t)?0:ISO_H;
   gLow=gcv(gLow,nw,nh);gHigh=gcv(gHigh,nw,nh);const gl=gLow.getContext('2d'),gh=gHigh.getContext('2d');
-  for(let y=gy0;y<=gy1;y++)for(let x=gx0;x<=gx1;x++){const t=tAt(x,y);if(!t)continue;const sp=tileSprite(t,Math.floor(hash(x,y,S.mapSeed%997)*3),t==='water'||t==='river'||t==='lake'||t==='swamp'||t==='lava'?fr:0),X=(x-gx0)*TS,Y=(y-gy0)*TS;
+  for(let y=gy0;y<=gy1;y++)for(let x=gx0;x<=gx1;x++){const t=tAt(x,y);if(!t)continue;const sp=tileSprite(t,Math.floor(hash(x,y,S.mapSeed%997)*3),t==='water'||RIV(t)||t==='lake'||t==='swamp'||t==='lava'?fr:0),X=(x-gx0)*TS,Y=(y-gy0)*TS;
     gl.drawImage(sp,X,Y);if(!LOW(t))gh.drawImage(sp,X,Y);}
   /* 두 장에 똑같이 덮기 (그려진 칸 위에만) */
   const both=f=>{[gl,gh].forEach(g=>{g.globalCompositeOperation='source-atop';f(g);g.globalCompositeOperation='source-over';});};
@@ -2989,7 +3263,7 @@ function drawMap(now){
     HITS.push({id:p.id,x:bx,y:by,w:Math.max(...qx)-bx,h:Math.max(...qy)-by,sp:itemSprite(p.item),f:false});});
   const sk=e=>{const s=e.p?szOf(e.p):1;return isoP((e.xy[0]+s)*TS,(e.xy[1]+s)*TS).y;};
   const list=S.pl.filter(p=>p.item!=='lilypad').map(p=>({p,xy:pos(p)})).concat(heroEntries(now,Lo)).sort((a,b)=>sk(a)-sk(b)||a.xy[0]-b.xy[0]);
-  list.forEach(e=>{if(e.k){drawMapHero(ctx,e,now,hAtF,ISO);return;}const {p,xy}=e;const it=ITEM[p.item];if(!it)return;const sp=p.item==='volcano'&&p.act===0?dormantSpr():itemSprite(p.item),s=szOf(p);const [tx,ty]=xy;
+  list.forEach(e=>{if(e.k){drawMapHero(ctx,e,now,hAtF,ISO);return;}const {p,xy}=e;const it=ITEM[p.item];if(!it)return;const sp=isVol(p.item)&&p.act===0?dormantSpr():itemSprite(p.item),s=szOf(p);const [tx,ty]=xy;
     const mob=isMob(it),m=MV[p.id],moving=mob&&m&&m.dur>0,h=hAtF(tx+(s-1)/2,ty+(s-1)/2);
     const K=IK*itemK(p.item,it),bob=mob?(Math.floor(now/(moving?220:450)+p.id)%2)*K:0,W=Math.round(sp.width*s*K),H=Math.round(sp.height*s*K);
     const c=isoP((tx+s/2)*TS,(ty+s/2)*TS,h),foot=s*TS*(PV.b+PV.d)*PV.foot,aw=Math.abs(PV.a)+Math.abs(PV.c),rx=Math.min(W*.42,s*TS*aw*.4),ry=rx*Math.min(.5,(PV.b+PV.d)/aw*.9);
@@ -3006,7 +3280,7 @@ function drawMap(now){
     else ctx.drawImage(sp,px,py,W,H);
     ctx.globalAlpha=1;
     HITS.push({id:p.id,x:px,y:py,w:W,h:H,sp,f:!!flip});
-    if(p.item==='volcano'&&p.act!==0){ctx.save();ctx.translate(px+W/2,py+K*2);ctx.scale(K*.8,K*.8);smoke(ctx,now,0,0,idx,idy,wst,p.id);ctx.restore();}});
+    if(isVol(p.item)&&p.act!==0){ctx.save();ctx.translate(px+W/2,py+K*2*s);ctx.scale(K*.8*Math.sqrt(s),K*.8*Math.sqrt(s));smoke(ctx,now,0,0,idx,idy,wst,p.id);ctx.restore();}});
   /* 놓을 자리: 아이템 크기만큼 빗금 박스 (놓을 수 있으면 파랑, 안 되면 빨강) */
   {const sel=selId&&S.pl.find(q=>q.id===selId),bt=placing?aimT:(sel&&dragTile?dragTile:null),id=placing||(sel&&sel.item);
     if(bt&&id&&ITEM[id]){const s=ITEM[id].sz||1,bad=placeWhy(id,bt,sel?sel.id:undefined),hp=hatch(bad?'r':'b');
@@ -3049,7 +3323,17 @@ function heroEntries(now,Lo){if(!Lo.land||!S.created)return [];const A=area();
     if(!best)return [];HERO={wi:S.wi,x:best[0],y:best[1],fx:best[0],fy:best[1],tx:best[0],ty:best[1],t0:0,dur:0,next:now+1200,face:1,ldx:1,ldy:0,px:best[0]+1,py:best[1],pface:1,last:now};}
   const H=HERO,dt=Math.min(.1,(now-H.last)/1000);H.last=now;
   if(H.dur){const k=Math.min(1,(now-H.t0)/H.dur);H.x=H.fx+(H.tx-H.fx)*k;H.y=H.fy+(H.ty-H.fy)*k;
-    if(k>=1){H.dur=0;H.x=H.tx;H.y=H.ty;H.next=now+(H.streak-->0?60:900+Math.random()*2600);}}
+    if(k>=1){H.dur=0;H.x=H.tx;H.y=H.ty;H.next=now+(H.streak-->0?60:900+Math.random()*2600);
+      /* 물에 빠짐: 첨벙 → 잠깐 허우적 → 나온 땅으로 다시 올라옴 */
+      if(H.dive){H.dive=0;H.wet=now;H.streak=0;H.next=now+2600;sfx('put');}
+      else if(H.wet&&H.back&&H.x===H.back[0]&&H.y===H.back[1]){H.wet=0;H.back=null;}}}
+  else if(now>=H.next&&H.wet&&H.back){const cx=Math.round(H.x),cy=Math.round(H.y),[bx,by]=H.back;
+    H.fx=cx;H.fy=cy;H.tx=bx;H.ty=by;H.t0=now;H.dur=900;const sx=isoP(bx-cx,by-cy).x;if(Math.abs(sx)>.01)H.face=sx>0?1:-1;}
+  else if(now>=H.next&&Math.random()<.12&&(()=>{const cx=Math.round(H.x),cy=Math.round(H.y);
+      const wd=[[1,0],[-1,0],[0,1],[0,-1]].filter(([dx,dy])=>{const x=cx+dx,y=cy+dy,t=surf(x,y,Lo);return inArea(x,y)&&LOW(t)&&t!=='ice'&&!S.pl.some(q=>covers(q,x,y));});
+      if(!wd.length)return false;const [dx,dy]=wd[Math.floor(Math.random()*wd.length)];
+      H.back=[cx,cy];H.dive=1;H.fx=cx;H.fy=cy;H.tx=cx+dx;H.ty=cy+dy;H.t0=now;H.dur=620;H.ldx=dx;H.ldy=dy;
+      const sx=isoP(dx,dy).x;if(Math.abs(sx)>.01)H.face=sx>0?1:-1;return true;})()){}
   else if(now>=H.next){const cx=Math.round(H.x),cy=Math.round(H.y);
     let dirs=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]].filter(([dx,dy])=>heroOK(cx+dx,cy+dy,Lo));
     const keep=dirs.find(([dx,dy])=>dx===H.ldx&&dy===H.ldy);
@@ -3063,6 +3347,16 @@ function heroEntries(now,Lo){if(!Lo.land||!S.created)return [];const A=area();
   return out;}
 function drawMapHero(ctx,e,now,hAtF,ISO){const H=HERO,[x,y]=e.xy,h=hAtF(x,y),c=isoP((x+.5)*TS,(y+.5)*TS,h),foot=TS*(PV.b+PV.d)*PV.foot;ISO();
   const K=IK*.62;
+  if(e.k==='hero'&&H.wet&&!H.dur){const fx=c.x,fy=c.y+foot,t=now-H.wet,sink=Math.min(1,t/260)*12*K+Math.sin(now/180)*1.2*K,wl=fy-3*K;
+    /* 물결 고리 · 물방울 · 허리까지 잠긴 캐릭터(팔 허우적) */
+    ctx.strokeStyle='rgba(255,255,255,.85)';ctx.lineWidth=Math.max(1,K*.8);
+    for(let i=0;i<2;i++){const a=((t/700+i*.5)%1);ctx.globalAlpha=1-a;ctx.beginPath();ctx.ellipse(fx,wl,(5+a*9)*K,(1.6+a*3)*K,0,0,Math.PI*2);ctx.stroke();}ctx.globalAlpha=1;
+    if(t<500){ctx.fillStyle='#e6f6ff';for(let i=0;i<7;i++){const a=i/7*Math.PI*2,r=t/500*10*K;ctx.fillRect(fx+Math.cos(a)*r,wl-Math.sin(a)*r*.6-(t/500)*(1-t/500)*24*K,1.6*K,1.6*K);}}
+    const spr=charSpr(S.look,Math.floor(now/160)%2?5:0);ctx.save();ctx.beginPath();ctx.rect(fx-30*K,fy-60*K,60*K,60*K-3*K);ctx.clip();
+    if(H.face<0){ctx.translate(fx,0);ctx.scale(-1,1);ctx.drawImage(spr,-22*K,fy-42*K+sink,44*K,44*K);}else ctx.drawImage(spr,fx-22*K,fy-42*K+sink,44*K,44*K);ctx.restore();
+    ctx.fillStyle='rgba(90,170,232,.55)';ctx.beginPath();ctx.ellipse(fx,wl,7*K,2.2*K,0,0,Math.PI*2);ctx.fill();
+    if(t>300&&t<1700){ctx.font=`700 ${Math.round(8*K)}px sans-serif`;ctx.textAlign='center';ctx.lineWidth=2*K;ctx.strokeStyle='rgba(20,40,70,.85)';ctx.strokeText('풍덩!',fx,fy-34*K);ctx.fillStyle='#fff';ctx.fillText('풍덩!',fx,fy-34*K);}
+    return;}
   if(e.k==='hero'){const step=Math.floor(now/120)%4,spr=charSpr(S.look,H.dur?1+step:0),fx=c.x,fy=c.y+foot;
     ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(fx,fy-K,6*K,2*K,0,0,Math.PI*2);ctx.fill();
     if(H.face<0){ctx.save();ctx.translate(fx,0);ctx.scale(-1,1);ctx.drawImage(spr,-22*K,fy-42*K,44*K,44*K);ctx.restore();}
@@ -3075,7 +3369,9 @@ function drawMapHero(ctx,e,now,hAtF,ISO){const H=HERO,[x,y]=e.xy,h=hAtF(x,y),c=i
 /* 동물: 꾸민 땅 전체를 천천히 돌아다님 (물에 사는 것은 물에서만, 나머지는 땅에서만) */
 const MV={};
 function walkOK(p,it,x,y,Lo){if(!inArea(x,y))return false;const tt=surf(x,y,Lo);
-  const ok=it.water?(it.water===3?(tt==='river'||tt==='lake'):it.water===2?LOW(tt):(tt==='water'||tt==='ice')):!LOW(tt);if(!ok)return false;
+  /* 물에 사는 것은 물에서만(얼음 위로는 못 올라옴), 땅에 사는 것은 땅에서만 (펭귄은 얼음 위도 걸어 다님) */
+  const ice=tt==='ice',pg=/^(b_)?penguin$/.test(p.item);
+  const ok=it.water?(!ice&&(it.water===3?(RIV(tt)||tt==='lake'):it.water===2?LOW(tt):tt==='water')):(!LOW(tt)||(ice&&pg));if(!ok)return false;
   return !S.pl.some(q=>q!==p&&covers(q,x,y));}
 function stepWalkers(now,Lo){S.pl.forEach(p=>{const it=ITEM[p.item];if(!it||!isMob(it))return;
   let m=MV[p.id];if(!m||(!m.dur&&(m.x!==p.x||m.y!==p.y)))m=MV[p.id]={x:p.x,y:p.y,tx:p.x,ty:p.y,t0:0,dur:0,next:now+800+Math.random()*3000,face:m?m.face:0};
@@ -3122,6 +3418,7 @@ $('#zin').addEventListener('click',()=>{cam.z*=1.3;clampCam();});$('#zout').addE
 /* 놓을 수 있는지: 안 되면 까닭(글), 되면 '' · selfId는 옮기는 중인 아이템(자기 칸은 비어 있는 것으로 봄) */
 function placeWhy(id,t,selfId){const it=ITEM[id],Lo=layersNow(),tt=surf(t.x,t.y,Lo);
   if(!inArea(t.x,t.y))return lockedMsg();
+  if(it.wbn&&S.pl.some(p=>p.id!==selfId&&isWB(p.item)))return '작업대는 행성에 1개만 놓을 수 있어요';
   if(it.sz>1){const s=it.sz;if(!inArea(t.x+s-1,t.y+s-1))return `${josa(it.n,'은는')} ${s}×${s}칸이라 꾸밀 땅 끝에 걸려요`;
     for(let y=t.y;y<t.y+s;y++)for(let x=t.x;x<t.x+s;x++){
       if(S.pl.some(p=>p.id!==selfId&&covers(p,x,y)))return `${s}×${s}칸 안에 다른 것이 놓여 있어요`;
@@ -3139,8 +3436,8 @@ function placeWhy(id,t,selfId){const it=ITEM[id],Lo=layersNow(),tt=surf(t.x,t.y,
     return LOW(tt)?'개구리는 땅이나 연잎 위에 놓아 주세요':'';}
   if(here.length)return '이미 다른 것이 놓인 칸이에요';
   /* water 1: 바다만, 2: 바다나 강, 3: 강만 */
-  if(it.water){const ok=it.water===3?(tt==='river'||tt==='lake'):it.water===2?LOW(tt):(tt==='water'||tt==='ice');
-    return ok?'':`${josa(it.n,'은는')} ${it.water===3?'강이나 호수':it.water===2?'바다나 강':'바다'} 위에만 놓을 수 있어요${it.water===3||Lo.ocean?'':'<br><small>먼저 바다가 생겨야 해요</small>'}`;}
+  if(it.water){const ok=it.water===3?(RIV(tt)||tt==='lake'):it.water===2?LOW(tt):(tt==='water'||tt==='ice');
+    return ok?'':`${josa(it.n,'은는')} ${it.water===3?'강이나 호수':it.water===2?'바다나 강':id==='iceberg'?'바다나 얼음':'바다'} 위에만 놓을 수 있어요${it.water===3||Lo.ocean?'':'<br><small>먼저 바다가 생겨야 해요</small>'}`;}
   if(LOW(tt))return `${josa(it.n,'은는')} 땅 위에 놓아 주세요`;
   return '';}
 function placeOK(id,t,selfId){const w=placeWhy(id,t,selfId);if(w){sfx('no');toast(w,2000);return false;}return true;}
@@ -3148,8 +3445,13 @@ function placeOK(id,t,selfId){const w=placeWhy(id,t,selfId);if(w){sfx('no');toas
 /* 화산: 활화산(act 1, 예전 화산 포함)은 가운데 용암 + 둘레 갈색, 휴화산(act 0)은 3×3 모두 갈색 */
 function paintAround(id,x,y,act){const it=ITEM[id];
   if(isSway(it)&&!it.water){for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)paintAt(x+dx,y+dy,'green');}
-  else if(id==='volcano'){for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(dx||dy)paintAt(x+dx,y+dy,'brown');
-    if(act===0){const k=x+','+y;if(S.paint[k]==='lava')delete S.paint[k];paintAt(x,y,'brown');}else paintAt(x,y,'lava');}}
+  else if(isVol(id)){const s=it.sz||1;for(let yy=y-1;yy<=y+s;yy++)for(let xx=x-1;xx<=x+s;xx++){const inner=xx>=x&&yy>=y&&xx<x+s&&yy<y+s;
+      if(!inner){paintAt(xx,yy,'brown');continue;}
+      if(act===0){const k=xx+','+yy;if(S.paint[k]==='lava')delete S.paint[k];paintAt(xx,yy,'brown');}else paintAt(xx,yy,'lava');}}}
+/* 화산을 치우거나 옮기면: 그 화산이 바꾼 갈색 땅·용암을 원래 땅으로 (다른 화산 둘레에 걸친 칸은 그대로) */
+function unpaintVol(p){const s=szOf(p),others=S.pl.filter(q=>q!==p&&isVol(q.item));
+  const nearOther=(x,y)=>others.some(q=>{const t=szOf(q);return x>=q.x-1&&y>=q.y-1&&x<=q.x+t&&y<=q.y+t;});
+  for(let y=p.y-1;y<=p.y+s;y++)for(let x=p.x-1;x<=p.x+s;x++){const k=x+','+y;if((S.paint[k]==='brown'||S.paint[k]==='lava')&&!nearOther(x,y))delete S.paint[k];}}
 function placeAt(t,extra){const P=ITEM[placing];
   useItem(placing,-1);const nt=addXP(XP.place);if(nt.length)toast(nt.join('<br>'),2600);
   if(P.paint)S.paint[t.x+','+t.y]=P.paint;
@@ -3176,12 +3478,12 @@ function grownFx(B,extra){const ad=B.adult,A=ITEM[ad];S.adFound=S.adFound||{};co
   if(notes.length)toast(notes.join('<br>'),3000);renderTray();renderBar();}
 let volT=null;
 $('#volImg0').src=scaledURL(dormantSpr(),5);$('#volImg1').src=scaledURL(itemSprite('volcano'),5);
-document.querySelectorAll('#volM [data-act]').forEach(b=>b.addEventListener('click',()=>{$('#volM').hidden=true;if(!volT||placing!=='volcano')return;
+document.querySelectorAll('#volM [data-act]').forEach(b=>b.addEventListener('click',()=>{$('#volM').hidden=true;if(!volT||!isVol(placing))return;
   const act=+b.dataset.act;placeAt(volT,{act});volT=null;toast(act?'활화산을 놓았어요 · 바람 방향으로 연기가 나요':'휴화산을 놓았어요',1800);}));
 $('#volX').addEventListener('click',()=>{$('#volM').hidden=true;volT=null;});
 function tapMap(t){if(!t)return;const it=itemAt(t.x,t.y);
   if(placing){if(!placeOK(placing,t))return;
-    if(placing==='volcano'){volT=t;$('#volM').hidden=false;return;}
+    if(isVol(placing)){volT=t;$('#volM').hidden=false;return;}
     placeAt(t);return;}
   if(it){selId=selId===it.id?null:it.id;selP=null;renderBar();return;}
   if(selId){const p=S.pl.find(q=>q.id===selId);if(p)moveItem(p,t);return;}
@@ -3192,19 +3494,23 @@ function tapMap(t){if(!t)return;const it=itemAt(t.x,t.y);
     if(PAINT_ITEM[pv]){selP={x:t.x,y:t.y};renderBar();return;}
     if(!placeOK(id,t))return;delete S.paint[selP.x+','+selP.y];S.paint[k]=ITEM[id].paint;selP={x:t.x,y:t.y};HC=null;sfx('put');save();renderBar();return;}
   if(PAINT_ITEM[pv]){selP={x:t.x,y:t.y};renderBar();}}
-const PAINT_ITEM={river:'river',lake:'lake',swamp:'swamp'};
+/* 눌러서 옮기거나 치울 수 있는 바닥: 늪·강·호수·얼음 + 색 타일(f_*) + 일반 땅 타일 */
+const PAINT_ITEM={river:'river',lake:'lake',swamp:'swamp',ice:'ice'};
+SYN.forEach(i=>{if((i.cat==='tile'||i.cat==='river')&&i.paint)PAINT_ITEM[i.paint]=i.id;});
 let selP=null;
 const frogOn=p=>p.item==='lilypad'&&S.pl.some(q=>q.item==='frog'&&q.x===p.x&&q.y===p.y);
 function moveItem(p,t){if(t.x===p.x&&t.y===p.y)return;
   if(frogOn(p)){toast('연잎 위의 개구리를 먼저 옮겨 주세요',1600);return;}
-  if(!placeOK(p.item,t,p.id))return;p.x=t.x;p.y=t.y;paintAround(p.item,t.x,t.y,p.act);sfx('put');save();}
+  if(!placeOK(p.item,t,p.id))return;if(isVol(p.item))unpaintVol(p);p.x=t.x;p.y=t.y;paintAround(p.item,t.x,t.y,p.act);sfx('put');save();}
 function renderBar(){const bar=$('#mapbar');
   if(placing){const it=ITEM[placing];bar.hidden=false;bar.innerHTML=`<span class="txt"><b>${it.n}</b> 놓을 자리를 누르고 끌어 맞춘 뒤 손을 떼세요 · 남은 ${avail(placing)}개</span><button id="barStop">그만</button>`;
     $('#barStop').onclick=()=>{placing=null;renderTray();renderBar();};return;}
   const p=selId&&S.pl.find(q=>q.id===selId);
-  if(p){const it=ITEM[p.item];bar.hidden=false;bar.innerHTML=`<span class="txt"><b>${it.n}</b> 선택됨 · 옮길 칸을 탭하거나 끌어 놓으세요</span>${it.wh?'<button id="barWH">창고 열기</button>':''}<button class="warn" id="barDel">치우기</button><button id="barX">닫기</button>`;
+  if(p){const it=ITEM[p.item];bar.hidden=false;bar.innerHTML=`<span class="txt"><b>${it.n}</b> 선택됨 · 옮길 칸을 탭하거나 끌어 놓으세요</span>${it.wh?'<button id="barWH">창고 열기</button>':''}${it.hs?'<button id="barHS">집 들어가기</button>':''}${it.wbn?'<button id="barWB">작업대 열기</button>':''}<button class="warn" id="barDel">치우기</button><button id="barX">닫기</button>`;
     if(it.wh)$('#barWH').onclick=()=>openWH();
-    $('#barDel').onclick=()=>{if(frogOn(p)){toast('연잎 위의 개구리를 먼저 치워 주세요',1600);return;}S.pl=S.pl.filter(q=>q!==p);useItem(p.item,1);selId=null;save();renderBar();renderTray();toast(`${josa(it.n,'을를')} 치우고 돌려받았어요`,1500);};
+    if(it.hs)$('#barHS').onclick=()=>openRoom();
+    if(it.wbn)$('#barWB').onclick=()=>openWB();
+    $('#barDel').onclick=()=>{if(frogOn(p)){toast('연잎 위의 개구리를 먼저 치워 주세요',1600);return;}if(isVol(p.item))unpaintVol(p);S.pl=S.pl.filter(q=>q!==p);useItem(p.item,1);selId=null;save();renderBar();renderTray();toast(`${josa(it.n,'을를')} 치우고 돌려받았어요`+(isVol(p.item)?'<br><small>둘레 땅도 원래대로 돌아갔어요</small>':''),1700);};
     $('#barX').onclick=()=>{selId=null;renderBar();};return;}
   const pk=selP&&(selP.x+','+selP.y),pid=pk&&PAINT_ITEM[S.paint[pk]];
   if(pid){const it=ITEM[pid];bar.hidden=false;bar.innerHTML=`<span class="txt"><b>${it.n}</b> 1칸 선택됨 · 옮길 칸을 탭하세요</span><button class="warn" id="barDel">치우기</button><button id="barX">닫기</button>`;
@@ -3212,7 +3518,7 @@ function renderBar(){const bar=$('#mapbar');
     $('#barX').onclick=()=>{selP=null;renderBar();};return;}
   selP=null;bar.hidden=true;}
 function renderTray(){
-  $('#cats').innerHTML=[['all','전체']].concat(GROUPS,Object.keys(ITEM).some(id=>isWH(id)&&avail(id)>0)?[['build','건물']]:[]).map(([k,n])=>`<button data-c="${k}" aria-pressed="${trayCat===k}">${n}</button>`).join('');
+  $('#cats').innerHTML=[['all','전체']].concat(GROUPS,Object.keys(ITEM).some(id=>ITEM[id].cat==='build'&&avail(id)>0)?[['build','건물']]:[]).map(([k,n])=>`<button data-c="${k}" aria-pressed="${trayCat===k}">${n}</button>`).join('');
   const ids=Object.keys(ITEM).filter(id=>(trayCat==='all'||ITEM[id].cat===trayCat)&&avail(id)>0);
   const box=$('#trayItems');
   const card=id=>`<button class="tcard" data-id="${id}" aria-pressed="${placing===id}"><img src="${thumb(id)}" alt=""><span class="in">${ITEM[id].n}</span><span class="cnt">${avail(id)}</span></button>`;
@@ -3251,7 +3557,7 @@ let HT=null;const hKeys={};
 const hRand=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 function huntNew(){HT={hp:100,px:0,py:0,dir:1,mons:[],fx:[],swing:0,cd:0,last:0,next:0,W:0,H:0,z:1,ground:null,deco:[],walk:false,pet:{x:0,y:0,dir:-1},jx:0,jy:0,held:false,hurt:0,placed:0,out:false};}
 function huntSize(){const d=DPR(),w=hcv.clientWidth,h=hcv.clientHeight;if(!w||!h)return false;const pw=Math.round(w*d),ph=Math.round(h*d);
-  if(hcv.width!==pw||hcv.height!==ph){hcv.width=pw;hcv.height=ph;}const z=Math.max(1,Math.round(pw/175)),LW=Math.ceil(pw/z),LH=Math.ceil(ph/z);HT.z=z;
+  if(hcv.width!==pw||hcv.height!==ph){hcv.width=pw;hcv.height=ph;}const z=Math.max(1,Math.round(pw/(w>=700?300:175))),LW=Math.ceil(pw/z),LH=Math.ceil(ph/z);HT.z=z;
   if(LW!==HT.W||LH!==HT.H){HT.W=LW;HT.H=LH;HT.ground=null;if(!HT.placed){HT.px=LW/2;HT.py=LH*.6;HT.pet={x:LW/2-18,y:LH*.6,dir:-1};HT.placed=1;}
     HT.px=Math.min(HT.px,LW-10);HT.py=Math.min(HT.py,LH-8);}
   return true;}
@@ -3291,7 +3597,7 @@ function drawMon(g,m,now){const big=m.big,r=big?14:7,t=now/1000,sq=Math.sin(t*(b
 function huntSpawn(){const big=Math.random()<.3,W=HT.W,H=HT.H;let x,y,k=0;do{x=12+Math.random()*(W-24);y=40+Math.random()*(H-50);k++;}while(Math.hypot(x-HT.px,y-HT.py)<90&&k<20);
   const max=big?hRand(50,100):hRand(15,30);HT.mons.push({big,x,y,hp:max,max,sp:big?11:30,ph:Math.random()*6,hit:-1e4,bite:-1e4,nextAtk:0,wd:Math.random()*6.28,wt:0,face:1});}
 function huntFx(x,y,txt,col){HT.fx.push({x,y,txt,col,t:performance.now()});}
-function huntEnter(){if(!HT)huntNew();S.hunt=S.hunt||{kills:0};$('#hKill').textContent=`사냥 ${S.hunt.kills}`;hHud();
+function huntEnter(){if(!HT)huntNew();renderAutoBtns();S.hunt=S.hunt||{kills:0};$('#hKill').textContent=`사냥 ${S.hunt.kills}`;hHud();
   if(Date.now()<(S.huntBan||0))huntBanShow();else{$('#hOut').hidden=true;if(HT.out){huntNew();}}}
 function hHud(){$('#hHp').textContent=Math.max(0,HT.hp);$('#hHpBar').style.width=Math.max(0,HT.hp)+'%';}
 let hBanT=0;
@@ -3308,7 +3614,14 @@ function huntKill(m,now){m.dead=now;m.hp=0;S.hunt.kills++;const n=m.big?hRand(3,
   $('#hKill').textContent=`사냥 ${S.hunt.kills}`;HT.next=now+2500;save();renderLab&&renderLab();}
 function huntUpdate(now,dt){const W=HT.W,H=HT.H;
   /* 내 캐릭터 */
-  let vx=HT.jx,vy=HT.jy;if(hKeys.l)vx-=1;if(hKeys.r)vx+=1;if(hKeys.u)vy-=1;if(hKeys.d)vy+=1;const vl=Math.hypot(vx,vy);
+  let vx=HT.jx,vy=HT.jy;if(hKeys.l)vx-=1;if(hKeys.r)vx+=1;if(hKeys.u)vy-=1;if(hKeys.d)vy+=1;
+  /* 자동 사냥: 가장 가까운 괴물 옆으로 가서 공격 */
+  if(autoH){if(HT.hp<=25){autoH=false;renderAutoBtns();toast('HP가 낮아서 자동 사냥을 멈췄어요',2200);}
+    else{const t=HT.mons.filter(m=>!m.dead).sort((a,b)=>Math.hypot(a.x-HT.px,a.y-HT.py)-Math.hypot(b.x-HT.px,b.y-HT.py))[0];
+      if(t){const r=t.big?14:7,dx=t.x-HT.px,dy=t.y-HT.py,want=r+12;
+        if(Math.abs(dx)>want+6||Math.abs(dy)>r+6){vx+=Math.abs(dx)>want?Math.sign(dx):0;vy+=Math.max(-1,Math.min(1,dy/10));}
+        else{HT.dir=dx>=0?1:-1;huntAttack();}}}}
+  const vl=Math.hypot(vx,vy);
   if(vl>.15){const k=Math.min(1,vl)/vl;HT.px+=vx*k*58*dt;HT.py+=vy*k*58*dt;if(Math.abs(vx)>.1)HT.dir=vx>0?1:-1;HT.walk=true;}else HT.walk=false;
   HT.px=Math.max(10,Math.min(W-10,HT.px));HT.py=Math.max(44,Math.min(H-6,HT.py));
   if(HT.held)huntAttack();
@@ -3349,8 +3662,9 @@ function drawHunt(now){if(!HT)huntNew();if(!huntSize())return;const dt=Math.min(
   const atk=$('#hAtk');atk.addEventListener('pointerdown',e=>{e.preventDefault();if(HT){HT.held=true;huntAttack();}});
   ['pointerup','pointercancel','pointerleave'].forEach(t=>atk.addEventListener(t,()=>{if(HT)HT.held=false;}));
   const KM={ArrowLeft:'l',a:'l',A:'l',ArrowRight:'r',d:'r',D:'r',ArrowUp:'u',w:'u',W:'u',ArrowDown:'d',s:'d',S:'d'};
-  addEventListener('keydown',e=>{if($('#v-hunt').hidden||/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;if(KM[e.key]){hKeys[KM[e.key]]=true;e.preventDefault();}if(e.key===' '){huntAttack();e.preventDefault();}});
-  addEventListener('keyup',e=>{if(KM[e.key])hKeys[KM[e.key]]=false;});}
+  addEventListener('keydown',e=>{if($('#v-hunt').hidden||/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;if(KM[e.key]){hKeys[KM[e.key]]=true;e.preventDefault();}if(e.key===' '){if(HT)HT.held=true;huntAttack();e.preventDefault();}});
+  addEventListener('keyup',e=>{if(KM[e.key])hKeys[KM[e.key]]=false;if(e.key===' '&&HT)HT.held=false;});
+  addEventListener('blur',()=>{Object.keys(hKeys).forEach(k=>hKeys[k]=false);if(HT)HT.held=false;});}
 
 /* 캐릭터 배경 6종: 64×64 도트, t(초)에 따라 움직임 · drawBG(kind,g,t) */
 const BG_LIST=[['space','우주'],['grass','초원'],['desert','사막'],['beach','해변'],['jungle','정글'],['safari','사파리']];
@@ -3528,7 +3842,20 @@ function renderAcct(){const a=$('#acct');if(!ACC){a.hidden=true;return;}a.hidden
       $('#aTable').innerHTML=L&&L.length?`<table><tr><th>이름</th><th>구분</th><th>행성</th><th>물질</th><th>합성</th><th>마지막</th></tr>`+L.map(r=>`<tr><td>${esc(r.name)}</td><td>${r.kind}</td><td>${esc(r.planet)}</td><td class="n">${r.found}/${RECIPES.length}</td><td class="n">${r.items}/${SYN.length}</td><td class="n">${new Date(r.updated_at).toLocaleDateString('ko-KR',{month:'numeric',day:'numeric'})}</td></tr>`).join('')+'</table>':'<p>아직 저장된 행성이 없어요.</p>';}
       catch(e){toast('목록을 불러오지 못했어요');}};}
 }
-$('#helpB').addEventListener('click',()=>{$('#manFlames').innerHTML=FLAME.map(([e,cn,col])=>`<span><i style="background:${col}"></i>${ELEM[e].n} ${e} · ${cn}</span>`).join('');$('#manual').hidden=false;});
+/* 메뉴얼: 목차(영역 카드) → 영역별 페이지 */
+const MAN_PAGES=[['mine','채굴·사냥','원소 캐기, 층 고르기, 자동, 화석, 사냥터'],['mix','물질 조합','원소로 물질 만들기, 힌트, 생명체 조건'],['syn','합성·도감','아이템 합성, 도감 카드'],
+  ['deco','행성 꾸미기','지도, 아이템 놓기, 강·호수, 날씨·화산, 작업대·집·가구'],['color','색 바꾸기','타일·산·산호초·바위·보석 색과 원소'],['char','캐릭터','옷장, 모습 바꾸기, 이름'],
+  ['level','레벨·선물','경험치, 레벨업 선물, 창고, 이주'],['friend','친구','친구, 게시판, 교환, 놀러 가기, 추천']];
+function manColors(){const cats=[['tile','바닥 타일 (회색 산 + 원소)'],['mount','산 (이산화 규소 + 원소)'],['coral','산호초 (탄산 칼슘 + 원소)'],['rock','바위 (산화 철(Ⅲ) + 원소)'],['gem','보석 (산화 알루미늄 + 원소)']];
+  return cats.map(([c,t])=>`<h4>${t}</h4><div class="flames">${SYN.filter(i=>i.cat===c&&!i.sz).map(i=>`<span><i style="background:${i.col}"></i>${i.el.length?i.el.map(e=>`${ELEM[e].n} ${e}`).join('+'):'원소 없음'} → ${i.n}</span>`).join('')}</div>`).join('')
+    +`<h4>창고 지붕 (불꽃 원소 1개)</h4><div class="flames">${FLAME.map(([e,cn,col])=>`<span><i style="background:${col}"></i>${ELEM[e].n} ${e} → ${cn}</span>`).join('')}</div>`;}
+function manShow(p){const md=$('#manual');md.querySelectorAll('section[data-mp]').forEach(s=>s.hidden=s.dataset.mp!==p);
+  $('#manToc').hidden=!!p;$('#tutAgain').hidden=!!p;$('#manBar').hidden=!p;const pg=MAN_PAGES.find(q=>q[0]===p);$('#manPT').textContent=pg?pg[2]:'';
+  $('#manT').textContent=p?'메뉴얼 · '+pg[1]:'메뉴얼';md.querySelector('.mbox').scrollTop=0;}
+$('#manToc').innerHTML=MAN_PAGES.map(([k,t,d])=>`<button data-mp="${k}"><b>${t}</b><small>${d}</small></button>`).join('');
+$('#manToc').addEventListener('click',e=>{const b=e.target.closest('[data-mp]');if(b){sfx('put');manShow(b.dataset.mp);}});
+$('#manBack').addEventListener('click',()=>{sfx('put');manShow('');});
+$('#helpB').addEventListener('click',()=>{$('#manFlames').innerHTML=FLAME.map(([e,cn,col])=>`<span><i style="background:${col}"></i>${ELEM[e].n} ${e} · ${cn}</span>`).join('');$('#manColors').innerHTML=manColors();manShow('');$('#manual').hidden=false;});
 $('#manClose').addEventListener('click',()=>$('#manual').hidden=true);
 $('#manual').addEventListener('click',e=>{if(e.target.id==='manual')$('#manual').hidden=true;});
 /* 옷장: 위 왼쪽 캐릭터, 오른쪽 지금 고른 요소 + 저장 · 아래 요소 탭 → 그림 목록 (저장 전까지는 dLook에만) */
@@ -3551,7 +3878,7 @@ function wImg(g,it){const L=curLook(),key=[g.k,it.id,g.k==='petHat'?L.pet:'',['p
 const LOCK_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><rect x="5" y="11" width="14" height="10" rx="2" fill="#fff"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 function renderWard(){const L=curLook();if(!WGROUPS.some(g=>g.k===wTab))wTab='skin';const g=WGROUPS.find(q=>q.k===wTab);
   $('#wtabs').innerHTML=WGROUPS.map(q=>`<button role="tab" data-wt="${q.k}" aria-selected="${q.k===wTab}">${q.t}</button>`).join('');
-  $('#wgrid').innerHTML=g.list.map(it=>{const lk=isLocked(g,it),on=L[g.k]===it.id;
+  $('#wgrid').innerHTML=g.list.filter(it=>!(it.hid&&!S.unl.pets.includes(it.id))).map(it=>{const lk=isLocked(g,it),on=L[g.k]===it.id;
     return `<button class="wi" data-k="${g.k}" data-v="${it.id}" aria-pressed="${on}" aria-label="${it.n}${lk?' (잠김)':''}" title="${it.n}" ${lk?'aria-disabled="true" style="opacity:.42"':''}><img src="${wImg(g,it)}" alt="">${lk?`<span class="lk">${LOCK_SVG}</span>`:''}</button>`;}).join('');
   /* 오른쪽 위: 지금 고른 요소 모두 (누르면 그 탭으로) */
   $('#selList').innerHTML=WGROUPS.map(q=>{const it=q.list.find(x=>x.id===L[q.k])||q.list[0];const chg=q.k in dLook&&dLook[q.k]!==S.look[q.k];
@@ -3560,6 +3887,16 @@ function renderWard(){const L=curLook();if(!WGROUPS.some(g=>g.k===wTab))wTab='sk
 function setWTab(k){if(k===wTab)return;wTab=k;sfx('put');renderWard();$('#wgrid').scrollTop=0;
   const b=$(`#wtabs [data-wt="${k}"]`);if(b)b.scrollIntoView({inline:'nearest',block:'nearest'});const s=$(`#selList [data-sel="${k}"]`);if(s)s.scrollIntoView({block:'nearest'});}
 $('#wtabs').addEventListener('click',e=>{const b=e.target.closest('[data-wt]');if(b)setWTab(b.dataset.wt);});
+/* ◀ ▶ 버튼 · 그림 목록을 옆으로 밀어서 다음/이전 요소 */
+function stepWTab(d){const i=WGROUPS.findIndex(q=>q.k===wTab),n=WGROUPS.length,k=WGROUPS[(i+d+n)%n].k;setWTab(k);
+  const g=$('#wgrid');g.classList.remove('slideL','slideR');void g.offsetWidth;g.classList.add(d>0?'slideL':'slideR');}
+$('#wPrev').addEventListener('click',()=>stepWTab(-1));$('#wNext').addEventListener('click',()=>stepWTab(1));
+let wSw=null,wSwT=0;
+$('#wgrid').addEventListener('pointerdown',e=>{wSw={x:e.clientX,y:e.clientY};});
+$('#wgrid').addEventListener('pointerup',e=>{if(!wSw)return;const dx=e.clientX-wSw.x,dy=e.clientY-wSw.y;wSw=null;
+  if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.6){wSwT=performance.now();stepWTab(dx<0?1:-1);}});
+$('#wgrid').addEventListener('pointercancel',()=>{wSw=null;});
+$('#wgrid').addEventListener('click',e=>{if(performance.now()-wSwT<400){e.stopImmediatePropagation();}},true);
 $('#selList').addEventListener('click',e=>{const b=e.target.closest('[data-sel]');if(b)setWTab(b.dataset.sel);});
 /* 기본 화면 ↔ 꾸미기 화면: 캐릭터 그림(pvBox)을 옮겨 씀 */
 function charEdit(on){const v=$('#v-char');v.classList.toggle('editing',on);$('#chMain').hidden=on;$('#chEditV').hidden=!on;
@@ -3578,8 +3915,11 @@ function payElems(n){const have=bagCount();if(have<n){sfx('no');toast(`원소의
   const pool=[];ORDER.forEach(k=>{for(let i=0;i<(S.inv[k]||0);i++)pool.push(k);});const used={};
   for(let i=0;i<n;i++){const j=Math.floor(Math.random()*pool.length);const k=pool.splice(j,1)[0];S.inv[k]--;used[k]=(used[k]||0)+1;}
   return Object.keys(used).map(k=>`${k}×${used[k]}`).join(' ');}
-$('#lookSave').addEventListener('click',()=>{if(!Object.keys(dLook).length)return;const u=payElems(LOOK_COST);if(!u)return;
-  Object.assign(S.look,dLook);dLook={};save();renderLab();sfx('make');toast(`바꾼 모습을 저장했어요<br><small>원소 ${LOOK_COST}개 사용: ${u}</small>`,2200);renderWard();});
+/* 모습 바꾸기는 무료 (예전에 쓴 원소는 migrate에서 한 번 돌려줌) */
+$('#lookSave').addEventListener('click',()=>{if(!Object.keys(dLook).length)return;
+  Object.assign(S.look,dLook);dLook={};save();sfx('make');toast('바꾼 모습을 저장했어요',1800);renderWard();});
+setInterval(()=>{if(S&&S.lookRefN&&gate.hidden&&$('#modal').hidden){const n=S.lookRefN;S.lookRefN=0;save();renderLab();
+  toast(`이제 캐릭터 모습 바꾸기는 무료예요!<br><small>예전에 모습을 바꾸며 쓴 원소 ${n}개를 돌려받았어요</small>`,3600);}},1500);
 const cPrev=$('#cPrev'),cpx=cPrev.getContext('2d'),cPet=$('#cPet'),cptx=cPet.getContext('2d');
 function drawCharPreview(now){const st=Math.floor(now/200)%4,fr=st+1;
   const L=curLook();cpx.clearRect(0,0,44,44);cpx.drawImage(charSpr(L,fr),0,0);
@@ -3663,7 +4003,8 @@ async function enterAccount(acc,serverData){
   if(acc.kind==='student'&&!S.stuPre){S.stuPre=1;const pre=randPre(2);
     if(!S.wi)S.preL=[...new Set((S.preL||[]).concat(pre))];else if(S.worlds&&S.worlds[0])S.worlds[0].preL=[...new Set((S.worlds[0].preL||[]).concat(pre))];save();}
   /* 선생님: 처음 한 번, 모든 것을 얻고 꾸며 놓은 완성 행성 */
-  if(acc.kind==='teacher'&&!S.tchFull){try{teacherFill();}catch(e){console.error(e);}save();}
+  if(acc.kind==='teacher'&&(!S.tchFull||(S.tchV||0)<TCH_V)){try{teacherFill();}catch(e){console.error(e);}save();}
+  if(acc.token){setTimeout(noticeWatch,5000);if(acc.kind==='teacher')setTimeout(gmNotice,4000);}
   if(pick&&pick!==serverData&&acc.token){dirty=true;pushNow();}
   $('#gBeta').hidden=!acc.token;
   if(!S.created){$('#gWho').textContent=(acc.name||'')+(acc.kind==='local'?'연습 모드':'님, 반가워요!');gateShow('g-welcome');return;}
@@ -3689,7 +4030,7 @@ function teacherFill(){
   ORDER.forEach(k=>S.inv[k]=999);
   RECIPES.forEach(r=>{S.found[r.k]=1;S.subs[r.k]=Math.max(S.subs[r.k]||0,99);});
   SYN.forEach(i=>S.synFound[i.id]=1);S.adFound=S.adFound||{};
-  Object.keys(ITEM).forEach(id=>{const it=ITEM[id];if(it.direct||it.wh)return;S.items[id]=Math.max(S.items[id]||0,it.baby?9:20);
+  Object.keys(ITEM).forEach(id=>{const it=ITEM[id];if(it.direct||it.wh||it.hs)return;S.items[id]=Math.max(S.items[id]||0,it.baby?9:20);
     if(LIFE_CATS.includes(it.cat)&&!it.baby)S.adFound[id]=1;});
   S.fos=S.fos||{};PALEO.forEach(p=>S.fos[p.id]=Math.max(S.fos[p.id]||0,5));
   Object.keys(WEAR).forEach(c=>S.unl[c]=WEAR[c].map(w=>w.id));
@@ -3698,7 +4039,67 @@ function teacherFill(){
   if(!S.tf||S.tf.lv<20)S.tf={lv:20,xp:0};S.migAsked=1;S.tut='done';S.tutRw=1;S.pend=[];
   if(!S.mapSeed)S.mapSeed=1+Math.floor(Math.random()*1e9);HC=null;
   if(!(S.pl&&S.pl.length)){S.pl=[];S.paint={};S.nid=S.nid||1;decoFull();}
-  S.tchFull=1;}
+  /* v44: 히든 펫 선물 표시(대기열에 안 쌓이게) · 작업대 재료·가구·집 */
+  S.dexGift=S.dexGift||{};DEX_CATS.forEach(([c])=>S.dexGift[c]=1);
+  const w=WBS();w.log=Math.max(w.log,999);w.brick=Math.max(w.brick,999);FURN.forEach(F=>w.f[F.k]=Math.max(w.f[F.k]||0,5));
+  if(!hasHouse())S.items.house=1;homeS();
+  S.tchFull=1;S.tchV=TCH_V;}
+/* 선생님 행성 채우기 판: 새 내용이 생기면 올림 → 이미 채운 선생님도 한 번 더 채움 */
+const TCH_V=44;
+/* 업데이트 공지: 선생님 계정이 로그인하면 한 번 게시판에 공지로 올림 (이름 앞 GM은 서버가 붙임) · 올린 뒤에는 게시판에서 고치기 */
+const GM_NOTICE={v:44,body:`[업데이트 안내] 테라포밍 플래닛에 새 기능이 생겼어요!
+
+🏠 작업대와 집
+• 포도당 3개가 있으면 꾸미기 › 건물에 작업대가 생겨요. 바위 → 벽돌, 나무 → 통나무로 바꿔요
+• 통나무 10 + 벽돌 10으로 집을 지어요. 지도에 놓은 집을 누르면 20×20칸 방으로 들어가요
+• 집은 24·28·32칸까지 넓힐 수 있고, 지붕 색은 불꽃 원소 1개로 바꿔요
+• 가구 20가지: 침대, 소파, 피아노, 주기율표 포스터, 실험대, 망원경, 어항 등 (통나무·벽돌 + 쓰임에 맞는 원소)
+
+⛏ 채굴과 사냥
+• 지하 4층부터 은(Ag), 6층부터 금(Au)이 아주 드물게 나와요. 5개를 모으면 은괴·금괴!
+• Lv.7부터 자동 캐기·자동 사냥, 채굴장 층 고르기, 손가락으로 문질러 캐기
+• PC에서는 사냥터가 넓게 보이고 방향키·스페이스로 움직여요
+
+🌋 꾸미기
+• 새 보석 4가지, 바위 3가지, 강 3가지(시냇물·청록 강·붉은 강), 지형(모래 언덕·간헐천·석회 동굴·얼음·빙산·큰 화산)
+• 일반 땅 타일로 칠한 색을 지울 수 있고, 타일도 옮기거나 치울 수 있어요
+• 캐릭터가 가끔 물에 빠져요. 풍덩!
+
+🐉 히든 펫 11마리
+• 도감 영역(물질·식물·동물·지질시대·산·산호초·바위·보석·지형·타일·강)을 다 채우면 해태·봉황·기린·용·백호·별주부·불가사리·구미호·주작·삼족오·현무가 찾아와요
+
+👕 그 밖에
+• 캐릭터 모습 바꾸기가 무료가 됐어요 (그동안 쓴 원소는 일부 돌려받았어요)
+• 옷·머리 색 25가지, 옷장은 ◀ ▶ 버튼이나 밀어서 넘겨요
+• 조합 힌트(원소 3개), 교환 신청이 오면 알림
+• 메뉴얼(?)이 주제별 페이지로 바뀌었어요`};
+/* 선생님 로그인 → 아직 안 올린 업데이트 공지면 확인 창(내용 고칠 수 있음) → '공지 올리기'를 눌러야 올라감 */
+async function gmNotice(){if(!ACC||ACC.kind!=='teacher'||!ACC.token||(S.gmN||0)>=GM_NOTICE.v)return;
+  try{const head=GM_NOTICE.body.split('\n')[0],L=await api('pg_posts')||[];
+    if(L.some(p=>p.kind==='notice'&&p.mine&&String(p.body||'').startsWith(head))){S.gmN=GM_NOTICE.v;save();return;}}catch(e){return;}
+  openGM();}
+function openGM(){$('#gmWho').textContent='GM '+(S.look.name||'');$('#gmBody').value=GM_NOTICE.body;$('#gmErr').textContent='';$('#gmGo').disabled=false;$('#gmM').hidden=false;}
+$('#gmLater').addEventListener('click',()=>{$('#gmM').hidden=true;toast('다음에 로그인하면 다시 물어볼게요');});
+$('#gmGo').addEventListener('click',async()=>{const b=$('#gmBody').value.trim();if(!b){$('#gmErr').textContent='내용을 적어 주세요';return;}
+  $('#gmGo').disabled=true;
+  /* 서버는 저장된 캐릭터 이름으로 'GM 이름'을 붙이므로 지금 캐릭터 이름을 먼저 저장 */
+  try{if(ACC&&ACC.token){dirty=true;await pushNow();}}catch(e){}
+  try{await api('pg_post_write',{kind:'notice',body:b,el:null,need:0,img:null});S.gmN=GM_NOTICE.v;save();$('#gmM').hidden=true;toast('공지를 올렸어요');openNoticeBoard();}
+  catch(err){$('#gmGo').disabled=false;$('#gmErr').textContent=/bad kind|not teacher/.test(err.message)?'서버 준비(update20 SQL)가 필요해요':/slow/.test(err.message)?'조금 뒤에 다시 눌러 주세요':'올리지 못했어요';}});
+/* 새 공지 알림: 로그인할 때 아직 못 본 공지가 있으면 브라우저 알림 + 화면 위 알림 */
+function openNoticeBoard(){show('friend');setFSub('board');}
+async function noticeWatch(){if(!ACC||!ACC.token)return;
+  try{const ns=(await api('pg_posts')||[]).filter(p=>p.kind==='notice'&&!p.mine);if(!ns.length)return;
+    const top=Math.max(...ns.map(p=>+p.id||0));if(top<=(S.seenN||0))return;S.seenN=top;save();noticeAlert();}catch(e){}}
+const NOTICE_T='업데이트가 완료되었어요.',NOTICE_B='게시판 공지글을 확인해주세요.';
+function noticeAlert(){
+  try{if('Notification' in window&&Notification.permission==='granted'){const n=new Notification(NOTICE_T,{body:NOTICE_B,tag:'pg-notice'});n.onclick=()=>{try{window.focus();}catch(e){}openNoticeBoard();n.close();};}}catch(e){}
+  let n=$('#ntNote');if(!n){n=document.createElement('div');n.id='ntNote';n.className='trnote';n.setAttribute('role','status');document.body.appendChild(n);}
+  n.innerHTML=`<span><b>${NOTICE_T}</b><small>${NOTICE_B}</small></span><button class="go">공지 보기</button><button class="x" aria-label="알림 닫기">×</button>`;
+  n.hidden=false;sfx('put');clearTimeout(n._t);n._t=setTimeout(()=>{n.hidden=true;},20000);
+  /* 버튼을 누를 때 브라우저 알림 허락을 받아 두면 다음 공지부터는 브라우저 알림으로도 와요 */
+  const ask=()=>{try{if('Notification' in window&&Notification.permission==='default')Notification.requestPermission();}catch(e){}};
+  n.querySelector('.go').onclick=()=>{ask();n.hidden=true;openNoticeBoard();};n.querySelector('.x').onclick=()=>{ask();n.hidden=true;};}
 /* 지도를 미리 꾸밈: 강·호수 → 산·화산 → 생명체·바위·보석 (놓을 수 있는 칸만, placeWhy 그대로) */
 function decoFull(){HC=null;const A=area(),r=rng(((S.mapSeed||1)^0x9e3779b9)>>>0),ri=n=>Math.floor(r()*n);
   const put=(id,x,y,extra)=>{if(!ITEM[id]||placeWhy(id,{x,y}))return false;const it=ITEM[id];
@@ -3715,7 +4116,7 @@ function decoFull(){HC=null;const A=area(),r=rng(((S.mapSeed||1)^0x9e3779b9)>>>0
   tries('m_grey_4',1);MOUNT_IDS.forEach(m=>tries(m+'_3',1));MOUNT_IDS.forEach(m=>tries(m,2));
   tries('volcano',1,{act:1});tries('volcano',1,{act:0});tries('salt',2);
   /* 생명체(다 자란 모습)·바위·보석: 식물은 2개씩, 나머지 1개씩 */
-  Object.keys(ITEM).forEach(id=>{const it=ITEM[id];if(it.baby||it.direct||it.wh||it.sz)return;
+  Object.keys(ITEM).forEach(id=>{const it=ITEM[id];if(it.baby||it.direct||it.wh||it.hs||it.sz)return;
     if(['plant','animal','coral','paleo','rock','gem'].includes(it.cat))tries(id,it.cat==='plant'?2:1);});}
 
 /* ═════════ 베타 진행 옮기기: 연습 모드 → 옮기기 코드(압축) → 로그인한 게임에 붙여 넣기 · 예전 승인 코드 계정 → 지금 계정 ═════════ */
@@ -3803,10 +4204,10 @@ const TINTED={rock:1,soil:1,redsoil:1,sand:1};
 function baseCol(type){const c=rgb(TT[type]||TT.rock),t=S.ptint;return t&&TINTED[type]?c.map((q,i)=>Math.min(255,Math.round(q*t[i]))):c;}
 /* ═════════ 여러 행성: 이주 ═════════ */
 /* 행성마다 따로: 땅·조건·창고·도감·채굴장·테라포밍 레벨 · 함께 씀: 캐릭터·옷장·펫·곡괭이 단계·선물 대기열 */
-const PKEYS=['inv','board','bOrder','subs','found','items','synFound','sb','pl','paint','nid','mapSeed','mine','mapMin','tf','ptint','migAsked','pickMax','fos','my','preL'];
+const PKEYS=['inv','board','bOrder','subs','found','items','synFound','sb','pl','paint','nid','mapSeed','mine','mapMin','tf','ptint','migAsked','pickMax','fos','my','preL','wb','home'];
 /* 세로 48칸 시절 행성: 아이템·바닥 칠을 MAPY0칸 아래로 (지형은 같은 자리에 그대로 이어짐) */
 function shiftRows(o){if(!o||o.my===3)return o;(o.pl||[]).forEach(p=>{p.y+=MAPY0;});const np={};Object.keys(o.paint||{}).forEach(k=>{const [x,y]=k.split(',').map(Number);np[x+','+(y+MAPY0)]=o.paint[k];});o.paint=np;o.my=3;return o;}
-function pdef(k){return k==='pickMax'?0:k==='tf'?{lv:1,xp:0}:['paint','found','inv','subs','items','synFound','board','fos'].includes(k)?{}:['pl','bOrder'].includes(k)?[]:k==='sb'?{s:{},e:{},o:[]}:k==='nid'?1:null;}
+function pdef(k){return k==='pickMax'?0:k==='tf'?{lv:1,xp:0}:['paint','found','inv','subs','items','synFound','board','fos','wb'].includes(k)?{}:['pl','bOrder'].includes(k)?[]:k==='sb'?{s:{},e:{},o:[]}:k==='nid'?1:null;}
 function snapPlanet(){const o={name:S.look.planet||''};PKEYS.forEach(k=>o[k]=S[k]===undefined?pdef(k):S[k]);return clone(o);}
 function loadPlanet(o){PKEYS.forEach(k=>S[k]=o[k]==null?pdef(k):o[k]);S.look.planet=o.name||'';
   /* 곡괭이 단계는 행성마다 (새 행성은 나무 곡괭이부터), 곡괭이 모양 등 캐릭터 요소는 그대로 */
@@ -3839,7 +4240,7 @@ function whPlanets(){return (S.worlds||[]).map((o,j)=>({o,j})).filter(x=>x.o&&x.
 function whPool(o,kind){const m=o[WHK[kind]]||{};
   if(kind==='e')return ORDER.filter(k=>m[k]>0).map(k=>[k,m[k]]);
   if(kind==='s')return Object.keys(m).filter(k=>m[k]>0&&R[k]).map(k=>[k,m[k]]);
-  return Object.keys(m).filter(k=>m[k]>0&&ITEM[k]&&!isWH(k)).map(k=>[k,m[k]]);}
+  return Object.keys(m).filter(k=>m[k]>0&&ITEM[k]&&!isWH(k)&&!isHouse(k)).map(k=>[k,m[k]]);}
 function whChip(kind,k,n,side){const lab=kind==='e'?elHTML(k):kind==='s'?`<span class="pill">${fmt(R[k].f)}</span>`:`<img src="${thumb(k)}" alt="">`;
   const nm=kind==='e'?ELEM[k].n:kind==='s'?R[k].n:ITEM[k].n;
   return `<button class="whc" data-side="${side}" data-k="${k}" aria-label="${esc(nm)} ${n}개, 반대쪽으로 옮기기">${lab}<span class="whnm">${esc(nm)}</span><b class="whn">${n}</b></button>`;}
@@ -3869,6 +4270,202 @@ $('#whM').addEventListener('click',e=>{
 $('#bigWorlds').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b)return;const j=+b.dataset.w,o=S.worlds[j];if(!o)return;
   flyAnim(()=>gotoPlanet(j),()=>{show('planet');setPSub('view');toast(`${S.look.planet||'행성'}에 도착했어요!`);});});
 $('#migB').addEventListener('click',()=>openMig(2));
+
+/* ═════════ 작업대: 바위 → 벽돌, 나무 → 통나무, 집 짓기·넓히기, 가구 만들기 ═════════ */
+const TREE_IDS=['tree','pine','apple','cherry','grape','bamboo','fern'];
+function houseOf(o){return ((o&&o.pl)||[]).find(p=>isHouse(p.item));}
+function hasHouse(){return !!houseOf(S)||Object.keys(S.items||{}).some(k=>isHouse(k)&&S.items[k]>0);}
+function WBS(){if(!S.wb||typeof S.wb!=='object')S.wb={};const w=S.wb;w.log=w.log||0;w.brick=w.brick||0;w.f=w.f||{};return w;}
+function homeS(){if(!S.home)S.home={sz:20,f:[],nid:1};return S.home;}
+const HOUSE_COST={L:10,B:10,el:{}};
+/* 집 넓히기: [크기, 통나무, 벽돌, 원소, 설명] */
+const HEXT=[[24,15,15,{Fe:3,Si:3},'철 기둥과 유리(규소) 창'],[28,20,20,{Al:3,Cu:3},'가벼운 알루미늄 창틀과 구리 전선'],[32,30,30,{Mg:4,Zn:4},'가볍고 튼튼한 마그네슘·아연 합금 지붕']];
+/* 가구: 칸 크기 fw×fh, 재료 L(통나무)·B(벽돌)·el(원소), wall: 뒷벽에 거는 것, flat: 위를 걸을 수 있음 · px: 한 칸 = 8단위 그림 */
+const FURN=[
+ {k:'bed',n:'침대',fw:2,fh:3,L:4,B:0,el:{C:2},t:'나무 틀 + 탄소로 된 솜 이불',
+  px:[[0,0,16,24,'#8a5a32'],[0,0,16,3,'#6e4524'],[1,3,14,20,'#f4efe6'],[3,4,10,4,'#ffffff'],[3,7,10,1,'#d9d2c4'],[1,11,14,12,'#5b8fd6'],[1,11,14,2,'#86b0ea'],[1,22,14,1,'#3f6fb0']]},
+ {k:'closet',n:'옷장',fw:2,fh:1,L:4,B:0,el:{Fe:1},t:'나무 판 + 철 경첩',
+  px:[[0,0,16,8,'#9a6a3c'],[0,0,16,2,'#7a4f2a'],[7,2,2,6,'#5a3820'],[5,4,1,2,'#e8c860'],[10,4,1,2,'#e8c860']]},
+ {k:'rug',n:'러그',fw:3,fh:2,L:0,B:0,el:{C:1,N:1,S:1},flat:1,t:'털실(단백질)에 든 원소',
+  px:[[0,0,24,16,'#c0504a'],[2,2,20,12,'#e0a050'],[4,4,16,8,'#c0504a'],[10,6,4,4,'#f2e2b0'],[6,7,2,2,'#f2e2b0'],[16,7,2,2,'#f2e2b0']]},
+ {k:'lamp',n:'램프',fw:1,fh:1,L:1,B:0,el:{Cu:1,Na:1},t:'구리 전선 + 노란 빛 나트륨등',
+  px:[[2,6,4,2,'#5a4a3a'],[3,3,2,3,'#8a8a8a'],[1,0,6,4,'#f4d26a'],[2,1,4,2,'#fff2b0']]},
+ {k:'desk',n:'책상',fw:2,fh:1,L:3,B:0,el:{Fe:1},t:'나무 상판 + 철 나사',
+  px:[[0,0,16,5,'#b07a44'],[0,5,16,3,'#8a5a32'],[10,5,5,2,'#a06a3a'],[12,6,1,1,'#e8c860'],[2,1,4,3,'#ffffff'],[7,2,4,1,'#f2c230']]},
+ {k:'chair',n:'의자',fw:1,fh:1,L:2,B:0,el:{},t:'통나무만으로 만들어요',
+  px:[[1,0,6,2,'#8a5a32'],[1,2,6,5,'#b07a44'],[1,7,1,1,'#6e4524'],[6,7,1,1,'#6e4524']]},
+ {k:'shelf',n:'책장',fw:2,fh:1,L:4,B:0,el:{C:1},t:'종이(셀룰로스)는 탄소 화합물',
+  px:[[0,0,16,8,'#7a4f2a'],[1,1,2,3,'#c0504a'],[3,1,2,3,'#4a7ac0'],[5,1,1,3,'#e0b040'],[6,1,2,3,'#4aa070'],[9,1,2,3,'#8a5ac0'],[11,1,3,3,'#c07a4a'],[0,4,16,1,'#5a3820'],[1,5,3,2,'#4aa070'],[4,5,2,2,'#c0504a'],[7,5,3,2,'#4a7ac0'],[11,5,2,2,'#e0b040']]},
+ {k:'poster',n:'주기율표 포스터',fw:2,fh:1,L:0,B:0,el:{C:1,H:1,O:1},wall:1,t:'종이 = 셀룰로스(C·H·O)',
+  px:[[0,0,16,8,'#f6f2e6'],[1,1,1,1,'#e06060'],[14,1,1,1,'#60a0e0'],[1,2,2,2,'#e06060'],[9,2,6,2,'#60a0e0'],[1,4,2,2,'#e06060'],[3,4,6,2,'#e0c060'],[9,4,6,2,'#7ac070'],[3,6,10,1,'#c090d0']]},
+ {k:'lab',n:'실험대',fw:2,fh:1,L:2,B:2,el:{Si:1,B:1},t:'붕소를 넣은 단단한 유리 실험 기구',
+  px:[[0,0,16,5,'#2e3a44'],[0,5,16,3,'#5a6a76'],[3,1,3,3,'#8fd0ff'],[4,0,1,1,'#c8ecff'],[9,1,3,3,'#a0f0a0'],[13,2,2,2,'#e06030']]},
+ {k:'scope',n:'망원경',fw:1,fh:1,L:1,B:0,el:{Si:1,Al:1},t:'유리 렌즈 + 알루미늄 통',
+  px:[[1,6,1,2,'#555'],[6,6,1,2,'#555'],[3,5,2,3,'#555'],[1,2,6,2,'#4a6ab0'],[6,1,2,4,'#c8e8ff'],[0,2,1,2,'#222']]},
+ {k:'sofa',n:'소파',fw:3,fh:1,L:3,B:0,el:{C:2,N:1},t:'푹신한 솜과 천',
+  px:[[0,0,24,3,'#3a7a6a'],[2,3,20,4,'#4aa08a'],[0,3,2,5,'#3a7a6a'],[22,3,2,5,'#3a7a6a'],[8,3,1,4,'#3a8a76'],[15,3,1,4,'#3a8a76'],[2,7,20,1,'#2e6050']]},
+ {k:'table',n:'식탁',fw:2,fh:2,L:4,B:0,el:{},t:'통나무만으로 만들어요',
+  px:[[5,0,6,1,'#6e4524'],[5,15,6,1,'#6e4524'],[1,1,14,14,'#b07a44'],[1,13,14,2,'#8a5a32'],[4,4,8,8,'#f4efe6'],[6,6,4,4,'#ffffff'],[7,7,2,2,'#e07030']]},
+ {k:'tv',n:'텔레비전',fw:2,fh:1,L:1,B:0,el:{Si:1,Cu:1,Al:1},t:'규소 반도체 + 구리 전선 + 알루미늄 틀',
+  px:[[5,6,6,2,'#555'],[0,0,16,6,'#222'],[1,1,14,4,'#3a8ad0'],[2,1,4,1,'#8ac8f0']]},
+ {k:'piano',n:'피아노',fw:2,fh:1,L:5,B:0,el:{Fe:2},t:'소리를 내는 철 줄',
+  px:[[0,0,16,5,'#1e1e24'],[1,1,6,1,'#44444e'],[0,5,16,3,'#ffffff'],[1,5,1,2,'#111'],[3,5,1,2,'#111'],[6,5,1,2,'#111'],[8,5,1,2,'#111'],[10,5,1,2,'#111'],[13,5,1,2,'#111']]},
+ {k:'stove',n:'난로',fw:1,fh:1,L:0,B:3,el:{Fe:2,C:1},t:'철 난로 + 숯(탄소)이 타요',
+  px:[[3,0,2,1,'#6a6a72'],[1,1,6,7,'#4a4a52'],[2,3,4,3,'#f08030'],[3,4,2,2,'#ffd040']]},
+ {k:'fridge',n:'냉장고',fw:1,fh:1,L:0,B:1,el:{Al:2,F:1},t:'알루미늄 몸통 + 냉매에 든 플루오린',
+  px:[[1,0,6,8,'#e8eef2'],[1,3,6,1,'#b8c4cc'],[5,1,1,2,'#8a96a0'],[5,5,1,2,'#8a96a0']]},
+ {k:'pot',n:'화분',fw:1,fh:1,L:0,B:1,el:{N:1,P:1,K:1},t:'벽돌 흙 화분 + 비료의 3요소',
+  px:[[2,5,4,3,'#c0603a'],[1,5,6,1,'#a04a2a'],[1,1,3,3,'#4aa050'],[4,0,3,3,'#3a9040'],[2,3,4,2,'#5ab860']]},
+ {k:'clock',n:'벽시계',fw:1,fh:1,L:1,B:0,el:{Si:1,Zn:1},wall:1,t:'수정(규소) 시계 + 아연 건전지',
+  px:[[1,1,6,6,'#8a5a32'],[2,2,4,4,'#fffaf0'],[4,2,1,2,'#222'],[4,4,1,1,'#222'],[5,4,1,1,'#c03030']]},
+ {k:'frame',n:'액자',fw:1,fh:1,L:1,B:0,el:{Si:1},wall:1,t:'나무 틀 + 유리',
+  px:[[0,1,8,6,'#c09040'],[1,2,6,4,'#8fc4e8'],[1,4,6,2,'#5aa050'],[5,2,1,1,'#ffe060']]},
+ {k:'tank',n:'어항',fw:2,fh:1,L:0,B:1,el:{Si:2,Na:1},t:'유리(규소·나트륨) 수조',
+  px:[[0,0,16,8,'#aab8c0'],[1,1,14,6,'#5ab0e8'],[1,5,14,2,'#e0c890'],[4,2,2,1,'#f08030'],[10,3,2,1,'#f0d030'],[13,3,1,3,'#3a9040'],[7,1,1,1,'#d8f2ff']]}];
+const FD={};FURN.forEach(f=>FD[f.k]=f);
+const furnCvC={};
+function furnCv(k){if(furnCvC[k])return furnCvC[k];const F=FD[k],c=document.createElement('canvas');c.width=F.fw*8;c.height=F.fh*8;const g=c.getContext('2d');
+  F.px.forEach(([x,y,w,h,col])=>{g.fillStyle=col;g.fillRect(x,y,w,h);});return furnCvC[k]=c;}
+const furnURLC={};
+function furnURL(k){return furnURLC[k]||(furnURLC[k]=scaledURL(furnCv(k),Math.max(2,Math.floor(48/Math.max(FD[k].fw,FD[k].fh)/8))));}
+/* 재료 값 확인·쓰기 */
+function costOK(c){const w=WBS();return w.log>=(c.L||0)&&w.brick>=(c.B||0)&&Object.keys(c.el||{}).every(e=>(S.inv[e]||0)>=c.el[e]);}
+function costPay(c){const w=WBS();w.log-=c.L||0;w.brick-=c.B||0;Object.keys(c.el||{}).forEach(e=>S.inv[e]-=c.el[e]);}
+function costHTML(c){const w=WBS(),o=[];
+  if(c.L)o.push(`<span class="${w.log<c.L?'lack':''}">통나무 ${c.L}</span>`);
+  if(c.B)o.push(`<span class="${w.brick<c.B?'lack':''}">벽돌 ${c.B}</span>`);
+  Object.keys(c.el||{}).forEach(e=>o.push(`<span class="${(S.inv[e]||0)<c.el[e]?'lack':''}">${elHTML(e)}×${c.el[e]}</span>`));
+  return o.join(' · ');}
+const WBT={tab:'mat'};
+function openWB(){WBT.tab=WBT.tab||'mat';renderWB();$('#wbM').hidden=false;sfx('put');}
+/* 벽돌·통나무로 바꿀 수 있는 것: [아이템 id, 하나당 개수, 'brick'|'log'] */
+function matList(){const out=[];
+  Object.keys(S.items||{}).forEach(k=>{const it=ITEM[k];if(!it||!(S.items[k]>0))return;
+    if(it.cat==='rock'&&!it.baby)out.push([k,4,'brick']);
+    else if(TREE_IDS.includes(it.baby?it.adult:k))out.push([k,it.baby?1:4,'log']);});
+  return out;}
+function renderWB(){const w=WBS();$('#wbImg').src=scaledURL(itemSprite('wbench'),4);
+  $('#wbHave').innerHTML=`통나무 <b>${w.log}</b> · 벽돌 <b>${w.brick}</b>`;
+  document.querySelectorAll('#wbTab [data-wt]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.wt===WBT.tab));
+  const B=$('#wbBody');
+  if(WBT.tab==='mat'){const L=matList();
+    B.innerHTML=`<p class="wbnote">창고에 있는 바위 1개 → 벽돌 4개, 다 자란 나무 1그루 → 통나무 4개 (어린나무는 1개)</p>`+(L.length?L.map(([k,n,t])=>`<div class="wbr"><img src="${thumb(k)}" alt=""><div class="wbi"><b>${esc(ITEM[k].n)} <small>${S.items[k]}개</small></b><small>1개 → ${t==='log'?'통나무':'벽돌'} ${n}개</small></div><button data-mat="${k}">1개</button><button class="sub" data-mat="${k}" data-all="1">전부</button></div>`).join('')
+      :'<p class="whe">바꿀 바위나 나무가 창고에 없어요.<br>실험실 합성판에서 바위·나무를 만들거나 지도에 놓인 것을 치워서 가져와요</p>');return;}
+  if(WBT.tab==='house'){
+    if(!hasHouse()){B.innerHTML=`<p class="wbnote">집은 행성마다 1채예요. 지은 집을 꾸미기 지도에 놓고 누르면 안으로 들어가 가구를 놓을 수 있어요.</p><div class="wbr"><img src="${thumb('house')}" alt=""><div class="wbi"><b>집 짓기 <small>20×20칸 방</small></b><div class="wbc">${costHTML(HOUSE_COST)}</div></div><button data-house="1" ${costOK(HOUSE_COST)?'':'disabled'}>짓기</button></div>`;return;}
+    const h=homeS(),nx=HEXT.find(x=>x[0]>h.sz);
+    B.innerHTML=`<p class="wbnote">지금 집: <b>${h.sz}×${h.sz}칸</b>${houseOf(S)?'':' · 꾸미기 탭 › 건물에서 지도에 놓아 주세요'}</p>`+
+      (nx?`<div class="wbr"><img src="${thumb(houseOf(S)?houseOf(S).item:'house')}" alt=""><div class="wbi"><b>${nx[0]}×${nx[0]}칸으로 넓히기</b><small>${nx[4]}</small><div class="wbc">${costHTML({L:nx[1],B:nx[2],el:nx[3]})}</div></div><button data-ext="${nx[0]}" ${costOK({L:nx[1],B:nx[2],el:nx[3]})?'':'disabled'}>넓히기</button></div>`
+        :'<p class="whe">가장 넓은 32×32칸 집이에요!</p>')+
+      `<p class="wbnote">지붕 색은 집 안에서 불꽃 원소 1개로 바꿔요.</p>`;return;}
+  B.innerHTML=`<p class="wbnote">만든 가구는 집 안 아래 칸에 모여요. 벽시계·액자·포스터는 뒷벽에 걸어요.</p>`+FURN.map(F=>{const c={L:F.L,B:F.B,el:F.el};
+    return `<div class="wbr"><img src="${furnURL(F.k)}" alt=""><div class="wbi"><b>${F.n} <small>${F.fw}×${F.fh}칸${WBS().f[F.k]?' · '+WBS().f[F.k]+'개 있음':''}</small></b><small>${F.t}</small><div class="wbc">${costHTML(c)}</div></div><button data-furn="${F.k}" ${costOK(c)?'':'disabled'}>만들기</button></div>`;}).join('');}
+$('#wbM').addEventListener('click',e=>{
+  if(e.target.id==='wbM'||e.target.closest('#wbX')){$('#wbM').hidden=true;return;}
+  const tb=e.target.closest('[data-wt]');if(tb){WBT.tab=tb.dataset.wt;renderWB();return;}
+  const m=e.target.closest('[data-mat]');if(m){const k=m.dataset.mat,r=matList().find(x=>x[0]===k);if(!r)return;const n=m.dataset.all?S.items[k]:1;
+    S.items[k]-=n;WBS()[r[2]]+=n*r[1];save();sfx('make');toast(`${esc(ITEM[k].n)} ${n}개 → ${r[2]==='log'?'통나무':'벽돌'} ${n*r[1]}개`,1500);renderWB();renderTray();return;}
+  if(e.target.closest('[data-house]')){if(hasHouse()||!costOK(HOUSE_COST))return;costPay(HOUSE_COST);S.items.house=(S.items.house||0)+1;homeS();save();sfx('make');$('#wbM').hidden=true;
+    fxWin({img:bigItemURL('house'),name:'집',sub:'꾸미기 탭 › 건물에서 땅에 놓아 보세요<br><small>놓은 집을 누르고 \'집 들어가기\'를 누르면 안으로 들어가요</small>'});renderTray();return;}
+  const x=e.target.closest('[data-ext]');if(x){const nx=HEXT.find(q=>q[0]===+x.dataset.ext),c=nx&&{L:nx[1],B:nx[2],el:nx[3]};if(!nx||!costOK(c)||homeS().sz>=nx[0])return;
+    costPay(c);homeS().sz=nx[0];save();sfx('make');toast(`집이 ${nx[0]}×${nx[0]}칸으로 넓어졌어요!`,2000);renderWB();return;}
+  const f=e.target.closest('[data-furn]');if(f){const F=FD[f.dataset.furn],c={L:F.L,B:F.B,el:F.el};if(!costOK(c))return;costPay(c);WBS().f[F.k]=(WBS().f[F.k]||0)+1;save();sfx('make');
+    toast(`${josa(F.n,'을를')} 만들었어요 · 집 안에서 놓아요`,1600);renderWB();}});
+
+/* ═════════ 집 안: 칸 방 · 가구 놓기·옮기기·치우기 · 바닥을 누르면 걸어가요 ═════════ */
+const RM={on:false,placing:null,sel:null,hx:0,hy:0,path:[],face:1,mv:false,px:0,py:0,raf:0,cs:16,ox:0,oy:0,last:0};
+const isFlat=o=>!!FD[o.k].flat,isWall=k=>!!FD[k].wall;
+function fCovers(o,x,y){const F=FD[o.k];return x>=o.x&&y>=o.y&&x<o.x+F.fw&&y<o.y+F.fh;}
+function fFits(k,x,y,skip){const F=FD[k],n=homeS().sz;if(F.wall)y=-1;if(x<0||x+F.fw>n||(!F.wall&&(y<0||y+F.fh>n)))return false;
+  return !homeS().f.some(o=>o.id!==skip&&!!FD[o.k].wall===!!F.wall&&(F.wall||isFlat(o)===!!F.flat)&&o.x<x+F.fw&&x<o.x+FD[o.k].fw&&o.y<y+F.fh&&y<o.y+FD[o.k].fh);}
+function fAt(x,y){const L=homeS().f.filter(o=>fCovers(o,x,y));return L.find(o=>!isFlat(o))||L[0];}
+function blockedAt(x,y){const n=homeS().sz;return x<0||y<0||x>=n||y>=n||homeS().f.some(o=>!isFlat(o)&&!isWall(o.k)&&fCovers(o,x,y));}
+function roomPath(tx,ty){const n=homeS().sz,sx=Math.round(RM.hx),sy=Math.round(RM.hy),prev=new Map(),q=[[sx,sy]];prev.set(sx+','+sy,null);
+  while(q.length){const [x,y]=q.shift();if(x===tx&&y===ty){const p=[];let k=x+','+y;while(k){const [a,b]=k.split(',').map(Number);p.unshift([a,b]);k=prev.get(k);}return p.slice(1);}
+    for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy,k=nx+','+ny;if(prev.has(k)||blockedAt(nx,ny))continue;prev.set(k,x+','+y);q.push([nx,ny]);}}
+  return null;}
+function openRoom(){const p=houseOf(S);if(!p){toast('집을 꾸미기 지도에 먼저 놓아 주세요');return;}const h=homeS();
+  RM.on=true;RM.placing=null;RM.sel=null;RM.path=[];RM.hx=Math.floor(h.sz/2);RM.hy=h.sz-1;RM.px=RM.hx-1;RM.py=RM.hy;RM.face=1;
+  $('#roomO').hidden=false;sfx('put');renderRoomUI();cancelAnimationFrame(RM.raf);RM.last=performance.now();RM.raf=requestAnimationFrame(roomLoop);}
+function closeRoom(){RM.on=false;cancelAnimationFrame(RM.raf);$('#roomO').hidden=true;renderBar();}
+function renderRoomUI(){const h=homeS(),p=houseOf(S),w=WBS();
+  $('#roomT').textContent=(S.look.name?S.look.name+'의 ':'')+'집';
+  $('#roomSub').textContent=`${h.sz}×${h.sz}칸 · 가구 ${h.f.length}개`+(h.sz<32?' · 작업대에서 넓힐 수 있어요':'');
+  $('#roomCol').innerHTML=FLAME.map(([e,cn,c])=>`<button data-col="${e}" style="--c:${c}" ${(S.inv[e]||0)>0?'':'disabled'} aria-pressed="${!!p&&p.item==='house_'+e}" aria-label="${ELEM[e].n} 1개로 ${cn} 지붕" title="${ELEM[e].n} 1개로 ${cn} 지붕">${e}</button>`).join('');
+  const ks=FURN.filter(F=>w.f[F.k]>0);
+  $('#roomTray').innerHTML=ks.length?ks.map(F=>`<button class="fc" data-fk="${F.k}" aria-pressed="${RM.placing===F.k}"><img src="${furnURL(F.k)}" alt=""><span>${F.n}</span><b>${w.f[F.k]}</b></button>`).join('')
+    :'<span class="fe">놓을 가구가 없어요. 밖의 작업대 › 가구에서 만들어요</span>';
+  const bar=$('#roomBar'),o=RM.sel&&h.f.find(q=>q.id===RM.sel);
+  if(RM.placing){const F=FD[RM.placing];bar.innerHTML=`<span class="txt"><b>${F.n}</b> ${F.wall?'걸 벽 위치를 누르세요':'놓을 칸을 누르세요 (왼쪽 위 기준)'} · 남은 ${w.f[F.k]||0}개</span><button id="rmStop">그만</button>`;}
+  else if(o){bar.innerHTML=`<span class="txt"><b>${FD[o.k].n}</b> 선택됨 · 옮길 칸을 누르세요</span><button class="warn" id="rmDel">치우기</button><button id="rmX">닫기</button>`;}
+  else bar.innerHTML='<span class="txt">바닥을 누르면 걸어가요 · 아래 가구를 눌러 방에 놓아요 · 놓은 가구를 누르면 옮기거나 치워요</span>';}
+$('#roomX').addEventListener('click',closeRoom);
+$('#roomO').addEventListener('click',e=>{const h=homeS();
+  const c=e.target.closest('[data-col]');if(c){if(c.disabled)return;const el=c.dataset.col,p=houseOf(S);if(!p||p.item==='house_'+el||!(S.inv[el]>0))return;
+    S.inv[el]--;p.item='house_'+el;save();sfx('make');toast(`${ELEM[el].n} 1개를 써서 지붕을 ${ITEM[p.item].cn}색으로 바꿨어요`);renderRoomUI();return;}
+  const fc=e.target.closest('[data-fk]');if(fc){RM.placing=RM.placing===fc.dataset.fk?null:fc.dataset.fk;RM.sel=null;sfx('put');renderRoomUI();return;}
+  if(e.target.closest('#rmStop')){RM.placing=null;renderRoomUI();return;}
+  if(e.target.closest('#rmX')){RM.sel=null;renderRoomUI();return;}
+  if(e.target.closest('#rmDel')){const o=h.f.find(q=>q.id===RM.sel);if(!o)return;h.f=h.f.filter(q=>q!==o);WBS().f[o.k]=(WBS().f[o.k]||0)+1;RM.sel=null;save();sfx('put');toast(`${josa(FD[o.k].n,'을를')} 치웠어요`,1400);renderRoomUI();}});
+/* 방 캔버스 누르기 */
+{let down=null;const wr=$('#roomWrap');
+  wr.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY};});
+  wr.addEventListener('pointerup',e=>{if(!down)return;const d=Math.hypot(e.clientX-down.x,e.clientY-down.y);down=null;if(d>14)return;
+    const r=wr.getBoundingClientRect(),fx=(e.clientX-r.left-RM.ox)/RM.cs,fy=(e.clientY-r.top-RM.oy)/RM.cs;roomTap(Math.floor(fx),Math.floor(fy),fx,fy);});}
+function roomTap(x,y,fx,fy){const h=homeS(),n=h.sz,wallRow=fy<0&&fy>=-1.6;
+  if(x<0||x>=n||(!wallRow&&(y<0||y>=n)))return;
+  if(RM.placing){const k=RM.placing,F=FD[k],tx=Math.min(x,n-F.fw),ty=F.wall?-1:Math.min(y,n-F.fh);
+    if(F.wall!==undefined&&F.wall&&!wallRow&&y>2){sfx('no');toast(`${josa(F.n,'은는')} 방 위쪽 뒷벽을 눌러 걸어요`,1600);return;}
+    if(!F.wall&&wallRow){sfx('no');toast('바닥 칸을 눌러 주세요',1300);return;}
+    if(!fFits(k,tx,ty)){sfx('no');toast('다른 가구와 겹쳐요',1300);return;}
+    h.f.push({id:h.nid++,k,x:tx,y:ty});WBS().f[k]--;if(!(WBS().f[k]>0))RM.placing=null;save();sfx('put');renderRoomUI();return;}
+  const hit=wallRow?h.f.find(o=>isWall(o.k)&&x>=o.x&&x<o.x+FD[o.k].fw):fAt(x,y);
+  const sel=RM.sel&&h.f.find(q=>q.id===RM.sel);
+  if(sel&&(!hit||hit===sel)){if(hit===sel){RM.sel=null;renderRoomUI();return;}const F=FD[sel.k];
+    if(F.wall&&!wallRow&&y>2){sfx('no');toast('뒷벽을 눌러 옮겨요',1300);return;}
+    const tx=Math.min(x,n-F.fw),ty=F.wall?-1:Math.min(Math.max(0,y),n-F.fh);
+    if(!fFits(sel.k,tx,ty,sel.id)){sfx('no');toast('다른 가구와 겹쳐요',1300);return;}sel.x=tx;sel.y=ty;RM.sel=null;save();sfx('put');renderRoomUI();return;}
+  if(hit){RM.sel=hit.id;sfx('put');renderRoomUI();return;}
+  if(wallRow)return;
+  const p=roomPath(x,y);if(p&&p.length){RM.path=p;}else if(!p)toast('거기로는 갈 수 없어요',1100);}
+function roomLoop(now){if(!RM.on)return;const dt=Math.min(.05,(now-RM.last)/1000);RM.last=now;
+  RM.mv=false;if(RM.path.length){const [tx,ty]=RM.path[0],dx=tx-RM.hx,dy=ty-RM.hy,d=Math.hypot(dx,dy),sp=4.5*dt;
+    if(Math.abs(dx)>.01)RM.face=dx<0?-1:1;if(d<=sp){RM.hx=tx;RM.hy=ty;RM.path.shift();}else{RM.hx+=dx/d*sp;RM.hy+=dy/d*sp;}RM.mv=true;}
+  {const dx=RM.hx-RM.px,dy=RM.hy-RM.py,d=Math.hypot(dx,dy);if(d>1.3){const sp=4.6*dt;RM.px+=dx/d*sp;RM.py+=dy/d*sp;RM.pmv=true;}else RM.pmv=false;}
+  drawRoom(now);RM.raf=requestAnimationFrame(roomLoop);}
+function drawRoom(now){const cv=$('#roomC'),wr=$('#roomWrap'),dpr=Math.min(2,window.devicePixelRatio||1),W=wr.clientWidth,Hh=wr.clientHeight;if(!W||!Hh)return;
+  if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(Hh*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(Hh*dpr);cv.style.width=W+'px';cv.style.height=Hh+'px';}
+  const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.imageSmoothingEnabled=false;g.clearRect(0,0,W,Hh);
+  const h=homeS(),n=h.sz,cs=Math.max(6,Math.floor(Math.min((W-8)/(n+.8),(Hh-8)/(n+2.4)))),wt=Math.round(cs*.4),bw=Math.round(cs*1.6);
+  const ox=Math.round((W-n*cs)/2),oy=Math.round((Hh-n*cs)/2+bw/2);RM.cs=cs;RM.ox=ox;RM.oy=oy;
+  const R=(x,y,w,hh,c)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),Math.round(x+w)-Math.round(x),Math.round(y+hh)-Math.round(y));};
+  const roof=ITEM[(houseOf(S)||{}).item||'house'].col;
+  /* 뒷벽(벽지 줄무늬)·옆벽·앞벽(문) */
+  R(ox-wt,oy-bw-wt,n*cs+2*wt,wt,shade(roof,-30));
+  R(ox,oy-bw,n*cs,bw,'#efe2c6');for(let i=0;i<n*2;i++)if(i%2)R(ox+i*cs/2,oy-bw,cs/2,bw,'#e6d6b6');
+  R(ox,oy-Math.round(cs*.25),n*cs,Math.round(cs*.25),'#8a5a32');
+  R(ox-wt,oy-bw,wt,n*cs+bw+wt,'#b8916a');R(ox+n*cs,oy-bw,wt,n*cs+bw+wt,'#b8916a');
+  const dx0=ox+Math.floor(n/2-1)*cs;R(ox,oy+n*cs,n*cs,wt,'#b8916a');R(dx0,oy+n*cs,2*cs,wt,'#6e4524');
+  /* 마루 */
+  for(let y=0;y<n;y++){R(ox,oy+y*cs,n*cs,cs,y%2?'#d9a86a':'#d0a062');R(ox,oy+y*cs+cs-1,n*cs,1,'#b8834a');
+    for(let x=(y%3);x<n;x+=3)R(ox+x*cs,oy+y*cs,1,cs,'#c08c52');}
+  if(RM.placing||RM.sel){g.strokeStyle='rgba(255,255,255,.18)';g.lineWidth=1;g.beginPath();for(let i=0;i<=n;i++){g.moveTo(ox+i*cs+.5,oy);g.lineTo(ox+i*cs+.5,oy+n*cs);g.moveTo(ox,oy+i*cs+.5);g.lineTo(ox+n*cs,oy+i*cs+.5);}g.stroke();}
+  const u=cs/8,drawF=o=>{const F=FD[o.k],X=ox+o.x*cs,Y=F.wall?oy-bw+Math.round((bw-cs)/2)-Math.round(cs*.1):oy+o.y*cs;
+    if(!F.flat&&!F.wall){g.fillStyle='rgba(0,0,0,.18)';g.fillRect(X+u,Y+F.fh*cs-u*1.5,F.fw*cs-u,u*2);}
+    F.px.forEach(([x,y,w,hh,c])=>R(X+x*u,Y+y*u,w*u,hh*u,c));
+    if(o.id===RM.sel){g.setLineDash([4,3]);g.strokeStyle='#ffd84a';g.lineWidth=2;g.strokeRect(X-1,Y-1,F.fw*cs+2,F.fh*cs+2);g.setLineDash([]);}};
+  h.f.filter(o=>isWall(o.k)).forEach(drawF);
+  h.f.filter(o=>isFlat(o)).forEach(drawF);
+  /* 가구와 캐릭터·펫을 아래쪽(앞)일수록 나중에 */
+  const L=h.f.filter(o=>!isFlat(o)&&!isWall(o.k)).map(o=>({y:o.y+FD[o.k].fh,f:()=>drawF(o)}));
+  const step=Math.floor(now/120)%4;
+  if(S.look.pet&&typeof petSpr==='function')L.push({y:RM.py+.95,f:()=>{const sp=petSpr(S.look.pet,S.look.petHat,RM.pmv?step%2:0),hh=cs*1.3,ww=hh*sp.width/sp.height,fx=ox+(RM.px+.5)*cs,fy=oy+(RM.py+.9)*cs-(RM.pmv&&step%2?cs*.08:0),fl=RM.hx>RM.px;
+    g.fillStyle='rgba(0,0,0,.22)';g.beginPath();g.ellipse(fx,fy,ww*.35,cs*.15,0,0,Math.PI*2);g.fill();
+    g.save();if(fl){g.translate(fx,0);g.scale(-1,1);g.drawImage(sp,-ww/2,fy-hh,ww,hh);}else g.drawImage(sp,fx-ww/2,fy-hh,ww,hh);g.restore();}});
+  L.push({y:RM.hy+1,f:()=>{const sp=charSpr(S.look,RM.mv?1+step:0),hh=cs*2.6,ww=hh*sp.width/sp.height,fx=ox+(RM.hx+.5)*cs,fy=oy+(RM.hy+.95)*cs;
+    g.fillStyle='rgba(0,0,0,.25)';g.beginPath();g.ellipse(fx,fy-cs*.05,cs*.45,cs*.17,0,0,Math.PI*2);g.fill();
+    g.save();if(RM.face<0){g.translate(fx,0);g.scale(-1,1);g.drawImage(sp,-ww/2,fy-hh,ww,hh);}else g.drawImage(sp,fx-ww/2,fy-hh,ww,hh);g.restore();}});
+  L.sort((a,b)=>a.y-b.y).forEach(o=>o.f());}
 
 /* Lv.20 창: 다른 행성 테라포밍하러 가기 / 행성 더 꾸미기 */
 function openMig(step){$('#mig1').hidden=step!==1;$('#mig2').hidden=step!==2;$('#migErr').textContent='';$('#migName').value='';$('#migM').hidden=false;
@@ -3998,7 +4595,8 @@ function MOCK(fn,a){const M=mockInit(),me='me',myName=S.look.name||'나',keep=()
     case 'pg_gb_del':{M.friends.forEach(f=>f.gb=f.gb.filter(g=>!(g.id===a.id&&g.from===me)));keep();return null;}
     case 'pg_posts':return M.posts.map(p=>Object.assign({},p,{mine:p.o===me,ncmt:(M.cm[p.id]||[]).length,
       img:p.img||(p.snapOf!=null?(mockImgC[p.snapOf]||(mockImgC[p.snapOf]=withPlanet(M.friends[p.snapOf].snap,()=>sphereURL(96)))):null)}));
-    case 'pg_post_write':{M.posts.unshift({id:M.nid++,o:me,name:myName,kind:a.kind,body:a.body,el:a.el,need:a.need,got:0,img:a.img,at:Date.now()});keep();return null;}
+    case 'pg_post_write':{M.posts.unshift({id:M.nid++,o:me,name:(a.kind==='notice'?'GM ':'')+myName,kind:a.kind,body:a.body,el:a.el,need:a.need,got:0,img:a.img,at:Date.now()});keep();return null;}
+    case 'pg_post_edit':{const p=M.posts.find(q=>q.id===a.id&&q.o===me);if(!p)throw new Error('not mine');p.body=a.body;p.edited=Date.now();keep();return null;}
     case 'pg_post_del':{M.posts=M.posts.filter(p=>!(p.id===a.id&&p.o===me));keep();return null;}
     case 'pg_cmts':return (M.cm[a.id]||[]).map(c=>Object.assign({mine:c.o===me},c));
     case 'pg_cmt_write':{(M.cm[a.id]=M.cm[a.id]||[]).push({id:M.nid++,o:me,name:myName,body:a.body,at:Date.now()});keep();return null;}
@@ -4132,9 +4730,10 @@ function renderVisit(){const v=fVisit,box=$('#f-visit');if(!v)return;if(!fvImg)f
 /* 게시판 */
 function myPlanetImg(){return sphereURL(96);}
 function boardForm(){const els=ORDER.map(k=>`<option value="${k}" ${k===bEl?'selected':''}>${ELEM[k].n} ${k}</option>`).join('');
-  const ph={talk:'친구들에게 하고 싶은 말을 적어요',req:'왜 필요한지 적어 주세요 (예: 산화 철을 만들고 싶어요)',brag:'내 행성을 자랑해 보세요'}[bKind];
-  return `<form class="bform" id="bForm"><div class="kinds">${[['talk','글'],['req','원소 요청'],['brag','행성 자랑']].map(([k,n])=>`<button type="button" data-kind="${k}" aria-pressed="${bKind===k}">${n}</button>`).join('')}</div>
-    <textarea id="bBody" maxlength="200" rows="2" placeholder="${ph}"></textarea>
+  if(bKind==='notice'&&!isTeacher())bKind='talk';
+  const ph={talk:'친구들에게 하고 싶은 말을 적어요',req:'왜 필요한지 적어 주세요 (예: 산화 철을 만들고 싶어요)',brag:'내 행성을 자랑해 보세요',notice:'공지 내용 · 이름 앞에 GM이 붙고 게시판 맨 위에 고정돼요'}[bKind];
+  return `<form class="bform" id="bForm"><div class="kinds">${[['talk','글'],['req','원소 요청'],['brag','행성 자랑']].concat(isTeacher()?[['notice','공지']]:[]).map(([k,n])=>`<button type="button" data-kind="${k}" aria-pressed="${bKind===k}">${n}</button>`).join('')}</div>
+    <textarea id="bBody" maxlength="${bKind==='notice'?3000:200}" rows="${bKind==='notice'?6:2}" placeholder="${ph}"></textarea>
     ${bKind==='req'?`<div class="reqrow"><select id="bEl" aria-label="필요한 원소">${els}</select><span class="step"><button type="button" id="bMinus" aria-label="하나 줄이기">−</button><b id="bNeedV">${bNeed}</b>개<button type="button" id="bPlus" aria-label="하나 늘리기">+</button></span></div>`:''}
     ${bKind==='brag'?`<div class="bragprev"><img src="${myPlanetImg()}" alt="내 행성"><small>지금 내 행성 그림이 함께 올라가요</small></div>`:''}
     <button class="btn primary">올리기</button></form>`;}
@@ -4144,17 +4743,26 @@ function bindBoardForm(){const f=$('#bForm');
   const m=$('#bMinus'),p=$('#bPlus');if(m){m.onclick=()=>{bNeed=Math.max(1,bNeed-1);$('#bNeedV').textContent=bNeed;};p.onclick=()=>{bNeed=Math.min(10,bNeed+1);$('#bNeedV').textContent=bNeed;};}
   f.onsubmit=async e=>{e.preventDefault();const body=$('#bBody').value.trim();if(!body&&bKind!=='brag'){toast('내용을 적어 주세요');return;}
     const a={kind:bKind,body:body||'내 행성을 구경해 주세요!',el:bKind==='req'?bEl:null,need:bKind==='req'?bNeed:0,img:bKind==='brag'?myPlanetImg():null};
-    try{await api('pg_post_write',a);toast('게시판에 올렸어요');bKind='talk';loadBoard();}catch(err){toast(/slow/.test(err.message)?'조금 뒤에 다시 올려 주세요':'올리지 못했어요');}};}
+    try{await api('pg_post_write',a);toast(bKind==='notice'?'공지를 올렸어요':'게시판에 올렸어요');bKind='talk';loadBoard();}catch(err){toast(/slow/.test(err.message)?'조금 뒤에 다시 올려 주세요':/bad kind/.test(err.message)?'공지는 서버 준비(update20 SQL)가 필요해요':'올리지 못했어요');}};}
 async function loadBoard(){const box=$('#f-board');box.innerHTML=boardForm()+'<div id="bList"><p class="hint">불러오는 중…</p></div>';bindBoardForm();loadPosts();}
 async function loadPosts(){try{renderPosts(await api('pg_posts'));if(openCm)loadCm(openCm);}catch(e){const l=$('#bList');if(l)l.innerHTML='<p class="empty">게시판을 불러오지 못했어요</p>';}}
+let postL=[];
 function renderPosts(L){const box=$('#bList');if(!box)return;if(!L||!L.length){box.innerHTML='<p class="empty">아직 글이 없어요. 첫 글을 올려 보세요</p>';return;}
-  box.innerHTML=L.map(p=>{const tag={talk:'글',req:'원소 요청',brag:'행성 자랑'}[p.kind]||'글',full=p.kind==='req'&&p.got>=p.need;
-    return `<article class="post k-${esc(p.kind)}"><header><span class="tag">${tag}</span><b>${esc(p.name||'')}</b><small>${ago(p.at)}</small>${p.mine||isTeacher()?`<button class="del" data-pdel="${p.id}">지우기</button>`:''}</header>
-      ${p.body?`<p>${esc(p.body)}</p>`:''}
+  /* 공지는 늘 맨 위, 공지끼리는 최신이 위 */
+  const tm=p=>new Date(p.at).getTime()||0;L=L.slice().sort((a,b)=>((b.kind==='notice')-(a.kind==='notice'))||tm(b)-tm(a));postL=L;
+  box.innerHTML=L.map(p=>{const tag={talk:'글',req:'원소 요청',brag:'행성 자랑',notice:'공지'}[p.kind]||'글',full=p.kind==='req'&&p.got>=p.need;
+    return `<article class="post k-${esc(p.kind)}"><header><span class="tag">${tag}</span><b>${esc(p.name||'')}</b><small>${ago(p.at)}${p.edited?' · 고침':''}</small>${p.mine?`<button class="del" data-pedit="${p.id}">고치기</button>`:''}${p.mine||isTeacher()?`<button class="del" data-pdel="${p.id}">지우기</button>`:''}</header>
+      ${p.body?`<p class="pbody${p.kind==='notice'&&p.body.split('\n').length>6?' fold':''}" id="pb${p.id}">${esc(p.body)}</p>${p.kind==='notice'&&p.body.split('\n').length>6?`<button class="cmt" data-pfold="${p.id}">더 보기 ▾</button>`:''}`:''}
       ${p.kind==='req'&&ELEM[p.el]?`<div class="req">${elHTML(p.el,'sm')}<span>${ELEM[p.el].n} ${p.need}개 필요 · 받은 ${p.got}/${p.need}</span>${full?'<em>다 모았어요</em>':p.mine?'':`<button class="btn" data-send="${p.id}" data-el="${p.el}">1개 보내기</button>`}</div>`:''}
       ${p.kind==='brag'&&p.img&&/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(p.img)?`<img class="bragimg" src="${p.img}" alt="${esc(p.name||'')}의 행성">`:''}
       <footer><button class="cmt" data-cm="${p.id}">댓글 ${p.ncmt||0}</button></footer><div class="cms" id="cm${p.id}" hidden></div></article>`;}).join('');}
 $('#f-board').addEventListener('click',async e=>{const t=e.target;
+  const pf=t.closest('[data-pfold]');if(pf){const el=$('#pb'+pf.dataset.pfold);if(el){const o=el.classList.toggle('fold');pf.textContent=o?'더 보기 ▾':'접기 ▴';}return;}
+  const pe=t.closest('[data-pedit]');if(pe){const id=+pe.dataset.pedit,p=postL.find(q=>q.id===id),el=$('#pb'+id);if(!p||!el||el.dataset.ed)return;el.dataset.ed=1;
+    const lim=p.kind==='notice'?3000:200;el.outerHTML=`<form class="pedit" id="pe${id}"><textarea maxlength="${lim}" rows="${p.kind==='notice'?8:3}" aria-label="글 고치기">${esc(p.body||'')}</textarea><div><button class="btn primary">저장</button><button type="button" class="btn" data-pecancel="1">취소</button></div></form>`;
+    const f=$('#pe'+id);f.onsubmit=async ev=>{ev.preventDefault();const b=f.querySelector('textarea').value.trim();if(!b){toast('내용을 적어 주세요');return;}
+      try{await api('pg_post_edit',{id,body:b});toast('글을 고쳤어요');loadPosts();}catch(err){toast(/function|not find|404/i.test(err.message)?'글 고치기는 서버 준비(update20 SQL)가 필요해요':'고치지 못했어요');}};
+    f.querySelector('[data-pecancel]').onclick=()=>loadPosts();return;}
   const d=t.closest('[data-pdel]');if(d){try{await api('pg_post_del',{id:+d.dataset.pdel});toast('글을 지웠어요');loadPosts();}catch(err){toast('지우지 못했어요');}return;}
   const s=t.closest('[data-send]');if(s){const el=s.dataset.el;if(!(S.inv[el]>0)){toast(`가방에 ${josa(ELEM[el].n,'이가')} 없어요. 채굴장에서 캐 보세요`);return;}
     s.disabled=true;try{await api('pg_send',{id:+s.dataset.send,n:1});S.inv[el]--;save();sfx('put');toast(`${josa(ELEM[el].n,'을를')} 1개 보냈어요`);loadPosts();}
@@ -4205,7 +4813,7 @@ function renderTrade(){if(!TR)return;const v=TR.v,m=v.mine,t=v.theirs;
 let pickT='e',pickSel=null;
 function goodsOf(t){if(t==='e')return ORDER.filter(k=>S.inv[k]>0).map(k=>({t,k,have:S.inv[k]}));
   if(t==='s')return Object.keys(S.subs||{}).filter(k=>S.subs[k]>0&&R[k]).map(k=>({t,k,have:S.subs[k]}));
-  return Object.keys(S.items||{}).filter(k=>ITEM[k]&&!ITEM[k].direct&&avail(k)>0).map(k=>({t,k,have:avail(k)}));}
+  return Object.keys(S.items||{}).filter(k=>ITEM[k]&&!ITEM[k].direct&&!ITEM[k].hs&&avail(k)>0).map(k=>({t,k,have:avail(k)}));}
 function renderPick(){const L=goodsOf(pickT),p=$('#trPick');
   p.innerHTML=`<div class="trph"><b>내놓을 물건</b><button class="trx" data-pk="close" aria-label="닫기">×</button></div>
     <div class="wtabs">${['e','s','i'].map(t=>`<button data-pt="${t}" aria-selected="${t===pickT}">${GOOD_T[t]}</button>`).join('')}</div>
@@ -4225,7 +4833,20 @@ $('#trM').addEventListener('click',async e=>{if(!TR)return;
     TR.busy=true;try{TR.v=await api('pg_trade_ok',{id:TR.id,ok:!m.ok});sfx('put');await tradeAfter();}catch(err){toast('교환을 누르지 못했어요');}TR.busy=false;renderTrade();}});
 
 /* 받은 선물 (원소 요청에 친구가 보내 준 원소) */
-function setBadge(n){const b=$('#inboxN');b.hidden=!n;b.textContent=n;$('#friendDot').hidden=!n;}
+function setBadge(n){const b=$('#inboxN');b.hidden=!n;b.textContent=n;$('#friendDot').hidden=!n&&!Object.keys(tradeReq).length;}
+/* 교환 신청 알림: 20초마다 확인 → 친구가 물건을 올리거나 교환을 눌렀는데 내가 아직 안 연 교환이면 위에 알림 */
+const trSeen=new Set();
+async function tradeWatch(){if(!isOnline()||!ACC||ACC.kind==='local'||!gate.hidden||document.hidden)return;
+  let L;try{L=await api('pg_trade_list')||[];}catch(e){return;}
+  const req={};
+  for(const r of L){if(r.status!=='open'||!(r.theirs.give||r.theirs.ok)||r.mine.ok)continue;req[r.other]=1;
+    if((TR&&TR.id===r.id)||trSeen.has(r.id))continue;trSeen.add(r.id);trNote(r);}
+  tradeReq=req;$('#friendDot').hidden=$('#inboxN').hidden&&!Object.keys(req).length;}
+function trNote(r){let n=$('#trNote');if(!n){n=document.createElement('div');n.id='trNote';n.className='trnote';n.setAttribute('role','status');document.body.appendChild(n);}
+  n.innerHTML=`<img src="${avatar(r.look)}" alt=""><span><b>${esc(r.name||'친구')}</b>님이 교환을 신청했어요${r.theirs.give?`<small>${esc(goodName(r.theirs.give))} ${+r.theirs.give.n||1}개를 올렸어요</small>`:''}</span><button class="go">교환 열기</button><button class="x" aria-label="알림 닫기">×</button>`;
+  n.hidden=false;sfx('put');clearTimeout(n._t);n._t=setTimeout(()=>{n.hidden=true;},15000);
+  n.querySelector('.go').onclick=()=>{n.hidden=true;openTrade(r.other);};n.querySelector('.x').onclick=()=>{n.hidden=true;};}
+setTimeout(tradeWatch,4000);setInterval(tradeWatch,20000);
 async function refreshInboxBadge(){try{const L=await api('pg_inbox');setBadge((L||[]).length);}catch(e){}}
 async function loadInbox(){const box=$('#f-inbox');box.innerHTML='<p class="hint">불러오는 중…</p>';
   try{const L=await api('pg_inbox')||[];setBadge(L.length);
