@@ -1287,7 +1287,9 @@ const metL=x=>preHas(x)||x.need.every(k=>S.found[k]);
 const hasLayer=l=>preHas(l)||LAYERS.slice(0,LAYERS.indexOf(l)+1).every(metL);
 const lifeOK=()=>LAYERS.every(hasLayer);
 const layerById=id=>LAYERS.find(l=>l.id===id);
-function layersNow(){const o={};LAYERS.forEach(l=>o[l.id]=hasLayer(l));return o;}
+/* 튜토리얼 꾸미기 단계에서만 땅이 있는 모습으로 보여 줌 (강·호수도 놓아 볼 수 있게, 튜토리얼이 끝나면 원래대로) */
+var TUT_LAND=false;
+function layersNow(){const o={};LAYERS.forEach(l=>o[l.id]=hasLayer(l));if(TUT_LAND)o.land=true;return o;}
 const rgb=h=>{const n=parseInt(h.slice(1),16);return [n>>16,n>>8&255,n&255];};
 function hash(a,b,c){let h=(a*374761393+b*668265263+c*1274126177)|0;h=Math.imul(h^(h>>>13),1274126177);return ((h^(h>>>16))>>>0)/4294967296;}
 const DPR=()=>Math.min(3,window.devicePixelRatio||1);
@@ -1760,6 +1762,22 @@ function draggable(el,o){
   });
 }
 const inRect=(el,x,y)=>{const r=el.getBoundingClientRect();return x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom;};
+/* PC: 마우스를 손가락처럼 — 누르고 끌면 목록·화면이 넘어가고(휴대폰 스와이프와 같게), 끈 뒤 손을 떼도 클릭으로 치지 않음, 그림을 끌어도 브라우저 기본 끌기 안 함 */
+(function(){
+  addEventListener('dragstart',e=>{if(!(e.target.closest&&e.target.closest('input,textarea')))e.preventDefault();});
+  const canX=n=>{const o=getComputedStyle(n).overflowX;return /(auto|scroll)/.test(o)&&n.scrollWidth>n.clientWidth+1;};
+  const canY=n=>{const o=getComputedStyle(n).overflowY;return /(auto|scroll)/.test(o)&&n.scrollHeight>n.clientHeight+1;};
+  const near=(el,f)=>{for(let n=el;n&&n.nodeType===1&&n!==document.documentElement;n=n.parentElement)if(f(n))return n;return null;};
+  let ms=null,swallow=false;
+  addEventListener('pointerdown',e=>{ms=null;if(e.pointerType!=='mouse'||e.button!==0)return;const t=e.target;
+    if(!t.closest||t.closest('input,textarea,select,canvas,.ichip,.bag,.joy,.hatk'))return;
+    const nx=near(t,canX),ny=near(t,canY);if(!nx&&!ny)return;
+    ms={x:e.clientX,y:e.clientY,nx,ny,l:nx?nx.scrollLeft:0,tp:ny?ny.scrollTop:0,moved:false};},true);
+  addEventListener('pointermove',e=>{if(!ms||e.pointerType!=='mouse')return;if(!(e.buttons&1)){ms=null;return;}const dx=e.clientX-ms.x,dy=e.clientY-ms.y;
+    if(!ms.moved&&Math.hypot(dx,dy)<6)return;ms.moved=true;if(ms.nx)ms.nx.scrollLeft=ms.l-dx;if(ms.ny)ms.ny.scrollTop=ms.tp-dy;},true);
+  addEventListener('pointerup',e=>{if(!ms)return;if(ms.moved){swallow=true;setTimeout(()=>{swallow=false;},0);}ms=null;},true);
+  addEventListener('click',e=>{if(swallow){swallow=false;e.stopPropagation();e.preventDefault();}},true);
+})();
 
 /* ── 픽셀 그림 공통 ── */
 function pixCanvas(rows,pal){
@@ -4077,7 +4095,7 @@ const TUT=[
   {t:'<b>합성하기</b>를 눌러요. 도감에 없는 조합이면 펑 터지지만 괜찮아요.',el:()=>$('#synB'),ev:'syn'},
   {t:'<b>도감</b> 탭을 눌러요.',el:()=>$('#lseg [data-l="dex"]'),ok:()=>pSub==='lab'&&lSub==='dex'},
   {t:'그림을 하나 눌러 보세요. 찾은 것은 카드가 나오고, 검은 그림은 만드는 힌트가 나와요.',el:()=>$('#dgrid'),ev:'dex'},
-  {t:'위의 <b>꾸미기</b>를 눌러요.',el:()=>$('#pseg [data-s="deco"]'),ok:()=>!$('#v-planet').hidden&&pSub==='deco'},
+  {deco:1,t:'위의 <b>꾸미기</b>를 눌러요.',el:()=>$('#pseg [data-s="deco"]'),ok:()=>!$('#v-planet').hidden&&pSub==='deco'},
   {t:'<b>창고</b>를 눌러요.',el:()=>$('#storeB'),ok:()=>!$('#tray').hidden,
     pre:()=>{const can=id=>avail(id)>0&&!ITEM[id].water&&!(LIFE_CATS.includes(ITEM[id].cat)&&!lifeOK());
       if(!Object.keys(ITEM).some(can)&&ITEM.m_grey){S.items.m_grey=(S.items.m_grey||0)+1;tutGive('튜토리얼용 회색 산을 받았어요');}}},
@@ -4093,8 +4111,8 @@ tutBub.addEventListener('click',e=>{if(!e.target.closest('.tskip'))return;
   tutStop();if(S.tut!=='done')S.tut='skip';save();toast('메뉴얼(?)에서 언제든 튜토리얼을 다시 할 수 있어요',2600);});
 function tutEv(k){if(tutI<0)return;const s=TUT[tutI];if(s.ev!==k)return;tutCnt++;if(tutCnt>=(s.n||1))setTimeout(tutNext,k==='dig'?700:300);else tutDraw();}
 function tutStart(){$('#manual').hidden=true;$('#tutM').hidden=true;tutI=-1;tutNext();}
-function tutStop(){tutI=-1;tutRing.hidden=true;tutBub.hidden=true;}
-function tutNext(){tutI++;tutCnt=0;tutSkipArm=false;if(tutI>=TUT.length){tutDone();return;}const s=TUT[tutI];if(s.pre)s.pre();tutDraw();}
+function tutStop(){tutI=-1;TUT_LAND=false;tutRing.hidden=true;tutBub.hidden=true;}
+function tutNext(){tutI++;tutCnt=0;tutSkipArm=false;if(tutI>=TUT.length){tutDone();return;}TUT_LAND=tutI>=TUT.findIndex(s=>s.deco);const s=TUT[tutI];if(s.pre)s.pre();tutDraw();}
 function tutDraw(){if(tutI<0)return;const s=TUT[tutI];
   tutBub.innerHTML=`<div class="tstep"><span>튜토리얼 ${tutI+1} / ${TUT.length}</span><button class="tskip">${tutSkipArm?'정말 건너뛸까요? (보상 없음)':'건너뛰기'}</button></div>`
     +`<div class="tmsg">${s.t}${s.n>1?` <b>(${tutCnt}/${s.n})</b>`:''}</div>`;tutPlace();}
