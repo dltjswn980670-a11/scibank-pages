@@ -650,6 +650,15 @@ nav.tabs{display:flex;background:var(--card);border-top:1px solid var(--line);pa
 .acct td.n{font-variant-numeric:tabular-nums}
 .acct .refno{font-size:20px;letter-spacing:3px;font-variant-numeric:tabular-nums;color:var(--accent);-webkit-user-select:text;user-select:text}
 .acct .aref{margin:0;font-size:11px;color:var(--muted);text-align:center;word-break:keep-all}
+.btbody{display:grid;gap:10px}
+.btcode{width:100%;box-sizing:border-box;font:12px/1.4 ui-monospace,Consolas,monospace;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);word-break:break-all;resize:vertical;-webkit-user-select:text;user-select:text}
+.btp{margin:0;font-size:13px;line-height:1.5;word-break:keep-all}
+.btp.warn{color:#c0392b;font-weight:700}
+.btbody .tin{width:100%;box-sizing:border-box}
+.btkinds{display:flex;gap:6px}
+.btkinds button{flex:1;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--card);font:inherit;font-size:13px;color:var(--ink)}
+.btkinds button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.btbody .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
 
@@ -860,6 +869,7 @@ nav.tabs{display:flex;background:var(--card);border-top:1px solid var(--line);pa
   <div class="trpick" id="trPick" hidden></div>
 </div></div>
 <div id="wlM" class="modal" hidden><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="wlT"><h2 id="wlT">테라포밍한 행성</h2><div id="wlBody"></div><div class="row" id="wlBtns"></div></div></div>
+<div id="btM" class="modal" hidden style="z-index:95"><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="btT"><h2 id="btT">베타 진행 옮기기</h2><div id="btBody" class="btbody"></div></div></div>
 <div id="tutM" class="modal" hidden><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="tutT"><h2 id="tutT">튜토리얼</h2><div id="tutP"></div><div class="row" id="tutBtns"></div></div></div>
 <div id="manual" class="modal" hidden><div class="mbox man" role="dialog" aria-modal="true" aria-labelledby="manT">
   <h2 id="manT">꾸미기 메뉴얼</h2>
@@ -918,6 +928,7 @@ nav.tabs{display:flex;background:var(--card);border-top:1px solid var(--line);pa
       <p class="gwho" id="gWho"></p>
       <canvas class="gplanet" id="gPlanet" width="72" height="72" aria-hidden="true"></canvas>
       <button class="btn primary big" id="gMake">나만의 행성 생성하기</button>
+      <button type="button" class="glink" id="gBeta" hidden>베타테스트 진행 불러오기</button>
     </div>
     <form id="g-create" class="gform" hidden>
       <div class="cpv"><canvas id="cpPrev" width="44" height="44" aria-label="내 캐릭터 미리보기"></canvas></div>
@@ -1223,7 +1234,8 @@ const saveKey=()=>KEY+(ACC&&ACC.o?':'+ACC.o:'');
 function build(s){const d=clone(DEF);if(s){Object.assign(d,s);d.look=Object.assign(clone(DEF.look),s.look||{});}return d;}
 function readLocal(){try{return JSON.parse(lsGet(saveKey())||'null');}catch(e){return null;}}
 let S=clone(DEF);let saveT=0,pushT=0,pushing=false,dirty=false;
-function save(){S._t=Date.now();dirty=true;clearTimeout(saveT);saveT=setTimeout(()=>lsSet(saveKey(),JSON.stringify(S)),250);
+function save(){if(ACC&&ACC.kind==='teacher')ORDER.forEach(k=>S.inv[k]=999);   /* 선생님은 원소가 줄지 않음 */
+  S._t=Date.now();dirty=true;clearTimeout(saveT);saveT=setTimeout(()=>lsSet(saveKey(),JSON.stringify(S)),250);
   if(ACC&&ACC.token){clearTimeout(pushT);pushT=setTimeout(pushNow,4000);}}
 async function pushNow(keep){if(!ACC||!ACC.token||!dirty||pushing)return;pushing=true;dirty=false;
   try{await sbCall('pg_save',{t:ACC.token,d:S},keep);}catch(e){dirty=true;if(/not logged in/.test(e.message)){logout('로그인이 만료되었어요. 다시 로그인해 주세요.');}}
@@ -3452,8 +3464,11 @@ function renderAcct(){const a=$('#acct');if(!ACC){a.hidden=true;return;}a.hidden
   const kn={student:'학생',teacher:'선생님',guest:'승인 계정',local:'연습 모드'}[ACC.kind]||'';
   a.innerHTML=`<div class="arow"><b>${esc(ACC.name||'')} <small>(${kn})</small></b>${ACC.kind==='local'?'':'<button id="aOut">로그아웃</button>'}</div>`
     +(ACC.kind==='student'?`<div class="arow"><span>친구 추천번호</span><b class="refno" id="aRef">…</b></div><p class="aref">과학수업을 듣지 않는 친구가 이 번호로 가입할 수 있어요</p>${ONLINE?'<div class="arow"><a class="btn" href="./?me=1">SCIBANK 내 페이지로</a></div>':''}`:'')
-    +(ACC.kind==='teacher'?`<div class="arow"><button id="aList">학생 행성 진행 보기</button></div><div id="aTable"></div><p class="aref">추천 가입자 관리·원소 선물·게시판 관리는 SCIBANK 선생님 화면의 '게임' 탭에서 해요</p>`:'');
+    +(ACC.kind==='teacher'?`<div class="arow"><button id="aList">학생 행성 진행 보기</button></div><div id="aTable"></div><p class="aref">추천 가입자 관리·원소 선물·게시판 관리는 SCIBANK 선생님 화면의 '게임' 탭에서 해요</p>`:'')
+    +(ACC.kind==='local'?`<div class="arow"><button id="aBetaOut">학생 사이트로 진행 옮기기</button></div><p class="aref">학생 사이트에 로그인해서 이어서 하려면 옮기기 코드를 만들어요</p>`
+      :`<div class="arow"><button id="aBetaIn">베타테스트 진행 불러오기</button></div><p class="aref">연습 모드의 옮기기 코드나 예전 승인 코드 계정의 진행을 가져와요</p>`);
   const o=$('#aOut');if(o)o.onclick=()=>logout('로그아웃했어요.');
+  const bo=$('#aBetaOut');if(bo)bo.onclick=openBetaOut;const bi=$('#aBetaIn');if(bi)bi.onclick=openBetaIn;
   if(ACC.kind==='student')sbCall('pg_my_ref',{t:ACC.token}).then(c=>{const e=$('#aRef');if(e)e.textContent=c||'-';}).catch(()=>{const e=$('#aRef');if(e)e.textContent='아직 준비 중';});
   if(ACC.kind==='teacher'){
     $('#aList').onclick=async()=>{try{const L=await sbCall('pg_list',{t:ACC.token});
@@ -3592,7 +3607,10 @@ async function enterAccount(acc,serverData){
   /* SCIBANK 수강 학생: 첫 번째 행성은 기본 조건 5개 중 무작위 2개가 채워진 채 시작 (한 번만) */
   if(acc.kind==='student'&&!S.stuPre){S.stuPre=1;const pre=randPre(2);
     if(!S.wi)S.preL=[...new Set((S.preL||[]).concat(pre))];else if(S.worlds&&S.worlds[0])S.worlds[0].preL=[...new Set((S.worlds[0].preL||[]).concat(pre))];save();}
+  /* 선생님: 처음 한 번, 모든 것을 얻고 꾸며 놓은 완성 행성 */
+  if(acc.kind==='teacher'&&!S.tchFull){try{teacherFill();}catch(e){console.error(e);}save();}
   if(pick&&pick!==serverData&&acc.token){dirty=true;pushNow();}
+  $('#gBeta').hidden=!acc.token;
   if(!S.created){$('#gWho').textContent=(acc.name||'')+(acc.kind==='local'?'연습 모드':'님, 반가워요!');gateShow('g-welcome');return;}
   gate.hidden=true;show('mine');refreshInboxBadge();
 }
@@ -3610,6 +3628,97 @@ $('#g-join').addEventListener('submit',async e=>{e.preventDefault();const code=$
   gateMsg('jErr','계정을 만드는 중…');
   try{const r=await sbCall('pg_join2',{ref:code,nm,pw});lsSet(TOKKEY,r.token);gateMsg('jErr','');await enterAccount(r,null);S.refNew=1;save();}
   catch(err){const m=err.message;gateMsg('jErr',/bad ref/.test(m)?'추천번호가 맞지 않아요. 추천해 준 친구에게 다시 확인해 주세요.':/dup/.test(m)?'이미 있는 이름이에요. 이름 뒤에 숫자를 붙여 보세요.':/locked/.test(m)?'잠시 뒤 다시 시도해 주세요.':/closed/.test(m)?'지금은 새로 가입할 수 없어요. 선생님께 문의해 주세요.':'서버에 연결하지 못했어요.');}});
+/* ═════════ 선생님 완성 행성: 모든 원소(줄지 않음)·물질·아이템·도감·옷장·펫·배경, 조건 5개, 땅 48×60, 꾸며 놓은 지도 ═════════ */
+function teacherFill(){
+  if(!S.created){S.look.name=S.look.name||(ACC&&ACC.name)||'선생님';S.look.planet=S.look.planet||((ACC&&ACC.name)||'선생님')+'의 행성';S.created=1;S.createdAt=Date.now();}
+  ORDER.forEach(k=>S.inv[k]=999);
+  RECIPES.forEach(r=>{S.found[r.k]=1;S.subs[r.k]=Math.max(S.subs[r.k]||0,99);});
+  SYN.forEach(i=>S.synFound[i.id]=1);S.adFound=S.adFound||{};
+  Object.keys(ITEM).forEach(id=>{const it=ITEM[id];if(it.direct||it.wh)return;S.items[id]=Math.max(S.items[id]||0,it.baby?9:20);
+    if(LIFE_CATS.includes(it.cat)&&!it.baby)S.adFound[id]=1;});
+  S.fos=S.fos||{};PALEO.forEach(p=>S.fos[p.id]=Math.max(S.fos[p.id]||0,5));
+  Object.keys(WEAR).forEach(c=>S.unl[c]=WEAR[c].map(w=>w.id));
+  S.unl.tool=TOOLS.map(t=>t.id);S.unl.pets=PETS.map(p=>p.id);S.unl.petHat=PET_HATS.map(h=>h.id);S.unl.bgs=BG_LIST.map(b=>b[0]);
+  S.pickMax=PICKS.length-1;S.look.pick=S.pickMax;if(!S.look.pet)S.look.pet=PETS[0].id;
+  if(!S.tf||S.tf.lv<20)S.tf={lv:20,xp:0};S.migAsked=1;S.tut='done';S.tutRw=1;S.pend=[];
+  if(!S.mapSeed)S.mapSeed=1+Math.floor(Math.random()*1e9);HC=null;
+  if(!(S.pl&&S.pl.length)){S.pl=[];S.paint={};S.nid=S.nid||1;decoFull();}
+  S.tchFull=1;}
+/* 지도를 미리 꾸밈: 강·호수 → 산·화산 → 생명체·바위·보석 (놓을 수 있는 칸만, placeWhy 그대로) */
+function decoFull(){HC=null;const A=area(),r=rng(((S.mapSeed||1)^0x9e3779b9)>>>0),ri=n=>Math.floor(r()*n);
+  const put=(id,x,y,extra)=>{if(!ITEM[id]||placeWhy(id,{x,y}))return false;const it=ITEM[id];
+    if(it.paint)S.paint[x+','+y]=it.paint;else{S.pl.push(Object.assign({id:S.nid++,item:id,x,y},extra||{}));paintAround(id,x,y,extra&&extra.act);}return true;};
+  const tries=(id,n,extra)=>{let k=0,t=0;while(k<n&&t<n*120){t++;if(put(id,A.o+ri(A.N),A.oy+ri(A.NY),extra))k++;}return k;};
+  /* 강 두 줄기: 땅 위를 구불구불 */
+  for(let q=0;q<2;q++){let x=A.o+3+ri(A.N-6),y=A.oy+2+ri(6);for(let s=0;s<A.NY+10;s++){put('river',x,y);const d=ri(5);if(d===0)x--;else if(d===1)x++;else y++;
+    x=Math.max(A.o+1,Math.min(A.x1-2,x));if(y>=A.y1-1)break;}}
+  /* 호수 두 곳 (3×3 덩어리) */
+  for(let q=0;q<2;q++){for(let t=0;t<60;t++){const x=A.o+2+ri(A.N-5),y=A.oy+2+ri(A.NY-5);if(placeWhy('lake',{x,y}))continue;
+    for(let dy=0;dy<3;dy++)for(let dx=0;dx<3;dx++)if((dx!==0&&dx!==2)||(dy!==0&&dy!==2))put('lake',x+dx,y+dy);break;}}
+  tries('swamp',3);
+  /* 산: 거대한 산 1, 큰 산 색마다 1, 산 색마다 2, 화산 활·휴 1개씩 */
+  tries('m_grey_4',1);MOUNT_IDS.forEach(m=>tries(m+'_3',1));MOUNT_IDS.forEach(m=>tries(m,2));
+  tries('volcano',1,{act:1});tries('volcano',1,{act:0});tries('salt',2);
+  /* 생명체(다 자란 모습)·바위·보석: 식물은 2개씩, 나머지 1개씩 */
+  Object.keys(ITEM).forEach(id=>{const it=ITEM[id];if(it.baby||it.direct||it.wh||it.sz)return;
+    if(['plant','animal','coral','paleo','rock','gem'].includes(it.cat))tries(id,it.cat==='plant'?2:1);});}
+
+/* ═════════ 베타 진행 옮기기: 연습 모드 → 옮기기 코드(압축) → 로그인한 게임에 붙여 넣기 · 예전 승인 코드 계정 → 지금 계정 ═════════ */
+const b64of=u=>{let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s);};
+async function packProg(o){let bytes=new TextEncoder().encode(JSON.stringify(o)),tag='TP0';
+  if(window.CompressionStream){try{bytes=new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate'))).arrayBuffer());tag='TP1';}catch(e){}}
+  return tag+':'+b64of(bytes);}
+async function unpackProg(code){const m=/^(TP[01]):([A-Za-z0-9+/=]+)$/.exec((code||'').replace(/\s+/g,''));if(!m)throw new Error('form');
+  let u;try{const bin=atob(m[2]);u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);}catch(e){throw new Error('form');}
+  if(m[1]==='TP1'){if(!window.DecompressionStream)throw new Error('old');try{u=new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer());}catch(e){throw new Error('form');}}
+  let o;try{o=JSON.parse(new TextDecoder().decode(u));}catch(e){throw new Error('form');}
+  if(!o||typeof o!=='object'||!o.look)throw new Error('form');return o;}
+/* 불러온 진행으로 지금 계정을 바꿈 (서버에도 바로 저장) */
+function adoptProg(d){const ref=S.refNew&&!S.refGot;
+  S=build(clone(d));migrate();S.pickMax=Math.max(S.pickMax||0,bestPick());if(S.look.pick>S.pickMax)S.look.pick=S.pickMax;if(ref&&!S.refGot)S.refNew=1;
+  HC=null;cam.init=false;anim.target=-1;anim.falls={};anim.walk=null;placing=null;selId=null;keepMine();
+  save();lsSet(saveKey(),JSON.stringify(S));dirty=true;pushNow();sfx('make');
+  if(!S.created){$('#gWho').textContent='진행을 불러왔어요. 행성을 만들어 볼까요?';gateShow('g-welcome');}
+  else{gate.hidden=true;show('mine');toast(`<b>${esc(S.look.planet||'행성')}</b> 진행을 불러왔어요!`,2600);}}
+const btM=$('#btM');let btTab='code',btArm=false,btData=null;
+function btClose(){btM.hidden=true;btData=null;btArm=false;}
+async function openBetaOut(){$('#btT').textContent='진행 옮기기 코드';$('#btBody').innerHTML='<p class="btp">코드를 만드는 중…</p>';btM.hidden=false;
+  try{const code=await packProg(S);
+    $('#btBody').innerHTML=`<p class="btp">아래 코드를 복사해 두었다가, 학생 사이트에 로그인한 뒤 <b>캐릭터 → 뒷면 보기 → 베타테스트 진행 불러오기</b>에 붙여 넣어요. 행성·원소·아이템·캐릭터가 그대로 옮겨져요.</p>
+      <textarea class="btcode" id="btCode" readonly rows="5" aria-label="옮기기 코드">${code}</textarea>
+      <p class="btp"><small>코드 ${code.length.toLocaleString()}자 · 이 기기의 진행은 그대로 남아요</small></p>
+      <div class="row"><button class="btn" data-bt="close">닫기</button><button class="btn primary" data-bt="copy">코드 복사</button></div>`;}
+  catch(e){$('#btBody').innerHTML='<p class="btp">코드를 만들지 못했어요</p><div class="row"><button class="btn" data-bt="close">닫기</button></div>';}}
+function openBetaIn(){btTab='code';btData=null;btArm=false;$('#btT').textContent='베타테스트 진행 불러오기';renderBetaIn();btM.hidden=false;}
+function renderBetaIn(){const b=$('#btBody');
+  if(btData){const d=btData.d,lv=(d.tf&&d.tf.lv)||1,nw=Math.max(1,(d.worlds||[]).length);
+    b.innerHTML=`<p class="btp">불러올 진행: <b>${esc((d.look&&d.look.planet)||'이름 없는 행성')}</b>${d.look&&d.look.name?' · '+esc(d.look.name):''} · 테라포밍 Lv.${lv} · 물질 ${Object.keys(d.found||{}).length}종 · 행성 ${nw}개</p>
+      <p class="btp warn">지금 이 계정의 진행은 지워지고 이 진행으로 바뀌어요.</p>
+      <div class="row"><button class="btn" data-bt="back">뒤로</button><button class="btn primary" data-bt="go">${btArm?'정말 바꿀까요? 한 번 더 누르세요':'이 진행으로 바꾸기'}</button></div>`;return;}
+  b.innerHTML=`<div class="btkinds"><button type="button" data-btt="code" aria-pressed="${btTab==='code'}">옮기기 코드</button><button type="button" data-btt="acct" aria-pressed="${btTab==='acct'}">예전 게임 계정</button></div>`
+    +(btTab==='code'?`<p class="btp">연습 모드(claude.ai 링크)의 <b>캐릭터 → 뒷면 → 학생 사이트로 진행 옮기기</b>에서 만든 코드를 붙여 넣어요.</p><textarea class="btcode" id="btIn" rows="5" placeholder="TP1: 로 시작하는 코드" aria-label="옮기기 코드 붙여 넣기"></textarea>`
+      :`<p class="btp">승인 코드로 만들었던 예전 게임 계정의 아이디와 비밀번호를 적어요. 그 계정의 진행을 이 계정으로 가져와요.</p><input class="tin" id="btId" maxlength="20" placeholder="예전 아이디(이름)" autocomplete="off"><input class="tin" id="btPw" type="password" placeholder="예전 비밀번호" autocomplete="off">`)
+    +`<p class="gerr" id="btErr" role="alert"></p><div class="row"><button class="btn" data-bt="close">닫기</button><button class="btn primary" data-bt="load">불러오기</button></div>`;}
+btM.addEventListener('click',async e=>{if(e.target===btM){btClose();return;}
+  const tt=e.target.closest('[data-btt]');if(tt){btTab=tt.dataset.btt;renderBetaIn();return;}
+  const b=e.target.closest('[data-bt]');if(!b)return;const a=b.dataset.bt,err=t=>{const x=$('#btErr');if(x)x.textContent=t;};
+  if(a==='close'){btClose();return;}
+  if(a==='back'){btData=null;btArm=false;renderBetaIn();return;}
+  if(a==='copy'){const ta=$('#btCode');try{await navigator.clipboard.writeText(ta.value);toast('코드를 복사했어요');}catch(ex){ta.focus();ta.select();toast('코드를 모두 선택했어요. 복사해 주세요',2400);}return;}
+  if(a==='go'){if(!btArm){btArm=true;renderBetaIn();return;}const d=btData.d;btClose();adoptProg(d);return;}
+  if(a!=='load')return;
+  if(btTab==='code'){try{btData={d:await unpackProg($('#btIn').value)};btArm=false;renderBetaIn();}
+    catch(ex){err(/old/.test(ex.message)?'이 브라우저에서는 코드를 풀 수 없어요. 크롬 같은 다른 브라우저에서 해 보세요.':'코드가 올바르지 않아요. 처음부터 끝까지 빠짐없이 붙여 넣어 주세요.');}return;}
+  const lid=$('#btId').value.trim(),pw=$('#btPw').value;if(!lid||!pw){err('아이디와 비밀번호를 적어 주세요.');return;}
+  b.disabled=true;err('예전 계정을 확인하는 중…');
+  try{const r=await sbCall('pg_login',{lid,pw});
+    if(!r){err('아이디 또는 비밀번호가 맞지 않아요.');b.disabled=false;return;}
+    if(r.kind!=='guest'){try{await sbCall('pg_logout',{t:r.token});}catch(_){}err('승인 코드로 만든 예전 게임 계정만 연결할 수 있어요.');b.disabled=false;return;}
+    let d=null;try{d=await sbCall('pg_load',{t:r.token});}catch(_){}try{await sbCall('pg_logout',{t:r.token});}catch(_){}
+    if(!d||!d.look){err('그 계정에는 저장된 진행이 없어요.');b.disabled=false;return;}
+    btData={d};btArm=false;renderBetaIn();}
+  catch(ex){b.disabled=false;err(/locked/.test(ex.message)?'여러 번 틀려서 10분 동안 잠겼어요. 잠시 뒤 다시 해 주세요.':/blocked/.test(ex.message)?'선생님이 막아 둔 계정이에요.':'서버에 연결하지 못했어요.');}});
+$('#gBeta').addEventListener('click',openBetaIn);
 $('#gMake').addEventListener('click',()=>{gateShow('g-create');$('#cpPlanet').value=S.look.planet||'';$('#cpName').value=S.look.name||(ACC&&ACC.kind!=='teacher'?ACC.name||'':'');renderCreate();});
 /* 캐릭터 생성창: 기본으로 가진 것만 고름 */
 const CGROUPS=['skin','hstyle','hair','cloth','hat','top','bottom','eyes','mouth'];
