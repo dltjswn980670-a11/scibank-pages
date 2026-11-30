@@ -649,6 +649,10 @@ nav.tabs{display:flex;background:var(--card);border-top:1px solid var(--line);pa
 .acct th,.acct td{text-align:left;padding:4px;border-bottom:1px solid var(--line)}
 .acct td.n{font-variant-numeric:tabular-nums}
 .acct .refno{font-size:20px;letter-spacing:3px;font-variant-numeric:tabular-nums;color:var(--accent);-webkit-user-select:text;user-select:text}
+.acct .inv{font-size:11px;overflow-wrap:anywhere;-webkit-user-select:text;user-select:text;background:var(--paper);border-radius:8px;padding:6px 8px}
+.acct .aqr{display:grid;justify-items:center;gap:6px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px}
+.acct .aqr svg{width:min(220px,70vw);height:auto;image-rendering:pixelated}
+.acct .aqr small{color:var(--muted);font-size:11px}
 .acct .aref{margin:0;font-size:11px;color:var(--muted);text-align:center;word-break:keep-all}
 .btbody{display:grid;gap:10px}
 .btcode{width:100%;box-sizing:border-box;font:12px/1.4 ui-monospace,Consolas,monospace;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);word-break:break-all;resize:vertical;-webkit-user-select:text;user-select:text}
@@ -972,7 +976,9 @@ const ELEM={
   B:{n:'붕소',c:'#b08a6a',t:'#fff',w:2}, Mn:{n:'망가니즈',c:'#9a6a8a',t:'#fff',w:2},
   Ba:{n:'바륨',c:'#c2c98a',t:'#2f3310',w:2}
 };
-const ORDER=Object.keys(ELEM);
+/* 원소는 어디서나 원자번호 순으로 보여 줌 */
+const ZNUM={H:1,Li:3,B:5,C:6,N:7,O:8,F:9,Na:11,Mg:12,Al:13,Si:14,P:15,S:16,Cl:17,K:19,Ca:20,Mn:25,Fe:26,Cu:29,Zn:30,Sr:38,I:53,Ba:56};
+const ORDER=Object.keys(ELEM).sort((a,b)=>(ZNUM[a]||999)-(ZNUM[b]||999));
 const RECIPES=[
   {k:'H2O',n:'물',f:'H2O',a:{H:2,O:1},u:'바다와 호수를 이루는 물질'},
   {k:'O2',n:'산소',f:'O2',a:{O:2},u:'생물이 숨 쉴 때 필요한 기체'},
@@ -3177,8 +3183,17 @@ function tapMap(t){if(!t)return;const it=itemAt(t.x,t.y);
   if(placing){if(!placeOK(placing,t))return;
     if(placing==='volcano'){volT=t;$('#volM').hidden=false;return;}
     placeAt(t);return;}
-  if(it){selId=selId===it.id?null:it.id;renderBar();return;}
-  if(selId){const p=S.pl.find(q=>q.id===selId);if(p)moveItem(p,t);}}
+  if(it){selId=selId===it.id?null:it.id;selP=null;renderBar();return;}
+  if(selId){const p=S.pl.find(q=>q.id===selId);if(p)moveItem(p,t);return;}
+  /* 늪·강·호수 칸: 눌러서 고르고, 다른 칸을 누르면 옮김 */
+  const k=t.x+','+t.y,pv=S.paint[k];
+  if(selP){if(selP.x===t.x&&selP.y===t.y){selP=null;renderBar();return;}
+    const id=PAINT_ITEM[S.paint[selP.x+','+selP.y]];if(!id){selP=null;renderBar();return;}
+    if(PAINT_ITEM[pv]){selP={x:t.x,y:t.y};renderBar();return;}
+    if(!placeOK(id,t))return;delete S.paint[selP.x+','+selP.y];S.paint[k]=ITEM[id].paint;selP={x:t.x,y:t.y};HC=null;sfx('put');save();renderBar();return;}
+  if(PAINT_ITEM[pv]){selP={x:t.x,y:t.y};renderBar();}}
+const PAINT_ITEM={river:'river',lake:'lake',swamp:'swamp'};
+let selP=null;
 const frogOn=p=>p.item==='lilypad'&&S.pl.some(q=>q.item==='frog'&&q.x===p.x&&q.y===p.y);
 function moveItem(p,t){if(t.x===p.x&&t.y===p.y)return;
   if(frogOn(p)){toast('연잎 위의 개구리를 먼저 옮겨 주세요',1600);return;}
@@ -3191,7 +3206,11 @@ function renderBar(){const bar=$('#mapbar');
     if(it.wh)$('#barWH').onclick=()=>openWH();
     $('#barDel').onclick=()=>{if(frogOn(p)){toast('연잎 위의 개구리를 먼저 치워 주세요',1600);return;}S.pl=S.pl.filter(q=>q!==p);useItem(p.item,1);selId=null;save();renderBar();renderTray();toast(`${josa(it.n,'을를')} 치우고 돌려받았어요`,1500);};
     $('#barX').onclick=()=>{selId=null;renderBar();};return;}
-  bar.hidden=true;}
+  const pk=selP&&(selP.x+','+selP.y),pid=pk&&PAINT_ITEM[S.paint[pk]];
+  if(pid){const it=ITEM[pid];bar.hidden=false;bar.innerHTML=`<span class="txt"><b>${it.n}</b> 1칸 선택됨 · 옮길 칸을 탭하세요</span><button class="warn" id="barDel">치우기</button><button id="barX">닫기</button>`;
+    $('#barDel').onclick=()=>{delete S.paint[pk];useItem(pid,1);selP=null;HC=null;save();renderBar();renderTray();toast(`${josa(it.n,'을를')} 1칸 치우고 돌려받았어요`,1500);};
+    $('#barX').onclick=()=>{selP=null;renderBar();};return;}
+  selP=null;bar.hidden=true;}
 function renderTray(){
   $('#cats').innerHTML=[['all','전체']].concat(GROUPS,Object.keys(ITEM).some(id=>isWH(id)&&avail(id)>0)?[['build','건물']]:[]).map(([k,n])=>`<button data-c="${k}" aria-pressed="${trayCat===k}">${n}</button>`).join('');
   const ids=Object.keys(ITEM).filter(id=>(trayCat==='all'||ITEM[id].cat===trayCat)&&avail(id)>0);
@@ -3476,17 +3495,34 @@ function renderChar(){
   renderAcct();renderLv();
   showNextReward();
 }
+/* 초대 링크: 학생 사이트 주소 + ?ref=추천번호 → 들어온 친구는 가입 화면에 추천번호가 저절로 적힘 */
+const REFKEY='my-planet-ref';
+const inviteURL=c=>location.origin+location.pathname+'?ref='+c;
+function showInvite(c){const b=$('#aInv'),l=$('#aInvL');if(!b||!l)return;const u=inviteURL(c);l.textContent=u;l.hidden=false;b.disabled=false;
+  b.onclick=async()=>{try{await navigator.clipboard.writeText(u);toast('초대 링크를 복사했어요<br><small>친구에게 보내 주세요</small>',2000);}
+    catch(e){const r=document.createRange();r.selectNodeContents(l);const s=getSelection();s.removeAllRanges();s.addRange(r);toast('링크를 길게 눌러 복사해 주세요',2200);}};
+  const qb=$('#aQR');if(qb){qb.disabled=false;qb.onclick=async()=>{const box=$('#aQRBox');if(!box.hidden){box.hidden=true;return;}
+    box.hidden=false;box.textContent='QR 만드는 중…';try{await loadQR();const q=qrcode(0,'M');q.addData(u);q.make();
+      box.innerHTML=q.createSvgTag({cellSize:6,margin:2,scalable:true})+'<small>휴대폰 카메라로 찍으면 가입 화면이 열려요</small>';}catch(e){box.textContent='QR을 만들지 못했어요. 링크를 복사해 주세요';}};}}
+let qrP=null;
+function loadQR(){if(window.qrcode)return Promise.resolve();return qrP=qrP||new Promise((ok,no)=>{const s=document.createElement('script');
+  s.src='https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js';s.onload=ok;s.onerror=()=>{qrP=null;no();};document.head.appendChild(s);});}
+function takeRef(){try{const q=new URLSearchParams(location.search),c=(q.get('ref')||'').trim();
+  if(/^\d{6}$/.test(c)){lsSet(REFKEY,c);q.delete('ref');const s=q.toString();history.replaceState(null,'',location.pathname+(s?'?'+s:'')+location.hash);}}catch(e){}
+  return lsGet(REFKEY);}
+function fillRef(){const c=lsGet(REFKEY),i=$('#jCode');if(c&&i&&!i.value)i.value=c;}
 /* 계정 카드: 로그아웃, 선생님은 승인 코드·학생 진행 보기 */
 function renderAcct(){const a=$('#acct');if(!ACC){a.hidden=true;return;}a.hidden=false;
   const kn={student:'학생',teacher:'선생님',guest:'승인 계정',local:'연습 모드'}[ACC.kind]||'';
   a.innerHTML=`<div class="arow"><b>${esc(ACC.name||'')} <small>(${kn})</small></b>${ACC.kind==='local'?'':'<button id="aOut">로그아웃</button>'}</div>`
-    +(ACC.kind==='student'?`<div class="arow"><span>친구 추천번호</span><b class="refno" id="aRef">…</b></div><p class="aref">과학수업을 듣지 않는 친구가 이 번호로 가입할 수 있어요</p>${ONLINE?'<div class="arow"><a class="btn" href="./?me=1">SCIBANK 내 페이지로</a></div>':''}`:'')
+    +(ACC.kind!=='local'?`<div class="arow"><span>친구 추천번호</span><b class="refno" id="aRef">…</b></div><div class="arow"><button id="aInv" disabled>초대 링크 복사</button>${ACC.kind==='teacher'?'<button id="aQR" disabled>QR 보기</button>':''}</div><div class="aqr" id="aQRBox" hidden></div><p class="aref inv" id="aInvL" hidden></p><p class="aref">${ACC.kind==='teacher'?'이 링크·QR로 가입한 학생은 선생님 대신 추천 선물(원소 10개 + 고르기 상자)을 받아요':'과학수업을 듣지 않는 친구가 이 링크로 들어오면 추천번호가 저절로 적혀요'}</p>`:'')
+    +(ACC.kind==='student'&&ONLINE?'<div class="arow"><a class="btn" href="./?me=1">SCIBANK 내 페이지로</a></div>':'')
     +(ACC.kind==='teacher'?`<div class="arow"><button id="aList">학생 행성 진행 보기</button></div><div id="aTable"></div><p class="aref">추천 가입자 관리·원소 선물·게시판 관리는 SCIBANK 선생님 화면의 '게임' 탭에서 해요</p>`:'')
     +(ACC.kind==='local'||ACC.kind==='guest'?`<div class="arow"><button id="aBetaOut">${ACC.kind==='local'?'학생 사이트로 진행 옮기기':'다른 계정으로 진행 옮기기 (코드 만들기)'}</button></div><p class="aref">${ACC.kind==='local'?'학생 사이트에 로그인해서':'수업 학생 계정 등 다른 계정에 로그인해서'} 이어서 하려면 옮기기 코드를 만들어요</p>`:'')
     +(ACC.kind!=='local'?`<div class="arow"><button id="aBetaIn">베타테스트 진행 불러오기</button></div><p class="aref">연습 모드·승인 계정의 옮기기 코드나 예전 승인 코드 계정의 진행을 가져와요</p>`:'');
   const o=$('#aOut');if(o)o.onclick=()=>logout('로그아웃했어요.');
   const bo=$('#aBetaOut');if(bo)bo.onclick=openBetaOut;const bi=$('#aBetaIn');if(bi)bi.onclick=openBetaIn;
-  if(ACC.kind==='student')sbCall('pg_my_ref',{t:ACC.token}).then(c=>{const e=$('#aRef');if(e)e.textContent=c||'-';}).catch(()=>{const e=$('#aRef');if(e)e.textContent='아직 준비 중';});
+  if(ACC.kind!=='local'&&ACC.token)sbCall('pg_my_ref',{t:ACC.token}).then(c=>{const e=$('#aRef');if(e)e.textContent=c||'-';if(c)showInvite(c);}).catch(()=>{const e=$('#aRef');if(e)e.textContent='아직 준비 중';});
   if(ACC.kind==='teacher'){
     $('#aList').onclick=async()=>{try{const L=await sbCall('pg_list',{t:ACC.token});
       $('#aTable').innerHTML=L&&L.length?`<table><tr><th>이름</th><th>구분</th><th>행성</th><th>물질</th><th>합성</th><th>마지막</th></tr>`+L.map(r=>`<tr><td>${esc(r.name)}</td><td>${r.kind}</td><td>${esc(r.planet)}</td><td class="n">${r.found}/${RECIPES.length}</td><td class="n">${r.items}/${SYN.length}</td><td class="n">${new Date(r.updated_at).toLocaleDateString('ko-KR',{month:'numeric',day:'numeric'})}</td></tr>`).join('')+'</table>':'<p>아직 저장된 행성이 없어요.</p>';}
@@ -3603,6 +3639,8 @@ const ONLINE=/\.github\.io$/.test(location.hostname);
 async function startUp(){
   $('#gLocal').hidden=!LOCAL_OK;
   if(!ONLINE){await enterAccount({kind:'local',name:'',o:''});return;}
+  /* 초대 링크로 들어왔고 로그인한 적이 없으면 바로 가입 화면(추천번호 채움) */
+  const inv=takeRef();if(inv&&!lsGet(TOKKEY)&&!lsGet('sb_tok')){gateMsg('jErr','친구의 초대 링크로 왔어요! 이름과 비밀번호만 정하면 돼요');fillRef();gateShow('g-join');return;}
   /* SCIBANK 학생 화면에서 들어오면 그 로그인(sb_tok)을 그대로 씀 · 선생님 관리자 탭은 my-planet-token을 넣어 줌 */
   let t=lsGet(TOKKEY);if(!t){const sb=lsGet('sb_tok');if(sb){t=sb;lsSet(TOKKEY,sb);}}
   if(!t){gateShow('g-login');return;}
@@ -3636,7 +3674,7 @@ $('#g-login').addEventListener('submit',async e=>{e.preventDefault();const lid=$
   try{const r=await sbCall('pg_login',{lid,pw});if(!r){gateMsg('gErr','아이디 또는 비밀번호가 맞지 않아요.');return;}
     lsSet(TOKKEY,r.token);$('#gPw').value='';gateMsg('gErr','');await enterAccount(r);}
   catch(err){gateMsg('gErr',/locked/.test(err.message)?'여러 번 틀려서 10분 동안 잠겼어요. 잠시 뒤 다시 해 주세요.':/blocked/.test(err.message)?'선생님이 이 계정을 잠시 막아 두었어요. 선생님께 문의해 주세요.':'서버에 연결하지 못했어요. 잠시 뒤 다시 시도해 주세요.');}});
-$('#gToJoin').addEventListener('click',()=>{gateMsg('jErr','');gateShow('g-join');});
+$('#gToJoin').addEventListener('click',()=>{gateMsg('jErr','');fillRef();gateShow('g-join');});
 $('#gBack').addEventListener('click',()=>gateShow('g-login'));
 $('#gLocal').addEventListener('click',()=>enterAccount({kind:'local',name:'',o:''}));
 $('#g-join').addEventListener('submit',async e=>{e.preventDefault();const code=$('#jCode').value.trim(),nm=$('#jName').value.trim(),pw=$('#jPw').value;
