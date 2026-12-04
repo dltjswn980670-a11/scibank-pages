@@ -527,7 +527,8 @@ nav.tabs{display:flex;background:var(--card);border-top:1px solid var(--line);pa
 .inbox li{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px}
 .inbox li>span:not(.el){flex:1}
 .inbox small{color:var(--muted);font-size:11px}
-.boxic{width:28px;height:28px;image-rendering:pixelated;flex:none}
+.boxic{width:28px;height:28px;image-rendering:pixelated;flex:none;object-fit:contain}
+.gfch{flex:none;font-size:11px;font-weight:800;padding:3px 6px;border-radius:8px;background:#e8f0ff;color:#3d5bbf}
 .boxrow{flex-basis:100%;display:flex;align-items:center;gap:10px;text-align:left;font:inherit;color:inherit;background:var(--card);border:2px solid var(--accent,#e9884a);border-radius:12px;padding:8px 10px;cursor:pointer}
 .boxrow img{width:40px;height:40px;image-rendering:pixelated;flex:none}
 .boxrow span{flex:1;display:grid;gap:2px;min-width:0}.boxrow small{color:var(--muted);font-size:11px}
@@ -620,6 +621,61 @@ nav.tabs{display:flex;background:var(--card);border-top:1px solid var(--line);pa
 .mbox{background:var(--card);border-radius:18px;padding:16px;max-width:460px;width:100%;max-height:85vh;overflow:auto;display:grid;gap:10px}
 .mbox h2{font-size:21px}
 .mbox p{margin:0;color:var(--muted);font-size:13px}
+/* 접속 상태 원 · DM */
+.odot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#e5483d;box-shadow:0 0 0 2px var(--card);vertical-align:middle;margin:0 4px 1px 0;flex:none}
+.odot.on{background:#2fbf5b}
+.ost{font-style:normal;font-weight:700}.ost.on{color:#1f9a48}.ost.off{color:#c8443a}
+.fdm{background:#fff;color:var(--accent);position:relative}
+.fcard{flex-wrap:wrap}.fcard .fopen{min-width:170px}
+.fdm .badge{position:absolute;top:-7px;right:-7px;margin:0}
+.dmlist{display:grid;gap:2px}
+.onn{font-family:var(--body);font-size:12px;color:#1f9a48;margin-left:6px}
+.dmstrip{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 8px}
+.dmpick{flex:none;display:grid;justify-items:center;gap:4px;border:0;background:none;width:64px;font:inherit;color:var(--ink)}
+.dmpick small{font-size:12px;max-width:64px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dmhello{margin:auto;display:grid;justify-items:center;gap:6px;text-align:center}
+.dmhello .dmav{width:84px;height:84px}.dmhello .dmav img{width:76px;height:76px}
+.dmhello small{color:var(--muted)}
+.dmrow{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;text-align:left;padding:9px 6px;border-radius:12px;font:inherit;color:var(--ink)}
+.dmrow:active,.dmrow:hover{background:#f6efe4}
+.dmav{position:relative;flex:none;width:52px;height:52px;border-radius:50%;background:#f2e9dc;display:grid;place-items:center}
+.dmav img{width:46px;height:46px;image-rendering:pixelated;object-fit:contain;border-radius:50%}
+.dmav .odot{position:absolute;right:1px;bottom:2px;width:13px;height:13px;margin:0;box-shadow:0 0 0 2.5px var(--card)}
+.dmtx{flex:1;min-width:0;display:grid;gap:2px}
+.dmtx b{font-size:15px}.dmtx small{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}
+.dmrow.un .dmtx small{color:var(--ink);font-weight:700}
+.dmun{flex:none;width:10px;height:10px;border-radius:50%;background:#3d7bff}
+.dmc{position:fixed;inset:0;z-index:72;background:rgba(20,16,30,.55);display:grid;place-items:center}
+.dmbox{background:var(--card);width:min(100%,520px);height:100%;max-height:100dvh;display:grid;grid-template-rows:auto 1fr auto;overflow:hidden}
+@media (min-width:560px){.dmbox{height:min(86vh,760px);border-radius:18px}}
+.dmhead{display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top,0px)) 12px 8px;border-bottom:1px solid var(--line)}
+.dmhead .dmav{width:40px;height:40px}.dmhead .dmav img{width:36px;height:36px}.dmhead .dmav .odot{width:11px;height:11px}
+.dmback{border:0;background:none;font-size:30px;line-height:1;padding:0 6px;color:var(--ink)}
+.dmwho{display:grid;min-width:0}.dmwho b{font-size:16px}.dmwho small{color:var(--muted);font-size:12px}
+.dmmsgs{overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:3px;overscroll-behavior:contain}
+.dmday{align-self:center;color:var(--muted);font-size:11px;margin:10px 0 6px}
+.dmm{display:flex;align-items:flex-end;gap:6px;max-width:80%}
+.dmm.me{align-self:flex-end;flex-direction:row-reverse}
+.dmm img{width:26px;height:26px;border-radius:50%;background:#f2e9dc;image-rendering:pixelated;flex:none}
+.dmm .sp{width:26px;flex:none}
+.dmb{padding:8px 13px;border-radius:20px;font-size:15px;line-height:1.35;word-break:break-word;white-space:pre-wrap;background:#efeef2;color:#1d1b24}
+.dmm.me .dmb{background:linear-gradient(135deg,#7b5cff,#3d7bff);color:#fff;border:0;font:inherit;font-size:15px;text-align:left;cursor:pointer}
+.dmm.me .dmb.sel{outline:2px solid #ffb648}
+.dmdel{border:0;background:none;color:#c8443a;font-size:12px;padding:2px 4px}
+.dmrd{align-self:flex-end;color:var(--muted);font-size:11px;margin:2px 4px 0}
+.dmform{display:flex;gap:8px;padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line)}
+.dmform input{flex:1;min-width:0;border:1.5px solid var(--line);border-radius:22px;padding:10px 14px;font:inherit;font-size:15px;background:#fff}
+.dmsend{border:0;background:none;color:#3d7bff;font-family:var(--display);font-size:16px;padding:0 6px}
+.dmsend:disabled{color:#b9b4c6}
+.gbB{align-self:center;justify-self:center;border:1.5px solid var(--accent);background:#fff;color:var(--accent);border-radius:12px;padding:8px 16px;font-family:var(--display);font-size:15px;margin:4px auto}
+.gbbody{display:grid;gap:8px}
+.gbit{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:9px 10px;background:#fffdf8}
+.gbit img{width:36px;height:36px;border-radius:50%;background:#f2e9dc;image-rendering:pixelated;flex:none}
+.gbit div{flex:1;min-width:0;display:grid;gap:2px}
+.gbit b{font-size:14px}.gbit p{margin:0;color:var(--ink);font-size:14px;word-break:break-word}
+.gbit small{color:var(--muted);font-size:11px}
+.gbit.new{border-color:#f08a3c;background:#fff6ea}
+.gbit .gbdel{flex:none;border:0;background:none;color:#c8443a;font-size:12px}
 .qrow{display:grid;grid-template-columns:auto auto 1fr auto auto;gap:6px;align-items:center}
 .qrow .btn{min-width:44px;justify-content:center}
 #qtyN{text-align:center;font-size:26px;font-weight:800}
@@ -833,13 +889,14 @@ nav.tabs{display:flex;background:var(--card);border-top:1px solid var(--line);pa
 
   <!-- 친구 창 -->
   <section class="view" id="v-friend" aria-label="친구" hidden>
-    <div class="seg" id="fseg"><button data-f="planets" aria-selected="true">친구</button><button data-f="tour" aria-selected="false">놀러 가기</button><button data-f="board" aria-selected="false">게시판</button><button data-f="inbox" aria-selected="false">받은 선물<span class="badge" id="inboxN" hidden></span></button></div>
+    <div class="seg" id="fseg"><button data-f="planets" aria-selected="true">친구</button><button data-f="dm" aria-selected="false">DM<span class="badge" id="dmN" hidden></span></button><button data-f="tour" aria-selected="false">놀러 가기</button><button data-f="board" aria-selected="false">게시판</button><button data-f="inbox" aria-selected="false">받은 선물<span class="badge" id="inboxN" hidden></span></button></div>
     <p class="fnote" id="fNote" hidden>연습 모드에서는 가짜 친구와 글로 화면을 미리 볼 수 있어요. 실제 친구 기능은 학생 사이트에서 로그인하면 쓸 수 있어요.</p>
     <div id="f-planets"></div>
     <div id="f-tour" hidden></div>
     <div id="f-visit" class="fvisit" hidden></div>
     <div id="f-board" hidden></div>
     <div id="f-inbox" hidden></div>
+    <div id="f-dm" hidden></div>
   </section>
 
   <!-- 사냥터: 바위·선인장 황무지, 오물 괴물 · 조이스틱 + 공격 버튼 -->
@@ -866,6 +923,7 @@ nav.tabs{display:flex;background:var(--card);border-top:1px solid var(--line);pa
       <div class="nedit" id="nePlanet" hidden><input id="inPlanet" maxlength="12" placeholder="예: 푸른별" autocomplete="off" aria-label="행성 이름"><button class="btn" data-nc="planet">취소</button><button class="btn primary" data-ns="planet">저장</button></div>
       <div class="chcount" id="cWorlds"></div>
       <div class="chinfo"><div class="tf" id="cLv"></div></div>
+      <button class="gbB" id="gbOpen">내 행성 방명록<span class="badge" id="gbN" hidden></span></button>
       <button class="flipB" data-flip>뒷면 보기 (계정)</button>
      </div>
      <div class="idface idback" id="idBack" hidden>
@@ -961,6 +1019,12 @@ nav.tabs{display:flex;background:var(--card);border-top:1px solid var(--line);pa
 <div id="qtyM" class="modal" hidden><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="qtyT"><h2 id="qtyT">몇 개 만들까요?</h2><p id="qtyD"></p>
   <div class="qrow"><button class="btn" data-q="min">MIN</button><button class="btn" data-q="-" aria-label="하나 줄이기">−</button><output id="qtyN">1</output><button class="btn" data-q="+" aria-label="하나 늘리기">+</button><button class="btn" data-q="max">MAX</button></div>
   <div class="row qbtns"><button class="btn" data-q="no">취소</button><button class="btn primary" data-q="ok">만들기</button></div></div></div>
+<div id="dmC" class="dmc" hidden role="dialog" aria-modal="true" aria-labelledby="dmName"><div class="dmbox">
+  <div class="dmhead"><button class="dmback" id="dmBack" aria-label="대화 목록으로">‹</button><span class="dmav"><img id="dmAv" alt=""><i class="odot" id="dmOn"></i></span><span class="dmwho"><b id="dmName"></b><small id="dmState"></small></span></div>
+  <div class="dmmsgs" id="dmMsgs" aria-live="polite"></div>
+  <form class="dmform" id="dmForm"><input id="dmIn" maxlength="200" placeholder="메시지 보내기…" autocomplete="off" aria-label="메시지"><button class="dmsend" id="dmSend" disabled>보내기</button></form>
+</div></div>
+<div id="gbM" class="modal" hidden><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="gbT"><h2 id="gbT">내 행성 방명록</h2><p>친구들이 내 행성에 놀러 와서 남긴 글이에요</p><div id="gbBody" class="gbbody"></div><button class="btn" id="gbClose">닫기</button></div></div>
 <div id="amM" class="modal" hidden><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="amT"><h2 id="amT">자동 캐기</h2><p>이 층의 원소를 모두 찾으면 어떻게 할까요?</p>
   <div class="row qbtns"><button class="btn" data-am="rep">이 층 반복</button><button class="btn primary" data-am="down">다음 층으로 내려가기</button></div><button class="later" data-am="no">취소</button></div></div>
 <div id="wlM" class="modal" hidden><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="wlT"><h2 id="wlT">테라포밍한 행성</h2><div id="wlBody"></div><div class="row" id="wlBtns"></div></div></div>
@@ -971,7 +1035,7 @@ nav.tabs{display:flex;background:var(--card);border-top:1px solid var(--line);pa
   <div class="mpbar" id="manBar" hidden><button class="btn" id="manBack">‹ 목차</button><b id="manPT"></b></div>
   <div class="mtoc" id="manToc"></div>
   <button class="btn primary manTut" id="tutAgain">튜토리얼 다시 하기</button>
-  <section data-mp="mine"><h3>사냥터</h3><p>사냥 탭에서 조이스틱으로 움직이고 공격 버튼으로 오물 괴물을 물리쳐요. PC에서는 방향키로 움직이고 스페이스바로 공격해요(누르고 있으면 계속). 괴물을 잡으면 원소 1~5개를 받아요. 작은 괴물은 빠르고 약하고, 큰 괴물은 느리지만 세요. 괴물을 잡으면 HP가 회복될 때가 있어요(작은 괴물 20% 확률로 3~5, 큰 괴물 40% 확률로 5~7). 내 HP가 0이 되면 30초 동안 들어갈 수 없어요. 공격력은 곡괭이 단계가 높을수록 세져요.</p></section>
+  <section data-mp="mine"><h3>사냥터</h3><p>사냥 탭에서 조이스틱으로 움직이고 공격 버튼으로 오물 괴물을 물리쳐요. PC에서는 방향키로 움직이고 스페이스바로 공격해요(누르고 있으면 계속). 괴물을 잡으면 원소 1~5개를 받아요. 작은 괴물은 빠르고 약하고, 큰 괴물은 느리지만 세요. 괴물을 잡으면 HP가 회복될 때가 있어요(작은 괴물 20% 확률로 6~10, 큰 괴물 40% 확률로 15~20). 내 HP가 0이 되면 30초 동안 들어갈 수 없어요. 공격력은 곡괭이 단계가 높을수록 세져요.</p></section>
   <section data-mp="char"><h3>캐릭터 꾸미기</h3><p>캐릭터 탭에서 '꾸미기'를 누르면 옷장이 열려요. 요소 이름 줄을 옆으로 밀거나 ◀ ▶ 버튼으로 요소를 바꾸고, 아래 그림을 눌러 골라요. '저장'을 누르면 바뀐 모습이 저장돼요. 모습 바꾸기는 원소를 쓰지 않아요(무료). 자물쇠가 있는 것은 테라포밍 레벨업 선물 상자에서 얻어요. 이름 바꾸기는 원소 10개를 써요.</p></section>
   <section data-mp="level"><h3>도감 완성 선물: 히든 펫</h3><p>도감의 한 영역(물질, 식물, 동물, 지질시대 생물, 산, 산호초, 바위, 보석, 지형, 타일, 강)을 모두 채우면 그 영역의 히든 펫이 찾아와요. 히든 펫은 얻기 전에는 옷장에 보이지 않아요. 어떤 펫이 나올지는 채워 보면 알 수 있어요!</p></section>
   <section data-mp="friend"><h3>교환</h3><p>친구 목록의 '교환'을 누르면 교환 창이 열려요. 서로 내놓을 물건을 고르고 둘 다 '교환'을 누르면 바뀌어요. 친구가 교환을 신청하면 화면 위에 알림이 뜨고, '교환 열기'로 바로 들어갈 수 있어요.</p></section>
@@ -994,7 +1058,7 @@ nav.tabs{display:flex;background:var(--card);border-top:1px solid var(--line);pa
     <ul><li>원소 1개 채굴: 1</li><li>새 물질 만들기: 10</li><li>새 합성 아이템 만들기: 20</li><li>창고에서 아이템 놓기: 2</li></ul>
     <p>Lv.1→2는 경험치 50, 그 뒤로는 레벨마다 10씩 더 필요해요. 레벨이 오르면 선물 상자가 나오고, 상자를 누르면 캐릭터 꾸미기 요소를 하나 얻어요. 5레벨마다 펫, 펫이 생긴 뒤 3레벨마다 펫 옷, 돌 곡괭이를 얻은 뒤에는 레벨마다 곡괭이 모양도 함께 받아요.</p></section>
   <section data-mp="level"><h3>다른 행성으로 이주</h3><p>테라포밍 Lv.20이 되면 다른 행성을 테라포밍하러 갈 수 있어요. 새 행성은 이름을 새로 짓고 땅 색이 달라요. 땅·생명체 조건·창고·도감·채굴장·레벨은 처음부터 시작하고 곡괭이도 나무 곡괭이로 돌아가요. 캐릭터 꾸미기 요소는 그대로예요. '행성 더 꾸미기'를 고르면 내 행성 탭 아래 '다른 행성 테라포밍' 버튼으로 나중에 떠날 수 있어요. 예전 행성은 내 행성 탭 아래 그림을 누르면 다시 갈 수 있어요.</p></section>
-  <section data-mp="friend"><h3>친구</h3><p>친구 탭에서 친구 행성을 구경하고 좋아요와 방명록을 남겨요. 친구 목록의 '선물'을 누르면 무작위 원소 1~5개가 친구에게 가요(내 가방에서는 빠지지 않아요). 친구마다 하루 1번, 하루에 보내기 15번·받기 15번까지예요. 게시판에는 글, 원소 요청, 행성 자랑을 올리고 댓글을 달 수 있어요. 원소 요청 글에 '1개 보내기'를 누르면 내 가방의 원소가 친구에게 가요. 친구가 보내 준 원소는 '받은 선물'에서 가방에 넣어요. 행성 이름과 캐릭터 이름은 다른 친구와 겹칠 수 없고, 내 행성끼리도 이름이 달라야 해요.</p></section>
+  <section data-mp="friend"><h3>친구</h3><p>친구 탭에서 친구 행성을 구경하고 좋아요와 방명록을 남겨요. 친구 목록의 '선물'을 누르면 무작위 원소 1~5개가 친구에게 가요(내 가방에서는 빠지지 않아요). 친구마다 하루 1번, 하루에 보내기 15번·받기 15번까지예요. 게시판에는 글, 원소 요청, 행성 자랑을 올리고 댓글을 달 수 있어요. 원소 요청 글에 '1개 보내기'를 누르면 내 가방의 원소가 친구에게 가요. 친구가 보내 준 원소와 선생님 선물(원소·물질·아이템·옷·펫 등)은 '받은 선물'에서 받아요. 친구 목록에서 이름 옆 초록 동그라미는 지금 접속 중, 빨간 동그라미는 접속하지 않은 친구예요. 'DM'에서 친구와 1:1로 대화하고(내가 보낸 글을 누르면 지울 수 있어요), 친구들이 내 행성에 남긴 방명록은 캐릭터 화면의 '내 행성 방명록'에서 봐요. 행성 이름과 캐릭터 이름은 다른 친구와 겹칠 수 없고, 내 행성끼리도 이름이 달라야 해요.</p></section>
   <section data-mp="deco"><h3>꾸밀 땅 넓히기</h3><p>처음에는 가로 24칸 × 세로 36칸을 꾸밀 수 있어요. 테라포밍 Lv.5가 되면 32×48칸, Lv.12가 되면 48×60칸으로 넓어져요. 아직 열리지 않은 땅은 어둡게 보여요.</p></section>
   <section data-mp="deco"><h3>꾸미기 지도</h3><p>꾸미기 지도는 비스듬히 내려다보는 네모 칸이에요. 땅은 물보다 조금 높게 솟아 있고, 꾸밀 수 있는 땅 바깥은 우주 쪽으로 흐려져요. 손가락으로 끌어 움직이고, 두 손가락이나 +·− 버튼으로 크게·작게 봐요. 놓인 아이템은 그림을 눌러 고를 수 있어요.</p></section>
   <section data-mp="deco"><h3>6. 강 만들기</h3><p>물 H<sub>2</sub>O을 만든 개수만큼 땅 위에 강을 1칸씩 놓을 수 있어요. 물고기와 연꽃은 바다와 강 모두에 놓을 수 있어요.</p></section>
@@ -3694,8 +3758,8 @@ function huntAttack(tn){if(!HT||HT.out)return;const now=tn||performance.now();if
 function huntKill(m,now){m.dead=now;m.hp=0;S.hunt.kills++;const n=m.big?hRand(3,5):hRand(1,2),got={};
   const pool=HUNT_POOL.filter(k=>ELEM[k]);for(let i=0;i<n;i++){const k=pool[Math.floor(Math.random()*pool.length)];S.inv[k]=(S.inv[k]||0)+1;got[k]=(got[k]||0)+1;}
   huntFx(m.x,m.y-(m.big?40:26),Object.keys(got).map(k=>`+${k}${got[k]>1?'×'+got[k]:''}`).join(' '),'#9affc0');sfx('make');
-  /* HP 회복: 작은 괴물 20% 확률 3~5, 큰 괴물 40% 확률 5~7 */
-  if(Math.random()<(m.big?.4:.2)){const h=Math.min(100,HT.hp+(m.big?hRand(5,7):hRand(3,5)))-HT.hp;if(h>0){HT.hp+=h;huntFx(HT.px,HT.py-58,'HP +'+h,'#7dffb0');hHud();}}
+  /* HP 회복: 작은 괴물 20% 확률 6~10, 큰 괴물 40% 확률 15~20 */
+  if(Math.random()<(m.big?.4:.2)){const h=Math.min(100,HT.hp+(m.big?hRand(15,20):hRand(6,10)))-HT.hp;if(h>0){HT.hp+=h;huntFx(HT.px,HT.py-58,'HP +'+h,'#7dffb0');hHud();}}
   $('#hKill').textContent=`사냥 ${S.hunt.kills}`;HT.next=now+2500;save();renderLab&&renderLab();}
 function huntUpdate(now,dt){const W=HT.W,H=HT.H;
   /* 내 캐릭터 */
@@ -4150,7 +4214,29 @@ function teacherFill(){
 /* 선생님 행성 채우기 판: 새 내용이 생기면 올림 → 이미 채운 선생님도 한 번 더 채움 */
 const TCH_V=44;
 /* 업데이트 공지: 선생님 계정이 로그인하면 한 번 게시판에 공지로 올림 (이름 앞 GM은 서버가 붙임) · 올린 뒤에는 게시판에서 고치기 */
-const GM_NOTICE={v:44,body:`[업데이트 안내] 테라포밍 플래닛에 새 기능이 생겼어요!
+const GM_NOTICE={v:47,body:`[업데이트 안내 v47] 친구 DM, 자동 캐기·사냥이 더 편해졌어요!
+
+💬 친구
+• 친구 목록에 접속 상태가 보여요. 이름 옆 초록 동그라미 = 온라인, 빨간 동그라미 = 오프라인
+• 친구와 1:1 대화(DM)를 할 수 있어요. 친구 › DM 또는 친구 카드의 DM 버튼을 눌러요 (읽음 표시, 내가 보낸 글을 누르면 지울 수 있어요)
+• 캐릭터 화면의 '내 행성 방명록'에서 친구들이 내 행성에 남긴 글을 볼 수 있어요. 새 글이 오면 표시돼요
+
+⛏ 자동 캐기·사냥
+• 자동 캐기·자동 사냥을 켜 두면 다른 탭으로 가도 브라우저가 켜져 있는 동안 계속 진행돼요
+• 자동 캐기를 켤 때 '이 층 반복'과 '다음 층으로 내려가기' 중에 골라요
+• 사냥으로 괴물을 잡으면 HP가 회복될 때가 있어요 (작은 괴물 20% 확률로 6~10, 큰 괴물 40% 확률로 15~20)
+
+⚗ 조합·합성
+• 조합하기·합성하기를 누르면 개수를 골라 한 번에 만들 수 있어요 (MIN · − · 개수 · + · MAX)
+• 합성 힌트의 원소 힌트가 더 자세해졌어요 (첫 글자, 금속인지, 몇 주기인지, 원자 번호 범위)
+
+🎁 선생님 선물
+• 선생님이 원소뿐 아니라 물질·아이템·옷·도구·펫·배경도 선물할 수 있어요. 친구 › 받은 선물에서 받아요
+
+🐉 그 밖에
+• 히든 펫 11마리 그림이 새로 바뀌었어요
+• 캐릭터 옷장에서 칸이 겹쳐 보이던 문제를 고쳤어요`};
+const GM_NOTICE_OLD44={v:44,body:`[업데이트 안내] 테라포밍 플래닛에 새 기능이 생겼어요!
 
 🏠 작업대와 집
 • 포도당 3개가 있으면 꾸미기 › 건물에 작업대가 생겨요. 바위 → 벽돌, 나무 → 통나무로 바꿔요
@@ -4675,7 +4761,19 @@ function MOCK(fn,a){const M=mockInit(),me='me',myName=S.look.name||'나',keep=()
   if(M.rday!==day){M.rday=day;const k=2+Math.floor(Math.random()*2);for(let i=0;i<k;i++){const f=M.friends[Math.floor(Math.random()*M.friends.length)];
     M.inbox.push({id:M.nid++,from_name:f.name,el:ORDER[Math.floor(Math.random()*ORDER.length)],n:1+Math.floor(Math.random()*5),at:Date.now()-i*60e3});}keep();}
   switch(fn){
-    case 'pg_friends':return M.friends.filter(f=>f.fs==='y').map(f=>({o:f.o,name:f.name,planet:f.planet,lv:f.lv,likes:f.likes,look:f.look,gifted:f.gday===day,met:mockMet(M,day).includes(f.o)}));
+    case 'pg_friends':mockDm(M);return M.friends.filter(f=>f.fs==='y').map(f=>({o:f.o,name:f.name,planet:f.planet,lv:f.lv,likes:f.likes,look:f.look,gifted:f.gday===day,met:mockMet(M,day).includes(f.o),
+      on:mockOn(f),seen:Date.now()-(mockOn(f)?0:3600e3*(2+f.o.length)),un:(M.dms[f.o]||[]).filter(m=>!m.mine&&!m.rd).length}));
+    /* DM 흉내: 친구 0번은 온라인, 보내면 1.5초 뒤 답장 */
+    case 'pg_ping':{mockDm(M);mockGb(M);keep();return {gb:Math.max(0,...M.mygb.map(g=>g.id)),un:Object.values(M.dms).reduce((s,L)=>s+L.filter(m=>!m.mine&&!m.rd).length,0)};}
+    case 'pg_dm_list':{mockDm(M);keep();return Object.keys(M.dms).filter(o=>M.dms[o].length&&F(o)&&F(o).fs==='y').map(o=>{const L=M.dms[o],m=L[L.length-1],f=F(o);
+      return Object.assign(mockCard(f),{last:m.body,mine:m.mine,at:m.at,rd:m.rd,on:mockOn(f),un:L.filter(x=>!x.mine&&!x.rd).length,id:m.id});}).sort((a,b)=>b.id-a.id);}
+    case 'pg_dm_get':{const f=F(a.o);if(!f||f.fs!=='y')throw new Error('not friend');mockDm(M);const L=M.dms[a.o]||[];L.forEach(m=>{if(!m.mine)m.rd=true;});
+      if(f.rdAt&&Date.now()>f.rdAt)L.forEach(m=>{if(m.mine)m.rd=true;});keep();
+      return {msgs:L.filter(m=>m.id>(a.after||0)).map(m=>Object.assign({},m)),on:mockOn(f),seen:null,rdTo:Math.max(0,...L.filter(m=>m.mine&&m.rd).map(m=>m.id))};}
+    case 'pg_dm_send':{const f=F(a.o);if(!f||f.fs!=='y')throw new Error('not friend');const b=String(a.body||'').trim().slice(0,200);if(!b)throw new Error('empty');
+      const L=M.dms[a.o]=M.dms[a.o]||[];const m={id:M.nid++,mine:true,body:b,at:new Date().toISOString(),rd:false};L.push(m);
+      if(mockOn(f)){f.rdAt=Date.now()+1000;(M.dmq=M.dmq||[]).push({o:a.o,at:Date.now()+1800});}keep();return m;}
+    case 'pg_dm_del':{Object.values(M.dms).forEach(L=>{const i=L.findIndex(m=>m.id===a.mid&&m.mine);if(i>=0)L.splice(i,1);});keep();return null;}
     case 'pg_fr_reqs':return {in:M.friends.filter(f=>f.fs==='in').map(mockCard),out:M.friends.filter(f=>f.fs==='out').map(mockCard)};
     case 'pg_fr_find':{const q=String(a.q||'');return M.friends.filter(f=>f.name.includes(q)||f.planet.includes(q)).map(f=>Object.assign(mockCard(f),{st:mockSt(f)}));}
     case 'pg_fr_ask':{const f=F(a.o);if(!f)throw new Error('none');if(f.fs==='y')throw new Error('already');if(f.fs==='out')throw new Error('pending');if(f.fs==='in')f.fs='y';else f.fs='out';keep();return null;}
@@ -4695,7 +4793,8 @@ function MOCK(fn,a){const M=mockInit(),me='me',myName=S.look.name||'나',keep=()
     case 'pg_visit':{const f=F(a.o);if(!f)throw new Error('none');return {o:f.o,name:f.name,planet:f.planet,lv:f.lv,look:f.look,snap:f.snap,likes:f.likes,liked:f.liked,fr:mockSt(f),met:mockMet(M,day).includes(f.o),gb:f.gb.map(g=>Object.assign({mine:g.from===me},g))};}
     case 'pg_like':{const f=F(a.o);f.liked=!f.liked;f.likes+=f.liked?1:-1;keep();return {likes:f.likes,liked:f.liked};}
     case 'pg_gb_write':{F(a.o).gb.unshift({id:M.nid++,from:me,name:myName,body:a.body,at:Date.now()});keep();return null;}
-    case 'pg_gb_del':{M.friends.forEach(f=>f.gb=f.gb.filter(g=>!(g.id===a.id&&g.from===me)));keep();return null;}
+    case 'pg_gb_del':{M.friends.forEach(f=>f.gb=f.gb.filter(g=>!(g.id===a.id&&g.from===me)));mockGb(M);M.mygb=M.mygb.filter(g=>g.id!==a.id);keep();return null;}
+    case 'pg_my_gb':{mockGb(M);keep();return M.mygb.map(g=>{const f=F(g.from);return {id:g.id,o:g.from,name:f?f.name:'친구',look:f?f.look:{},body:g.body,at:g.at};}).sort((x,y)=>y.id-x.id);}
     case 'pg_posts':return M.posts.map(p=>Object.assign({},p,{mine:p.o===me,ncmt:(M.cm[p.id]||[]).length,
       img:p.img||(p.snapOf!=null?(mockImgC[p.snapOf]||(mockImgC[p.snapOf]=withPlanet(M.friends[p.snapOf].snap,()=>sphereURL(96)))):null)}));
     case 'pg_post_write':{M.posts.unshift({id:M.nid++,o:me,name:(a.kind==='notice'?'GM ':'')+myName,kind:a.kind,body:a.body,el:a.el,need:a.need,got:0,img:a.img,at:Date.now()});keep();return null;}
@@ -4705,7 +4804,8 @@ function MOCK(fn,a){const M=mockInit(),me='me',myName=S.look.name||'나',keep=()
     case 'pg_cmt_write':{(M.cm[a.id]=M.cm[a.id]||[]).push({id:M.nid++,o:me,name:myName,body:a.body,at:Date.now()});keep();return null;}
     case 'pg_cmt_del':{Object.keys(M.cm).forEach(k=>M.cm[k]=M.cm[k].filter(c=>!(c.id===a.id&&c.o===me)));keep();return null;}
     case 'pg_send':{const p=M.posts.find(q=>q.id===a.id);if(!p||p.kind!=='req'||p.o===me)throw new Error('bad');if(p.got+a.n>p.need)throw new Error('full');p.got+=a.n;keep();return {got:p.got};}
-    case 'pg_inbox':return M.inbox.filter(g=>!g.taken);
+    case 'pg_inbox':if(!M.tgift){M.tgift=1;[['s:H2O',3],['i:'+(SYN[0]||{}).id,2],['w:hat:'+((WEAR.hat||[]).find(x=>!x.base)||WEAR.hat[0]).id,1],['w:pets:'+PETS[1].id,1]].forEach(([el,n])=>M.inbox.push({id:M.nid++,from_name:'선생님',el,n,at:Date.now()}));keep();}
+      return M.inbox.filter(g=>!g.taken);
     case 'pg_take':{const L=M.inbox.filter(g=>!g.taken);L.forEach(g=>g.taken=1);keep();return L;}
     /* 교환 흉내: 가짜 친구가 잠시 뒤 물건을 고르고, 내가 '교환'을 누르면 잠시 뒤 따라 누름 */
     case 'pg_trade_open':{M.trades=M.trades||[];let tr=M.trades.find(x=>x.other===a.o&&x.status==='open');
@@ -4721,6 +4821,12 @@ function MOCK(fn,a){const M=mockInit(),me='me',myName=S.look.name||'나',keep=()
   }throw new Error('unknown '+fn);}
 
 const mockCard=f=>({o:f.o,name:f.name,planet:f.planet,lv:f.lv,look:f.look});
+const mockOn=f=>f.o==='mock:0'||f.o==='mock:2';
+function mockGb(M){if(!M.mygb)M.mygb=[{id:M.nid++,from:'mock:1',body:'행성 너무 예쁘다! 나무 어디서 구했어?',at:new Date(Date.now()-7200e3).toISOString()},{id:M.nid++,from:'mock:0',body:'놀러 왔다 가요~ 다음에 같이 사냥하자',at:new Date(Date.now()-600e3).toISOString()}];}
+const MOCK_RE=['ㅎㅎ 좋아!','나도 지금 채굴 중이야','오 대박','그 원소 나도 필요해!','내일 같이 사냥하자','행성 놀러 와~','ㅋㅋㅋ 맞아'];
+function mockDm(M){if(!M.dms){M.dms={'mock:0':[{id:M.nid++,mine:false,body:'안녕! 내 행성에 놀러 와 줘서 고마워 😊',at:new Date(Date.now()-900e3).toISOString(),rd:false}]};}
+  (M.dmq||[]).filter(q=>Date.now()>=q.at).forEach(q=>{(M.dms[q.o]=M.dms[q.o]||[]).push({id:M.nid++,mine:false,body:MOCK_RE[Math.floor(Math.random()*MOCK_RE.length)],at:new Date().toISOString(),rd:false});});
+  M.dmq=(M.dmq||[]).filter(q=>Date.now()<q.at);}
 const mockSt=f=>f.fs==='y'?'friend':f.fs||'';
 function mockMet(M,day){if(!M.meet||M.meet.day!==day)M.meet={day,f:0,r:0,who:[]};return M.meet.who;}
 function mockTrStep(tr){if(tr.status!=='open')return;
@@ -4731,13 +4837,13 @@ let fSub='planets',fVisit=null,fvImg=null,bKind='talk',bEl='Fe',bNeed=1,openCm=n
 const fsegB=[...document.querySelectorAll('#fseg button')];
 const FVN=150,fvCv=document.createElement('canvas');fvCv.width=fvCv.height=FVN;fvCv.className='fvsph';const fvCtx=fvCv.getContext('2d'),FVIMG=fvCtx.createImageData(FVN,FVN);
 function setFSub(s){fSub=s;fVisit=null;fsegB.forEach(b=>b.setAttribute('aria-selected',String(b.dataset.f===s)));
-  $('#f-planets').hidden=s!=='planets';$('#f-tour').hidden=s!=='tour';$('#f-board').hidden=s!=='board';$('#f-inbox').hidden=s!=='inbox';$('#f-visit').hidden=true;
-  if(s==='planets')loadFriends();else if(s==='tour')loadTour();else if(s==='board')loadBoard();else loadInbox();}
+  $('#f-planets').hidden=s!=='planets';$('#f-tour').hidden=s!=='tour';$('#f-board').hidden=s!=='board';$('#f-inbox').hidden=s!=='inbox';$('#f-dm').hidden=s!=='dm';$('#f-visit').hidden=true;
+  if(s==='planets')loadFriends();else if(s==='dm')loadDmList();else if(s==='tour')loadTour();else if(s==='board')loadBoard();else loadInbox();}
 fsegB.forEach(b=>b.addEventListener('click',()=>setFSub(b.dataset.f)));
 function renderFriendTab(){$('#fNote').hidden=isOnline();setFSub(fSub);refreshInboxBadge();}
 
 /* 친구 = 친구 신청을 수락한 사람 (pg_frs). 친구 탭: 받은 신청 · 내 친구 · 친구 찾기 */
-const pcard=(f,btns)=>`<div class="fcard"><button class="fopen" data-o="${esc(f.o)}"><img src="${avatar(f.look)}" alt=""><span><b>${esc(f.planet||'이름 없는 행성')}</b><small>${esc(f.name||'')} · 테라포밍 Lv.${f.lv||1}${f.likes!=null?' · ♥ '+f.likes:''}${f.met?' · 오늘 인사함':''}</small></span></button>${btns||''}</div>`;
+const pcard=(f,btns)=>`<div class="fcard"><button class="fopen" data-o="${esc(f.o)}"><img src="${avatar(f.look)}" alt=""><span><b>${esc(f.planet||'이름 없는 행성')}</b><small>${f.on!=null?`<i class="odot ${f.on?'on':'off'}" aria-hidden="true"></i>`:''}${esc(f.name||'')}${f.on!=null?` · <em class="ost ${f.on?'on':'off'}">${f.on?'온라인':'오프라인'}</em>`:''} · 테라포밍 Lv.${f.lv||1}${f.likes!=null?' · ♥ '+f.likes:''}${f.met?' · 오늘 인사함':''}</small></span></button>${btns||''}</div>`;
 const frBtn=f=>f.st==='friend'?'<button class="fgift" disabled>친구</button>':f.st==='out'?'<button class="fgift" disabled>신청함</button>':f.st==='in'?`<button class="fgift" data-acc="${esc(f.o)}">수락</button>`:`<button class="fgift" data-ask="${esc(f.o)}">친구 신청</button>`;
 async function loadFriends(){const box=$('#f-planets');box.innerHTML='<p class="hint">불러오는 중…</p>';
   await tradeSync();
@@ -4745,11 +4851,13 @@ async function loadFriends(){const box=$('#f-planets');box.innerHTML='<p class="
   try{L=await api('pg_friends')||[];}catch(e){box.innerHTML='<p class="empty">친구 목록을 불러오지 못했어요</p>';return;}
   try{Q=Object.assign(Q,await api('pg_fr_reqs')||{});}catch(e){}
   if(L.length>(S.qFr||0)){S.qFr=L.length;save();}
+  L.sort((a,b)=>(b.on?1:0)-(a.on?1:0));const onN=L.filter(f=>f.on).length;
   const sent=L.filter(f=>f.gifted).length,full=sent>=GIFT_MAX;
   box.innerHTML=(Q.in.length?`<h3 class="fh">친구 신청이 왔어요</h3><div class="flist">${Q.in.map(f=>pcard(f,`<button class="fgift" data-acc="${esc(f.o)}">수락</button><button class="fgift" data-rej="${esc(f.o)}">거절</button>`)).join('')}</div>`:'')
-    +`<h3 class="fh">내 친구 ${L.length}명</h3>`
+    +`<h3 class="fh">내 친구 ${L.length}명${L.length?` <small class="onn"><i class="odot on"></i>온라인 ${onN}명</small>`:''}</h3>`
     +(L.length?`<p class="dgift">오늘 보낸 선물 <b>${sent}</b> / ${GIFT_MAX} · 친구마다 하루 1번, 무작위 원소 1~5개 (내 가방에서는 안 빠져요)</p><div class="flist">`+L.map(f=>pcard(f,
       `<button class="fgift" data-g="${esc(f.o)}" data-n="${esc(f.name||'친구')}" ${f.gifted||full?'disabled':''}>${f.gifted?'보냄':'선물'}</button>`
+      +`<button class="fgift fdm" data-dm="${esc(f.o)}">DM${f.un?`<span class="badge">${f.un}</span>`:''}</button>`
       +`<button class="fgift ftrade ${tradeReq[f.o]?'req':''}" data-tr="${esc(f.o)}">교환${tradeReq[f.o]?'<i class="tdot2"></i>':''}</button>`)).join('')+'</div>'
       :'<p class="empty">아직 친구가 없어요. 아래에서 찾거나 \'놀러 가기\'에서 친구 신청을 해 보세요</p>')
     +(Q.out.length?`<p class="hint">수락을 기다리는 신청: ${Q.out.map(f=>esc(f.name||'')).join(', ')}</p>`:'')
@@ -4776,6 +4884,7 @@ $('#f-tour').addEventListener('click',async e=>{const a=e.target.closest('[data-
   const b=e.target.closest('[data-o]');if(b)openVisit(b.dataset.o,'tour');});
 const GIFT_MAX=15;
 $('#f-planets').addEventListener('click',async e=>{const tr=e.target.closest('[data-tr]');if(tr){openTrade(tr.dataset.tr);return;}
+  const dm=e.target.closest('[data-dm]');if(dm){openDm(dm.dataset.dm);return;}
   const ac=e.target.closest('[data-acc]');if(ac){ac.disabled=true;await frAct('pg_fr_ans',ac.dataset.acc,'친구가 되었어요!');loadFriends();return;}
   const rj=e.target.closest('[data-rej]');if(rj){rj.disabled=true;await frAct('pg_fr_no',rj.dataset.rej,'신청을 거절했어요');loadFriends();return;}
   const as=e.target.closest('[data-ask]');if(as){as.disabled=true;if(await frAct('pg_fr_ask',as.dataset.ask,'친구 신청을 보냈어요'))as.textContent='신청함';else as.disabled=false;return;}
@@ -4936,7 +5045,8 @@ $('#trM').addEventListener('click',async e=>{if(!TR)return;
     TR.busy=true;try{TR.v=await api('pg_trade_ok',{id:TR.id,ok:!m.ok});sfx('put');await tradeAfter();}catch(err){toast('교환을 누르지 못했어요');}TR.busy=false;renderTrade();}});
 
 /* 받은 선물 (원소 요청에 친구가 보내 준 원소) */
-function setBadge(n){const b=$('#inboxN');b.hidden=!n;b.textContent=n;$('#friendDot').hidden=!n&&!Object.keys(tradeReq).length;}
+function setBadge(n){const b=$('#inboxN');b.hidden=!n;b.textContent=n;friendDotUp();}
+function friendDotUp(){$('#friendDot').hidden=$('#inboxN').hidden&&!Object.keys(tradeReq).length&&!dmUn;}
 /* 교환 신청 알림: 20초마다 확인 → 친구가 물건을 올리거나 교환을 눌렀는데 내가 아직 안 연 교환이면 위에 알림 */
 const trSeen=new Set();
 async function tradeWatch(){if(!isOnline()||!ACC||ACC.kind==='local'||!gate.hidden||document.hidden)return;
@@ -4944,20 +5054,99 @@ async function tradeWatch(){if(!isOnline()||!ACC||ACC.kind==='local'||!gate.hidd
   const req={};
   for(const r of L){if(r.status!=='open'||!(r.theirs.give||r.theirs.ok)||r.mine.ok)continue;req[r.other]=1;
     if((TR&&TR.id===r.id)||trSeen.has(r.id))continue;trSeen.add(r.id);trNote(r);}
-  tradeReq=req;$('#friendDot').hidden=$('#inboxN').hidden&&!Object.keys(req).length;}
+  tradeReq=req;friendDotUp();}
 function trNote(r){let n=$('#trNote');if(!n){n=document.createElement('div');n.id='trNote';n.className='trnote';n.setAttribute('role','status');document.body.appendChild(n);}
   n.innerHTML=`<img src="${avatar(r.look)}" alt=""><span><b>${esc(r.name||'친구')}</b>님이 교환을 신청했어요${r.theirs.give?`<small>${esc(goodName(r.theirs.give))} ${+r.theirs.give.n||1}개를 올렸어요</small>`:''}</span><button class="go">교환 열기</button><button class="x" aria-label="알림 닫기">×</button>`;
   n.hidden=false;sfx('put');clearTimeout(n._t);n._t=setTimeout(()=>{n.hidden=true;},15000);
   n.querySelector('.go').onclick=()=>{n.hidden=true;openTrade(r.other);};n.querySelector('.x').onclick=()=>{n.hidden=true;};}
 setTimeout(tradeWatch,4000);setInterval(tradeWatch,20000);
+/* ═════════ 접속 상태 · DM(친구와 1:1 대화) ═════════
+   30초마다 pg_ping(접속 알림 + 안 읽은 DM 수). 대화 창을 열어 두면 3초마다 새 글 확인 */
+let dmUn=0,DMC=null;const noFn=e=>/PGRST202|Could not find the function/.test((e&&e.message)||'');
+function dmBadge(n){dmUn=n||0;const b=$('#dmN');if(b){b.hidden=!dmUn;b.textContent=dmUn;}friendDotUp();}
+async function dmPing(){if(!ACC||!gate.hidden)return;try{const r=await api('pg_ping');dmBadge(r&&r.un);gbTop=+(r&&r.gb)||0;gbBadge();}catch(e){}}
+/* 내 행성 방명록 (캐릭터 화면): 새 글이 있으면 버튼에 숫자 */
+let gbTop=0;
+function gbBadge(n){const b=$('#gbN');if(!b)return;if(n==null)n=gbTop>(S.gbSeen||0)?'N':0;b.hidden=!n;b.textContent=n;}
+async function openMyGb(){const box=$('#gbBody');box.innerHTML='<p class="hint">불러오는 중…</p>';$('#gbM').hidden=false;sfx('put');let L;
+  try{L=await api('pg_my_gb')||[];}catch(e){box.innerHTML=`<p class="empty">${noFn(e)?'방명록 보기는 아직 서버에 준비 중이에요':'방명록을 불러오지 못했어요'}</p>`;return;}
+  const seen=S.gbSeen||0;
+  box.innerHTML=L.length?L.map(g=>`<div class="gbit ${g.id>seen?'new':''}"><img src="${avatar(g.look)}" alt=""><div><b>${esc(g.name||'친구')}</b><p>${esc(g.body||'')}</p><small>${ago(g.at)}${g.id>seen?' · 새 글':''}</small></div><button class="gbdel" data-gbd="${g.id}" aria-label="이 글 지우기">지우기</button></div>`).join('')
+    :'<p class="empty">아직 방명록 글이 없어요. 친구에게 내 행성에 놀러 와 달라고 해 보세요</p>';
+  if(L.length){S.gbSeen=Math.max(seen,...L.map(g=>+g.id||0));gbTop=Math.max(gbTop,S.gbSeen);save();}gbBadge(0);}
+$('#gbOpen').addEventListener('click',openMyGb);
+$('#gbClose').addEventListener('click',()=>{$('#gbM').hidden=true;});
+$('#gbBody').addEventListener('click',async e=>{const d=e.target.closest('[data-gbd]');if(!d)return;
+  if(d.dataset.arm!=='1'){d.dataset.arm='1';d.textContent='정말 지울까요?';setTimeout(()=>{if(d.isConnected){d.dataset.arm='';d.textContent='지우기';}},3000);return;}
+  try{await api('pg_gb_del',{id:+d.dataset.gbd});d.closest('.gbit').remove();toast('방명록 글을 지웠어요',1400);}catch(err){toast('지우지 못했어요');}});
+setTimeout(dmPing,3000);setInterval(dmPing,30000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){dmPing();if(DMC)dmPoll();}});
+const seenText=(on,at)=>on?'지금 온라인':at?`${ago(at)} 접속`:'오프라인';
+async function loadDmList(){const box=$('#f-dm');box.innerHTML='<p class="hint">불러오는 중…</p>';let L,F=[];
+  try{L=await api('pg_dm_list')||[];}catch(e){box.innerHTML=`<p class="empty">${noFn(e)?'DM 기능은 아직 서버에 준비 중이에요':'대화 목록을 불러오지 못했어요'}</p>`;return;}
+  try{F=await api('pg_friends')||[];}catch(e){}
+  const has=new Set(L.map(c=>c.o)),rest=F.filter(f=>!has.has(f.o)).sort((a,b)=>(b.on?1:0)-(a.on?1:0));dmBadge(L.reduce((s,c)=>s+(+c.un||0),0));
+  const av=c=>`<span class="dmav"><img src="${avatar(c.look)}" alt=""><i class="odot ${c.on?'on':''}" aria-label="${c.on?'온라인':'오프라인'}"></i></span>`;
+  box.innerHTML=(F.length?`<div class="dmnew">${rest.length?`<h3 class="fh">새 대화</h3><div class="dmstrip">${rest.map(f=>`<button class="dmpick" data-dmo="${esc(f.o)}">${av(f)}<small>${esc(f.name||'친구')}</small></button>`).join('')}</div>`:''}</div>`:'')
+    +`<h3 class="fh">메시지</h3>`
+    +(L.length?`<div class="dmlist">${L.map(c=>`<button class="dmrow ${c.un?'un':''}" data-dmo="${esc(c.o)}">${av(c)}<span class="dmtx"><b>${esc(c.name||'친구')}</b><small>${c.mine?'나: ':''}${esc(c.last||'')} · ${ago(c.at)}</small></span>${c.un?'<i class="dmun" aria-label="안 읽음"></i>':''}</button>`).join('')}</div>`
+      :`<p class="empty">${F.length?'아직 대화가 없어요. 위에서 친구를 골라 첫 메시지를 보내 보세요':'친구가 생기면 DM을 보낼 수 있어요'}</p>`);}
+$('#f-dm').addEventListener('click',e=>{const b=e.target.closest('[data-dmo]');if(b)openDm(b.dataset.dmo);});
+async function openDm(o){let F=[];try{F=await api('pg_friends')||[];}catch(e){}const f=F.find(x=>x.o===o)||{o,name:'친구',look:{}};
+  DMC={o,f,msgs:[],last:0,rdTo:0,busy:false,sel:null};$('#dmName').textContent=f.name||'친구';$('#dmAv').src=avatar(f.look);
+  $('#dmMsgs').innerHTML='<p class="hint">불러오는 중…</p>';$('#dmIn').value='';$('#dmSend').disabled=true;$('#dmC').hidden=false;sfx('put');
+  dmHead(f.on,f.seen);await dmPoll(true);clearInterval(DMC&&DMC.t);if(DMC)DMC.t=setInterval(()=>{if(!document.hidden)dmPoll();},3000);setTimeout(()=>$('#dmIn').focus(),60);}
+function dmHead(on,seen){$('#dmOn').className='odot'+(on?' on':'');$('#dmState').textContent=seenText(on,seen);}
+function closeDm(){if(!DMC)return;clearInterval(DMC.t);DMC=null;$('#dmC').hidden=true;dmPing();if(!$('#v-friend').hidden){if(fSub==='dm')loadDmList();else if(fSub==='planets')loadFriends();}}
+async function dmPoll(first){if(!DMC||DMC.busy)return;const c=DMC;
+  try{const r=await api('pg_dm_get',{o:c.o,after:c.last});if(DMC!==c)return;
+    const add=(r.msgs||[]).filter(m=>m.id>c.last);if(add.length){c.msgs=c.msgs.concat(add);c.last=add[add.length-1].id;}
+    const rd=+r.rdTo||0,ch=add.length||rd!==c.rdTo||first;c.rdTo=rd;dmHead(r.on,r.seen);if(ch)dmRender(add.length&&!first&&add.some(m=>!m.mine));}
+  catch(e){if(first)$('#dmMsgs').innerHTML=`<p class="empty">${noFn(e)?'DM 기능은 아직 서버에 준비 중이에요':/not friend/.test(e.message||'')?'친구에게만 DM을 보낼 수 있어요':'대화를 불러오지 못했어요'}</p>`;}}
+const dmDay=t=>{const d=new Date(t);return `${d.getMonth()+1}월 ${d.getDate()}일 ${d.getHours()<12?'오전':'오후'} ${(d.getHours()%12)||12}:${String(d.getMinutes()).padStart(2,'0')}`;};
+function dmRender(ding){const c=DMC,box=$('#dmMsgs'),near=box.scrollHeight-box.scrollTop-box.clientHeight<80;
+  if(!c.msgs.length){box.innerHTML=`<div class="dmhello"><span class="dmav"><img src="${avatar(c.f.look)}" alt=""></span><b>${esc(c.f.name||'친구')}</b><small>첫 메시지를 보내 보세요 👋</small></div>`;return;}
+  let h='',prevT=0;const lastMine=[...c.msgs].reverse().find(m=>m.mine);
+  c.msgs.forEach((m,i)=>{const t=new Date(m.at).getTime();if(t-prevT>30*60e3)h+=`<div class="dmday">${dmDay(m.at)}</div>`;prevT=t;
+    const nx=c.msgs[i+1],tail=!nx||nx.mine!==m.mine||new Date(nx.at).getTime()-t>30*60e3;
+    h+=m.mine?`<div class="dmm me"><button class="dmb ${c.sel===m.id?'sel':''}" data-mid="${m.id}">${esc(m.body)}</button>${c.sel===m.id?`<button class="dmdel" data-del="${m.id}">지우기</button>`:''}</div>`
+      :`<div class="dmm">${tail?`<img src="${avatar(c.f.look)}" alt="">`:'<span class="sp"></span>'}<div class="dmb">${esc(m.body)}</div></div>`;
+    if(lastMine&&m.id===lastMine.id&&i===c.msgs.length-1)h+=`<div class="dmrd">${c.rdTo>=m.id?'읽음':'보냄'}</div>`;});
+  box.innerHTML=h;if(near||ding!==undefined)box.scrollTop=box.scrollHeight;if(ding)sfx('put');}
+$('#dmIn').addEventListener('input',()=>{$('#dmSend').disabled=!$('#dmIn').value.trim();});
+$('#dmForm').addEventListener('submit',async e=>{e.preventDefault();if(!DMC)return;const body=$('#dmIn').value.trim();if(!body)return;const c=DMC;c.busy=true;$('#dmSend').disabled=true;
+  try{await api('pg_dm_send',{o:c.o,body});$('#dmIn').value='';c.busy=false;await dmPoll();dmRender(false);}
+  catch(err){c.busy=false;$('#dmSend').disabled=false;const m=err.message||'';toast(/too fast/.test(m)?'너무 빨리 보내고 있어요. 잠시 뒤에 보내 주세요':/not friend/.test(m)?'친구에게만 DM을 보낼 수 있어요':noFn(err)?'DM 기능은 아직 서버에 준비 중이에요':'메시지를 보내지 못했어요',2200);}});
+$('#dmMsgs').addEventListener('click',async e=>{if(!DMC)return;const d=e.target.closest('[data-del]');
+  if(d){const id=+d.dataset.del;try{await api('pg_dm_del',{mid:id});DMC.msgs=DMC.msgs.filter(m=>m.id!==id);DMC.sel=null;dmRender();toast('메시지를 지웠어요',1400);}catch(err){toast('지우지 못했어요');}return;}
+  const b=e.target.closest('[data-mid]');if(b){const id=+b.dataset.mid;DMC.sel=DMC.sel===id?null:id;dmRender();}});
+$('#dmBack').addEventListener('click',closeDm);
+$('#dmC').addEventListener('click',e=>{if(e.target.id==='dmC')closeDm();});
+/* 선생님 선물: el = 원소 키 | 's:물질' | 'i:아이템' | 'w:종류:id' */
+const WLIST=c=>c==='tool'?TOOLS:c==='pets'?PETS:c==='petHat'?PET_HATS:c==='bgs'?BG_LIST.map(([id,n])=>({id,n})):(WEAR[c]||[]);
+const WCAT_N=Object.assign({tool:'도구',pets:'펫',petHat:'펫 옷',bgs:'캐릭터 배경'},WEAR_CAT);
+const whoN=s=>`<b>${esc(s)}</b>${/선생님$/.test(s)?'이':'님이'}`;
+function giftInfo(el){try{
+  if(el.startsWith('s:')){const r=R[el.slice(2)];return r&&{t:'s',k:r.k,n:r.n+' ('+r.f+')',img:''};}
+  if(el.startsWith('i:')){const id=el.slice(2),it=ITEM[id];return it&&{t:'i',k:id,n:it.n,img:thumb(id)};}
+  if(el.startsWith('w:')){const [,c,id]=el.split(':'),w=WLIST(c).find(q=>q.id===id);if(!w)return null;
+    let img='';try{img=c==='pets'?scaledURL(petSpr(id,'none'),4):c==='petHat'?scaledURL(petSpr(S.look.pet||S.unl.pets[0]||PETS[0].id,id),4):c==='bgs'?'':scaledURL(charSpr(Object.assign({},S.look,{[c]:id}),0),2);}catch(e){}
+    return {t:'w',c,k:id,n:w.n,cn:WCAT_N[c]||c,img};}
+}catch(e){}return null;}
 async function refreshInboxBadge(){try{const L=await api('pg_inbox');setBadge((L||[]).length);}catch(e){}}
 async function loadInbox(){const box=$('#f-inbox');box.innerHTML='<p class="hint">불러오는 중…</p>';
   try{const L=await api('pg_inbox')||[];setBadge(L.length);
     box.innerHTML=L.length?`<ul class="inbox">${L.map(g=>g.el===BOX5?`<li><img class="boxic" src="${boxIconURL()}" alt=""><span><b>${esc(g.from_name||'친구')}</b> 덕분에 <b>아이템 고르기 상자</b> ${+g.n||1}개를 받았어요</span><small>${ago(g.at)}</small></li>`
-        :`<li>${ELEM[g.el]?elHTML(g.el,'sm'):''}<span><b>${esc(g.from_name||'친구')}</b>님이 ${ELEM[g.el]?ELEM[g.el].n:esc(g.el)} ${+g.n||0}개를 보냈어요</span><small>${ago(g.at)}</small></li>`).join('')}</ul><button class="btn primary big" id="takeB">모두 가방에 넣기</button>`
+        :giftInfo(g.el)?(q=>`<li>${q.img?`<img class="boxic" src="${q.img}" alt="">`:`<span class="gfch">${q.t==='s'?'물질':'배경'}</span>`}<span>${whoN(g.from_name||'선생님')} ${q.t==='w'?esc(q.cn)+' <b>'+esc(q.n)+'</b>'+josa(q.n.replace(/\s*\(.*\)$/,''),['을','를']).slice(-1):'<b>'+esc(q.n)+'</b> '+(+g.n||1)+'개를'} 보냈어요</span><small>${ago(g.at)}</small></li>`)(giftInfo(g.el))
+        :`<li>${ELEM[g.el]?elHTML(g.el,'sm'):''}<span>${whoN(g.from_name||'친구')} ${ELEM[g.el]?ELEM[g.el].n:esc(g.el)} ${+g.n||0}개를 보냈어요</span><small>${ago(g.at)}</small></li>`).join('')}</ul><button class="btn primary big" id="takeB">모두 가방에 넣기</button>`
       :'<p class="empty">받은 선물이 없어요. 게시판에 원소 요청 글을 올려 보세요</p>';
-    const tb=$('#takeB');if(tb)tb.onclick=async()=>{tb.disabled=true;try{const G=await api('pg_take')||[];let n=0,bx=0;G.forEach(g=>{const k=+g.n||0;if(g.el===BOX5&&k>0){S.boxes=(S.boxes||0)+k;bx+=k;}else if(ELEM[g.el]&&k>0){S.inv[g.el]=(S.inv[g.el]||0)+k;n+=k;}});
-      save();sfx('make');toast((n?`원소 ${n}개`:'')+(n&&bx?'와 ':'')+(bx?`아이템 고르기 상자 ${bx}개`:'')+'를 가방에 넣었어요'+(bx?'<br><small>채굴장 가방을 눌러 상자를 열어 보세요</small>':''),bx?3200:2000);loadInbox();}catch(e){tb.disabled=false;toast('받지 못했어요');}};}
+    const tb=$('#takeB');if(tb)tb.onclick=async()=>{tb.disabled=true;try{const G=await api('pg_take')||[];let n=0,bx=0;const etc=[];G.forEach(g=>{const k=+g.n||0;if(g.el===BOX5&&k>0){S.boxes=(S.boxes||0)+k;bx+=k;}else if(ELEM[g.el]&&k>0){S.inv[g.el]=(S.inv[g.el]||0)+k;n+=k;}
+        else{const q=giftInfo(g.el||'');if(!q)return;if(q.t==='s'&&k>0){S.subs[q.k]=(S.subs[q.k]||0)+k;etc.push(q.n+' '+k+'개');}
+          else if(q.t==='i'&&k>0){useItem(q.k,k);etc.push(q.n+' '+k+'개');}
+          else if(q.t==='w'){S.unl[q.c]=S.unl[q.c]||[];if(!S.unl[q.c].includes(q.k))S.unl[q.c].push(q.k);etc.push(q.cn+' '+q.n);}}});
+      save();sfx('make');if(etc.length){try{renderLab();renderSynth();renderTray();}catch(e){}}
+      const parts=[n?`원소 ${n}개`:'',bx?`아이템 고르기 상자 ${bx}개`:'',etc.length>3?etc.slice(0,3).join(', ')+` 외 ${etc.length-3}가지`:etc.join(', ')].filter(Boolean);
+      toast(parts.join(', ')+'를 받았어요'+(bx?'<br><small>채굴장 가방을 눌러 상자를 열어 보세요</small>':'')+(etc.some(x=>true)?'<br><small>물질·아이템은 창고, 옷·펫·배경은 캐릭터 창에서 볼 수 있어요</small>':''),bx||etc.length?3400:2000);loadInbox();}catch(e){tb.disabled=false;toast('받지 못했어요');}};}
   catch(e){box.innerHTML='<p class="empty">받은 선물을 불러오지 못했어요</p>';}}
 
 /* ═════════ 튜토리얼: 누를 곳을 빛나게 강조하고 말풍선으로 안내, 직접 해 보며 한 단계씩 ═════════
