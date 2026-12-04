@@ -620,6 +620,10 @@ nav.tabs{display:flex;background:var(--card);border-top:1px solid var(--line);pa
 .mbox{background:var(--card);border-radius:18px;padding:16px;max-width:460px;width:100%;max-height:85vh;overflow:auto;display:grid;gap:10px}
 .mbox h2{font-size:21px}
 .mbox p{margin:0;color:var(--muted);font-size:13px}
+.qrow{display:grid;grid-template-columns:auto auto 1fr auto auto;gap:6px;align-items:center}
+.qrow .btn{min-width:44px;justify-content:center}
+#qtyN{text-align:center;font-size:26px;font-weight:800}
+.qbtns .btn{flex:1;justify-content:center}
 .rchoices{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
 .rch{border:1.5px solid var(--line);border-radius:12px;background:var(--sky2);padding:8px;display:grid;justify-items:center;gap:2px}
 .rch:hover{border-color:var(--accent)}
@@ -954,6 +958,11 @@ nav.tabs{display:flex;background:var(--card);border-top:1px solid var(--line);pa
   <div class="trp me"><div><b id="trMeP"></b><small id="trMeN"></small></div><canvas id="trMeC" width="44" height="44" aria-label="내 캐릭터"></canvas></div>
   <div class="trpick" id="trPick" hidden></div>
 </div></div>
+<div id="qtyM" class="modal" hidden><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="qtyT"><h2 id="qtyT">몇 개 만들까요?</h2><p id="qtyD"></p>
+  <div class="qrow"><button class="btn" data-q="min">MIN</button><button class="btn" data-q="-" aria-label="하나 줄이기">−</button><output id="qtyN">1</output><button class="btn" data-q="+" aria-label="하나 늘리기">+</button><button class="btn" data-q="max">MAX</button></div>
+  <div class="row qbtns"><button class="btn" data-q="no">취소</button><button class="btn primary" data-q="ok">만들기</button></div></div></div>
+<div id="amM" class="modal" hidden><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="amT"><h2 id="amT">자동 캐기</h2><p>이 층의 원소를 모두 찾으면 어떻게 할까요?</p>
+  <div class="row qbtns"><button class="btn" data-am="rep">이 층 반복</button><button class="btn primary" data-am="down">다음 층으로 내려가기</button></div><button class="later" data-am="no">취소</button></div></div>
 <div id="wlM" class="modal" hidden><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="wlT"><h2 id="wlT">테라포밍한 행성</h2><div id="wlBody"></div><div class="row" id="wlBtns"></div></div></div>
 <div id="btM" class="modal" hidden style="z-index:95"><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="btT"><h2 id="btT">베타 진행 옮기기</h2><div id="btBody" class="btbody"></div></div></div>
 <div id="tutM" class="modal" hidden><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="tutT"><h2 id="tutT">튜토리얼</h2><div id="tutP"></div><div class="row" id="tutBtns"></div></div></div>
@@ -962,18 +971,18 @@ nav.tabs{display:flex;background:var(--card);border-top:1px solid var(--line);pa
   <div class="mpbar" id="manBar" hidden><button class="btn" id="manBack">‹ 목차</button><b id="manPT"></b></div>
   <div class="mtoc" id="manToc"></div>
   <button class="btn primary manTut" id="tutAgain">튜토리얼 다시 하기</button>
-  <section data-mp="mine"><h3>사냥터</h3><p>사냥 탭에서 조이스틱으로 움직이고 공격 버튼으로 오물 괴물을 물리쳐요. PC에서는 방향키로 움직이고 스페이스바로 공격해요(누르고 있으면 계속). 괴물을 잡으면 원소 1~5개를 받아요. 작은 괴물은 빠르고 약하고, 큰 괴물은 느리지만 세요. 내 HP가 0이 되면 30초 동안 들어갈 수 없어요. 공격력은 곡괭이 단계가 높을수록 세져요.</p></section>
+  <section data-mp="mine"><h3>사냥터</h3><p>사냥 탭에서 조이스틱으로 움직이고 공격 버튼으로 오물 괴물을 물리쳐요. PC에서는 방향키로 움직이고 스페이스바로 공격해요(누르고 있으면 계속). 괴물을 잡으면 원소 1~5개를 받아요. 작은 괴물은 빠르고 약하고, 큰 괴물은 느리지만 세요. 괴물을 잡으면 HP가 회복될 때가 있어요(작은 괴물 20% 확률로 3~5, 큰 괴물 40% 확률로 5~7). 내 HP가 0이 되면 30초 동안 들어갈 수 없어요. 공격력은 곡괭이 단계가 높을수록 세져요.</p></section>
   <section data-mp="char"><h3>캐릭터 꾸미기</h3><p>캐릭터 탭에서 '꾸미기'를 누르면 옷장이 열려요. 요소 이름 줄을 옆으로 밀거나 ◀ ▶ 버튼으로 요소를 바꾸고, 아래 그림을 눌러 골라요. '저장'을 누르면 바뀐 모습이 저장돼요. 모습 바꾸기는 원소를 쓰지 않아요(무료). 자물쇠가 있는 것은 테라포밍 레벨업 선물 상자에서 얻어요. 이름 바꾸기는 원소 10개를 써요.</p></section>
   <section data-mp="level"><h3>도감 완성 선물: 히든 펫</h3><p>도감의 한 영역(물질, 식물, 동물, 지질시대 생물, 산, 산호초, 바위, 보석, 지형, 타일, 강)을 모두 채우면 그 영역의 히든 펫이 찾아와요. 히든 펫은 얻기 전에는 옷장에 보이지 않아요. 어떤 펫이 나올지는 채워 보면 알 수 있어요!</p></section>
   <section data-mp="friend"><h3>교환</h3><p>친구 목록의 '교환'을 누르면 교환 창이 열려요. 서로 내놓을 물건을 고르고 둘 다 '교환'을 누르면 바뀌어요. 친구가 교환을 신청하면 화면 위에 알림이 뜨고, '교환 열기'로 바로 들어갈 수 있어요.</p></section>
   <section data-mp="color"><h3>색 바꾸기 원소 한눈에 보기</h3><p>기본 물질 1개에 아래 원소 1개를 더해 합성하면 그 색이 나와요. 원소 없이 기본 물질만 넣으면 맨 앞의 기본 색이에요.</p><div id="manColors"></div></section>
-  <section data-mp="mine"><h3>1. 원소 캐기</h3><p>채굴 창에서 흙을 탭하면 캐릭터가 걸어가서 캐요. 층마다 숨은 원소를 모두 찾으면 '다음층으로' 버튼이 생겨요. 채굴장은 마지막으로 있던 층이 저장돼서, 다시 들어오면 그 층에서 이어서 캘 수 있어요. 원소를 모두 찾은 층은 '층 고르기'로 다시 갈 수 있어요. 휴대폰에서는 흙더미 위를 손가락으로 쓸어도 캐져요. 테라포밍 Lv.7부터는 '자동 캐기'와 사냥터의 '자동 사냥'을 쓸 수 있어요.</p>
+  <section data-mp="mine"><h3>1. 원소 캐기</h3><p>채굴 창에서 흙을 탭하면 캐릭터가 걸어가서 캐요. 층마다 숨은 원소를 모두 찾으면 '다음층으로' 버튼이 생겨요. 채굴장은 마지막으로 있던 층이 저장돼서, 다시 들어오면 그 층에서 이어서 캘 수 있어요. 원소를 모두 찾은 층은 '층 고르기'로 다시 갈 수 있어요. 휴대폰에서는 흙더미 위를 손가락으로 쓸어도 캐져요. 테라포밍 Lv.7부터는 '자동 캐기'와 사냥터의 '자동 사냥'을 쓸 수 있어요. 자동 캐기를 켤 때 '이 층 반복'(다 캐면 같은 층에 새 원소가 묻혀요) 또는 '다음 층으로 내려가기'(더 못 내려가면 그 층 반복)를 골라요. 자동은 다른 탭으로 가거나 브라우저의 다른 탭을 봐도 브라우저가 켜져 있으면 계속돼요(휴대폰은 앱을 나가면 멈출 수 있어요).</p>
     <p><b>귀금속:</b> 지하 4층부터는 은(Ag), 지하 6층부터는 금(Au)이 아주 드물게 나와요. 조합판에 금 원소 1개를 놓으면 금 물질이 되고, 금 5개를 모으면 꾸미기 창고에서 금괴를 놓을 수 있어요(은괴도 같아요).</p></section>
   <section data-mp="mix"><h3>2. 물질 만들기 (실험실 › 조합)</h3><p>위의 조합판(고정)에 아래 원소 가방의 원소를 놓고(가방은 밀어서 더 볼 수 있어요) 원자 개수를 맞춰 '물질 만들기'를 눌러요. 예: 수소 2개 + 산소 1개 → 물 H<sub>2</sub>O. 성공하면 반짝이며 분자 모형이 돌고, 도감에 없는 조합이면 펑 하고 터져요.</p></section>
   <section data-mp="syn"><h3>도감 (실험실 › 도감)</h3><p>책이 펼쳐지면 위의 목록에서 종류를 고르고, 그림을 눌러 카드를 뽑아요. 카드에는 놓았을 때 모습, 이름과 필요한 원소, 설치 장소·특징·주변 변화가 있어요. 아직 못 찾은 것은 검은 그림이고, 누르면 힌트가 나와요.</p></section>
   <section data-mp="mix"><h3>3. 생명체 조건</h3><p>행성에 생명체를 놓으려면 조건 5가지가 필요해요. 조건은 정해진 순서대로 하나씩 채워지고, 아직 못 채운 조건은 ?로 보여요. 물질은 순서와 상관없이 언제든 만들 수 있어요.</p></section>
   <section data-mp="mix"><h3>조합 힌트</h3><p>조합 탭의 '힌트'를 두 번 누르면 가방 속 원소 3개를 무작위로 쓰고, 아직 못 만든 물질 하나의 이름과 원소 개수를 알려 줘요. 지금 가방으로 만들 수 있는 물질을 먼저 알려 줘요.</p></section>
-  <section data-mp="syn"><h3>4. 아이템 합성 (실험실 › 합성)</h3><p>아래 목록 위의 작은 탭(기본 물질 / 화석 / 원소)에서 종류를 골라, 기본 물질 + 원소를 합성판에 놓고 '합성하기'를 눌러요. 도감 탭의 검은 그림을 누르면 필요한 개수와 원소 수, 힌트를 볼 수 있어요. 힌트는 원소 이름 대신 그 원소가 하는 일을 알려 주고, 합성에 성공하면 카드에서 원소 이름이 보여요.</p>
+  <section data-mp="syn"><h3>4. 아이템 합성 (실험실 › 합성)</h3><p>아래 목록 위의 작은 탭(기본 물질 / 화석 / 원소)에서 종류를 골라, 기본 물질 + 원소를 합성판에 놓고 '합성하기'를 눌러요. 도감 탭의 검은 그림을 누르면 필요한 개수와 원소 수, 힌트를 볼 수 있어요. 힌트는 원소 이름 대신 그 원소가 하는 일과 원소마다 이름 첫 글자·금속인지·주기·원자 번호 범위를 알려 주고, 합성에 성공하면 카드에서 원소 이름이 보여요.</p>
     <ul><li>식물: 포도당 1~4개 + 원소</li><li>동물: 포도당 5개 + 원소</li><li>산: 이산화 규소 + 원소 → 산 색깔</li><li>산호초: 탄산 칼슘 + 원소 / 바위: 산화 철(Ⅲ) + 원소</li><li>보석: 산화 알루미늄 + 원소</li></ul>
     <p>조건을 채우기 전에도 모든 아이템을 합성할 수 있어요. 식물·동물·산호초·지질시대 생물은 조건을 다 채운 뒤에 놓을 수 있어요.</p></section>
   <section data-mp="mine"><h3>화석과 지질시대 생물</h3><p>채굴장에서 흙을 깨면 가끔 화석이 나와요. 깊을수록 오래된 시대예요: 지하 1~2층 신생대, 3~4층 중생대, 5~6층 고생대, 7층 아래 선캄브리아대. 합성 탭에서 화석 + 포도당 + 원소를 합성하면 그 생물을 복원해요.</p></section>
@@ -1471,7 +1480,8 @@ const DPR=()=>Math.min(3,window.devicePixelRatio||1);
 
 /* ── 소리 ── */
 let AC=null;
-function sfx(type){if(!S.sound)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime;
+let BGQ=false;   /* 화면 밖에서 자동 진행 중이면 소리 끔 */
+function sfx(type){if(!S.sound||BGQ||document.hidden)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime;
   const tone=(f1,f2,d,wave,vol,at)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=wave;o.frequency.setValueAtTime(f1,t+at);o.frequency.exponentialRampToValueAtTime(f2,t+at+d);g.gain.setValueAtTime(vol,t+at);g.gain.exponentialRampToValueAtTime(.001,t+at+d);o.connect(g).connect(AC.destination);o.start(t+at);o.stop(t+at+d+.02);};
   if(type==='dig'){tone(180,60,.12,'square',.08,0);tone(520,700,.12,'triangle',.06,.12);}
   else if(type==='make'){tone(523,523,.12,'sine',.12,0);tone(659,659,.12,'sine',.12,.1);tone(988,988,.25,'sine',.12,.2);}
@@ -2287,12 +2297,28 @@ function autoMineStep(){const m=S.mine;if(anim.walk)return true;if(m.left===0||t
   for(let y=0;y<GN;y++)for(let x=0;x<GN;x++){if(!m.col[idx(x,y)].length)continue;
     for(const [dx,dy] of D4){const nx=x+dx,ny=y+dy;if(!isFloor(nx,ny))continue;const d=dist.get(idx(nx,ny));if(d!=null&&d<bd){bd=d;best={x,y,col:true};}}}
   if(!best)return false;tapCell(best);return true;}
-setInterval(()=>{if(!autoM||$('#v-mine').hidden||!gate.hidden||!$('#modal').hidden)return;
-  if(!autoMineStep()){autoM=false;renderAutoBtns();toast(S.mine.left===0?'이 층의 원소를 모두 찾아서 자동 캐기를 멈췄어요':'자동으로 캘 수 있는 흙이 없어서 멈췄어요',2200);}},420);
-$('#autoMB').addEventListener('click',()=>{if(!autoOK())return;autoM=!autoM;sfx('put');renderAutoBtns();
-  if(autoM&&S.mine.left===0){autoM=false;renderAutoBtns();toast('이 층의 원소를 이미 모두 찾았어요. 다른 층으로 가서 켜 보세요',2200);}});
+/* 자동 캐기 방식: rep = 이 층 반복, down = 다 찾으면 다음 층으로 (더 못 내려가면 그 층 반복) */
+let autoMode='rep';
+const floorName=lv=>lv===0?'지상':`지하 ${lv}층`;
+function autoFloorDone(){const m=S.mine;if(anim.walk)return;
+  if(autoMode==='down'&&!deepest(m.lv)){goDown();return;}
+  if(autoMode==='down'){autoMode='rep';toast(`더 내려갈 수 없어서 ${floorName(m.lv)}을 반복해요`,2200);}
+  anim.target=-1;anim.falls={};S.mine=newLevel(m.lv);save();renderMineInfo();if(!BGQ)toast(`${floorName(m.lv)}에 새 원소가 묻혔어요 · 계속 캐요`,1600);}
+function autoMineTick(){if(!autoM||!gate.hidden)return;
+  if(S.mine.left===0){autoFloorDone();return;}
+  if(!autoMineStep()){autoM=false;renderAutoBtns();toast('자동으로 캘 수 있는 흙이 없어서 멈췄어요',2200);}}
+/* 걷는 중이면 바로 도착시킴 (화면을 안 그릴 때) */
+function finishWalk(){const w=anim.walk;if(!w)return;const m=S.mine,to=w.path[w.path.length-1];m.cx=to[0];m.cy=to[1];anim.walk=null;if(w.then)w.then();}
+setInterval(()=>{if(!autoM||document.hidden||$('#v-mine').hidden||!gate.hidden||!$('#modal').hidden)return;autoMineTick();},420);
+$('#autoMB').addEventListener('click',()=>{if(!autoOK())return;sfx('put');
+  if(autoM){autoM=false;renderAutoBtns();return;}
+  $('#amM').hidden=false;});
+$('#amM').addEventListener('click',e=>{const b=e.target.closest('[data-am]');if(!b)return;$('#amM').hidden=true;const v=b.dataset.am;if(v==='no')return;
+  autoMode=v;autoM=true;sfx('put');renderAutoBtns();
+  toast(v==='rep'?`${floorName(S.mine.lv)}을 계속 반복해서 캐요 · 다른 탭으로 가도 계속돼요`:'원소를 다 찾으면 다음 층으로 내려가요 · 다른 탭으로 가도 계속돼요',2400);
+  if(S.mine.left===0)autoFloorDone();});
 $('#hAuto').addEventListener('click',()=>{if(!autoOK())return;autoH=!autoH;if(!autoH&&HT)HT.held=false;sfx('put');renderAutoBtns();
-  if(autoH)toast('가장 가까운 괴물에게 가서 공격해요 · HP가 25 이하가 되면 멈춰요',2200);});
+  if(autoH)toast('가장 가까운 괴물에게 가서 공격해요 · 다른 탭으로 가도 계속돼요 · HP가 25 이하가 되면 멈춰요',2600);});
 /* 층 고르기: 원소를 모두 찾은 적 있는 층과 그 바로 아래층까지 (지금 곡괭이로 갈 수 있는 곳만) */
 function floorsOpen(){const top=S.mDone==null?-1:S.mDone,L=[];for(let lv=0;lv<=Math.min(LAST_LV,top+1);lv++){if(lv>0&&tierOf(lv)>S.look.pick+2)break;L.push(lv);}return L;}
 function goFloor(lv){if(anim.walk)return;anim.target=-1;anim.falls={};S.mine=newLevel(lv);sfx('dig');save();renderMineInfo();
@@ -2690,19 +2716,34 @@ $('#makeB').addEventListener('click',()=>{
   const keys=Object.keys(S.board).filter(k=>S.board[k]>0);
   const r=RECIPES.find(r=>{const a=Object.keys(r.a);return a.length===keys.length&&a.every(k=>S.board[k]===r.a[k]);});
   if(!r){sfx('no');board.classList.remove('shake');void board.offsetWidth;board.classList.add('shake');fxFail('도감에 없는 조합이에요.<br>원자 개수를 다시 세어 보세요');return;}
+  const max=mixMax(r);
+  if(max>1){openQty(`${r.n} 몇 개 만들까요?`,`조합판 1개 + 가방 원소로 최대 <b>${max}개</b>까지 한 번에 만들 수 있어요`,max,n=>makeSub(r,n));return;}
+  makeSub(r,1);});
+/* 조합판에 놓인 1개 + 가방 원소로 더 만들 수 있는 개수 */
+function mixMax(r){return 1+Math.min(...Object.keys(r.a).map(k=>Math.floor((S.inv[k]||0)/r.a[k])));}
+function makeSub(r,n){n=Math.max(1,Math.min(n,mixMax(r)));
+  Object.keys(r.a).forEach(k=>{S.inv[k]-=r.a[k]*(n-1);});
   const prev=LAYERS.filter(hasLayer),first=!S.found[r.k];
-  S.found[r.k]=1;S.subs[r.k]=(S.subs[r.k]||0)+1;S.board={};S.bOrder=[];sfx('make');tutEv('make');
+  S.found[r.k]=1;S.subs[r.k]=(S.subs[r.k]||0)+n;S.board={};S.bOrder=[];sfx('make');tutEv('make');
   const gained=LAYERS.filter(l=>hasLayer(l)&&!prev.includes(l));
-  let msg=`${r.n} ${fmt(r.f)} 완성!`;
+  let msg=`${r.n} ${fmt(r.f)} ${n>1?n+'개 ':''}완성!`;
   if(gained.length)msg+=`<br>행성에 ${josa(gained.map(l=>l.n).join(', '),'이가')} 생겼어요`;
   else if(first)msg+=`<br><small>${r.u}</small>`;
   if(lifeOK()&&prev.length<LAYERS.length)msg='이제 생명체 꾸미기가 가능해요.';
   const notes=first?addXP(XP.sub):[];
   const evo=bestPick();if(evo>(S.pickMax||0)){S.pickMax=evo;S.look.pick=evo;msg+=`<br>곡괭이가 ${PICKS[evo].n} 곡괭이로 진화했어요!`;}
   msg+=notes.map(n=>'<br>'+n).join('');
-  fxWin({mol:r.k,name:r.n,sub:fmt(r.f)+(first?' · 새 물질!':'')});
+  fxWin({mol:r.k,name:r.n+(n>1?` ×${n}`:''),sub:fmt(r.f)+(first?' · 새 물질!':'')});
   save();toast(msg,3000);renderPlanetTab();
-});
+}
+/* 개수 고르기 창: MIN / − / 개수 / + / MAX */
+let qtyCb=null,qtyMax=1;
+function setQty(n){n=Math.max(1,Math.min(qtyMax,n|0));$('#qtyN').textContent=n;$('#qtyM').dataset.n=n;}
+function openQty(t,d,max,cb){qtyCb=cb;qtyMax=max;$('#qtyT').textContent=t;$('#qtyD').innerHTML=d;setQty(1);$('#qtyM').hidden=false;}
+$('#qtyM').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;const q=b.dataset.q,n=+$('#qtyM').dataset.n||1;
+  if(q==='min')setQty(1);else if(q==='max')setQty(qtyMax);else if(q==='-')setQty(n-1);else if(q==='+')setQty(n+1);
+  else{$('#qtyM').hidden=true;const cb=qtyCb;qtyCb=null;if(q==='ok'&&cb)cb(n);return;}
+  sfx('put');});
 
 /* ── 새 발견 보상 ── */
 const disc=()=>Object.keys(S.found).length+Object.keys(S.synFound).length;
@@ -2860,14 +2901,21 @@ $('#synB').addEventListener('click',()=>{
     &&(i.fos?(fk.length===1&&fk[0]===i.id&&sb.f[i.id]===1):!fk.length));
   if(!it){sfx('no');sboard.classList.remove('shake');void sboard.offsetWidth;sboard.classList.add('shake');
     fxFail('도감에 없는 조합이에요.<br>도감 탭에서 검은 그림을 눌러 힌트를 보세요');tutEv('syn');return;}
+  const max=synMax(it);
+  if(max>1){openQty(`${it.fos||it.cat==='plant'||it.cat==='animal'?(S.synFound[it.id]?it.n:'???'):it.n} 몇 번 합성할까요?`,`합성판 1번 + 가방 재료로 최대 <b>${max}번</b>까지 한 번에 합성할 수 있어요`,max,n=>synMake(it,n));return;}
+  synMake(it,1);});
+/* 합성판에 놓인 1번 + 가방 재료(기본 물질·원소·화석)로 더 할 수 있는 횟수 */
+function synMax(it){const L=[Math.floor(baseHave(it.base[0])/it.base[1])];it.el.forEach(k=>L.push(S.inv[k]||0));if(it.fos)L.push((S.fos||{})[it.id]||0);return 1+Math.min(...L);}
+function synMake(it,n){n=Math.max(1,Math.min(n,synMax(it)));
+  if(n>1){baseAdd(it.base[0],-it.base[1]*(n-1));it.el.forEach(k=>{S.inv[k]-=n-1;});if(it.fos)S.fos[it.id]-=n-1;}
   /* 생명체는 새끼(새싹)가 나옴 */
   const oid=ITEM['b_'+it.id]?'b_'+it.id:it.id,O=ITEM[oid];
-  const first=!S.synFound[it.id];S.synFound[it.id]=1;S.items[oid]=(S.items[oid]||0)+(it.qty||1);S.sb={s:{},e:{},o:[],f:{}};
+  const first=!S.synFound[it.id];S.synFound[it.id]=1;S.items[oid]=(S.items[oid]||0)+(it.qty||1)*n;S.sb={s:{},e:{},o:[],f:{}};
   const notes=first?addXP(XP.syn):[];save();sfx('make');tutEv('syn');
-  fxWin({img:bigItemURL(oid),name:O.n,sub:(it.fos?`${ERA[it.era].n} 생물을 복원했어요!`:'')+(first?(it.fos?' · ':'')+'꾸미기 탭에서 행성에 놓아 보세요':'')+(O.baby?`<br><small>같은 ${O.n} 3${babyUnit(O)}를 합치면 다 자란 ${josa(it.n,'이가')} 돼요</small>`:'')});
+  fxWin({img:bigItemURL(oid),name:O.n+(n>1?` ×${n}`:''),sub:(it.fos?`${ERA[it.era].n} 생물을 복원했어요!`:'')+(first?(it.fos?' · ':'')+'꾸미기 탭에서 행성에 놓아 보세요':'')+(O.baby?`<br><small>같은 ${O.n} 3${babyUnit(O)}를 합치면 다 자란 ${josa(it.n,'이가')} 돼요</small>`:'')});
   if(notes.length)toast(notes.join('<br>'),3000);
   renderSynth();renderLab();renderTray();
-});
+}
 
 /* ═════════ 분자 모형: 원소 색 공 + 결합 막대, 픽셀로 그려 천천히 돌림 ═════════ */
 const MOLC={};
@@ -3024,12 +3072,19 @@ else addEventListener('resize',()=>{if(!$('#lab-dex').hidden)renderDex(false);})
 $('#dcats').addEventListener('click',e=>{const b=e.target.closest('[data-dc]');if(!b||b.dataset.dc===dexCat)return;dexCat=b.dataset.dc;dexPg=0;renderDex(true);
   const sc=$('#lab-dex');sc.scrollTop=0;b.scrollIntoView({inline:'nearest',block:'nearest'});});
 $('#dgrid').addEventListener('click',e=>{const b=e.target.closest('[data-di]');if(!b||Date.now()-dexSwiped<400)return;const id=b.dataset.di;tutEv('dex');
-  if(dexFound(dexCat,id)){sfx('put');openCard(dexCat,id);}else toast(dexHint(dexCat,id),3600);});
+  if(dexFound(dexCat,id)){sfx('put');openCard(dexCat,id);}else toast(dexHint(dexCat,id),6500);});
 /* 못 찾은 것: 힌트만 */
 function dexHint(cat,id){if(cat==='sub'){const r=R[id];return `<b>${r.n}</b><br><small>원소: ${Object.keys(r.a).map(k=>ELEM[k].n).join(', ')} · 원자 개수를 맞춰 보세요</small>`;}
   const it=ITEM[id];if(it.direct)return `<b>${it.n}</b><br><small>${R[it.need].n} 물질을 먼저 만들어요</small>`;
-  if(it.fos){const e=ERA[it.era];return `<b>???</b> <small>${e.n} 생물</small><br><small>${e.n} 지층(지하 ${e.a}${e.b>e.a?'~'+e.b:''}층)에서 화석을 찾아요<br>화석 + 포도당 ${it.base[1]} + 원소 ${it.el.length}종 · ${it.h}</small>`;}
-  const nm=(it.cat==='plant'||it.cat==='animal')?'???':it.n;return `<b>${nm}</b><br><small>${recipeText(it,false)} · ${it.h}</small>`;}
+  if(it.fos){const e=ERA[it.era];return `<b>???</b> <small>${e.n} 생물</small><br><small>${e.n} 지층(지하 ${e.a}${e.b>e.a?'~'+e.b:''}층)에서 화석을 찾아요<br>화석 + 포도당 ${it.base[1]} + 원소 ${it.el.length}종 · ${it.h}</small>${elClues(it)}`;}
+  const nm=(it.cat==='plant'||it.cat==='animal')?'???':it.n;return `<b>${nm}</b><br><small>${recipeText(it,false)} · ${it.h}</small>${elClues(it)}`;}
+/* 원소 힌트: 이름 첫 글자 + 금속/비금속 + 주기 + 원자 번호 범위 (원소마다 1개씩, 이름 전체는 숨김) */
+const METALS=['Li','Na','Mg','Al','K','Ca','Mn','Fe','Cu','Zn','Sr','Ag','Ba','Au'],SEMI=['B','Si'];
+function elClue(k){const z=ZNUM[k]||0,p=z<=2?1:z<=10?2:z<=18?3:z<=36?4:z<=54?5:6,nm=ELEM[k].n,lo=Math.floor((z-1)/5)*5+1;
+  const kind=METALS.includes(k)?'금속':SEMI.includes(k)?'준금속':'비금속';
+  return `<b>${nm[0]}${'○'.repeat(nm.length-1)}</b> · ${kind} · ${p}주기 · 원자 번호 ${lo}~${lo+4}`;}
+function elClues(it){if(!it.el||!it.el.length)return '';
+  return `<br><small class="elclue">${it.el.map((k,i)=>`원소 ${'①②③④⑤'[i]||i+1} ${elClue(k)}`).join('<br>')}</small>`;}
 /* 카드 내용 */
 const FEAT={
   grass:'땅을 덮어 흙이 비에 쓸려 가지 않게 지켜 줘요',flower:'벌과 나비를 불러 꽃가루받이를 도와요',sunflower:'해를 따라 꽃이 돌고, 씨앗이 아주 많이 열려요',
@@ -3631,7 +3686,7 @@ function hHud(){$('#hHp').textContent=Math.max(0,HT.hp);$('#hHpBar').style.width
 let hBanT=0;
 function huntBanShow(){HT.out=true;$('#hOut').hidden=false;clearInterval(hBanT);const tick=()=>{const s=Math.ceil(((S.huntBan||0)-Date.now())/1000);
   if(s<=0){clearInterval(hBanT);$('#hOut').hidden=true;huntNew();if(!$('#v-hunt').hidden)hHud();return;}$('#hOutS').textContent=s;};tick();hBanT=setInterval(tick,500);}
-function huntAttack(){if(!HT||HT.out)return;const now=performance.now();if(now<HT.cd)return;HT.cd=now+420;HT.swing=now+260;sfx('dig');
+function huntAttack(tn){if(!HT||HT.out)return;const now=tn||performance.now();if(now<HT.cd)return;HT.cd=now+420;HT.swing=now+260;sfx('dig');
   const base=HUNT_ATK[Math.min(HUNT_ATK.length-1,S.look.pick||0)];
   HT.mons.forEach(m=>{if(m.dead)return;const r=m.big?14:7,dx=m.x-HT.px,dy=m.y-HT.py;if(dx*HT.dir<-r-2||Math.abs(dx)>r+26||Math.abs(dy)>r+12)return;
     const dmg=Math.max(1,Math.round(base*(.8+Math.random()*.4)));m.hp-=dmg;m.hit=now;m.x+=HT.dir*(m.big?2:5);huntFx(m.x,m.y-(m.big?30:18),'-'+dmg,'#fff27a');
@@ -3639,6 +3694,8 @@ function huntAttack(){if(!HT||HT.out)return;const now=performance.now();if(now<H
 function huntKill(m,now){m.dead=now;m.hp=0;S.hunt.kills++;const n=m.big?hRand(3,5):hRand(1,2),got={};
   const pool=HUNT_POOL.filter(k=>ELEM[k]);for(let i=0;i<n;i++){const k=pool[Math.floor(Math.random()*pool.length)];S.inv[k]=(S.inv[k]||0)+1;got[k]=(got[k]||0)+1;}
   huntFx(m.x,m.y-(m.big?40:26),Object.keys(got).map(k=>`+${k}${got[k]>1?'×'+got[k]:''}`).join(' '),'#9affc0');sfx('make');
+  /* HP 회복: 작은 괴물 20% 확률 3~5, 큰 괴물 40% 확률 5~7 */
+  if(Math.random()<(m.big?.4:.2)){const h=Math.min(100,HT.hp+(m.big?hRand(5,7):hRand(3,5)))-HT.hp;if(h>0){HT.hp+=h;huntFx(HT.px,HT.py-58,'HP +'+h,'#7dffb0');hHud();}}
   $('#hKill').textContent=`사냥 ${S.hunt.kills}`;HT.next=now+2500;save();renderLab&&renderLab();}
 function huntUpdate(now,dt){const W=HT.W,H=HT.H;
   /* 내 캐릭터 */
@@ -3648,7 +3705,7 @@ function huntUpdate(now,dt){const W=HT.W,H=HT.H;
     else{const t=HT.mons.filter(m=>!m.dead).sort((a,b)=>Math.hypot(a.x-HT.px,a.y-HT.py)-Math.hypot(b.x-HT.px,b.y-HT.py))[0];
       if(t){const r=t.big?14:7,dx=t.x-HT.px,dy=t.y-HT.py,want=r+12;
         if(Math.abs(dx)>want+6||Math.abs(dy)>r+6){vx+=Math.abs(dx)>want?Math.sign(dx):0;vy+=Math.max(-1,Math.min(1,dy/10));}
-        else{HT.dir=dx>=0?1:-1;huntAttack();}}}}
+        else{HT.dir=dx>=0?1:-1;huntAttack(now);}}}}
   const vl=Math.hypot(vx,vy);
   if(vl>.15){const k=Math.min(1,vl)/vl;HT.px+=vx*k*58*dt;HT.py+=vy*k*58*dt;if(Math.abs(vx)>.1)HT.dir=vx>0?1:-1;HT.walk=true;}else HT.walk=false;
   HT.px=Math.max(10,Math.min(W-10,HT.px));HT.py=Math.max(44,Math.min(H-6,HT.py));
@@ -3680,6 +3737,24 @@ function drawHunt(now){if(!HT)huntNew();if(!huntSize())return;const dt=Math.min(
   /* 떠오르는 숫자 */
   g.textAlign='center';g.font='700 9px sans-serif';g.lineWidth=2;HT.fx.forEach(f=>{const k=(now-f.t)/900;g.globalAlpha=1-k*k;const y=f.y-k*14;g.strokeStyle='rgba(30,10,20,.85)';g.strokeText(f.txt,f.x,y);g.fillStyle=f.col;g.fillText(f.txt,f.x,y);});g.globalAlpha=1;
   if(now-HT.hurt<180){g.fillStyle='rgba(255,40,40,.22)';g.fillRect(0,0,HT.W,HT.H);}}
+/* ── 화면 밖 자동 진행: 다른 탭(게임 안 탭·브라우저 탭)에 있어도 자동 캐기·자동 사냥이 계속됨.
+   브라우저는 숨은 탭의 그리기·타이머를 멈추거나 늦추므로, 웹 워커 시계(잘 안 늦춰짐)로 0.2초마다 깨우고
+   지난 시간만큼 한꺼번에 따라잡음 ── */
+let bgLast=performance.now(),bgMineAcc=0;
+function bgTick(){const now=performance.now(),el=Math.min(600000,now-bgLast);bgLast=now;if(typeof gate==='undefined'||!gate.hidden)return;BGQ=true;
+  try{
+    if(autoM&&(document.hidden||$('#v-mine').hidden)){bgMineAcc+=el;let k=0;
+      while(autoM&&bgMineAcc>=420&&k<300){bgMineAcc-=420;k++;finishWalk();autoMineTick();finishWalk();}
+      if(k>=300)bgMineAcc=0;}
+    else bgMineAcc=0;
+    if(autoH&&HT&&!HT.out&&HT.W&&(document.hidden||$('#v-hunt').hidden)){
+      let left=Math.min(120,(now-(HT.last||now))/1000);HT.last=now;
+      /* 0.05초씩 나눠 움직이고, 공격·괴물 시간은 그 사이 시각으로 계산 */
+      let t=now-left*1000;while(left>0&&autoH&&!HT.out){const d=Math.min(.05,left);left-=d;t+=d*1000;huntUpdate(t,d);}}
+  }catch(e){console.error(e);}finally{BGQ=false;}}
+(()=>{const run=()=>bgTick();
+  try{const w=new Worker(URL.createObjectURL(new Blob(['setInterval(function(){postMessage(0)},200)'],{type:'text/javascript'})));w.onmessage=run;}
+  catch(_){setInterval(run,200);}})();
 /* 조이스틱 · 공격 버튼 · 키보드(방향키/WASD + 스페이스) */
 {const joy=$('#hJoy'),kn=$('#hKnob');let id=null;
   const mv=e=>{const r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,R=r.width/2-14;let dx=e.clientX-cx,dy=e.clientY-cy;const d=Math.hypot(dx,dy);if(d>R){dx=dx/d*R;dy=dy/d*R;}
