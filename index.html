@@ -3704,8 +3704,40 @@ async function sbReportPage() {
 }
 
 /* ===== 선생님: 테라포밍 플래닛 관리 (supabase-update16-planet-v35.sql) ===== */
-const GM_EL = [['H','수소'],['O','산소'],['C','탄소'],['N','질소'],['Na','나트륨'],['Cl','염소'],['Si','규소'],['Fe','철'],['Ca','칼슘'],['S','황'],['Mg','마그네슘'],['Al','알루미늄'],['K','칼륨'],['Li','리튬'],['Cu','구리'],['Sr','스트론튬'],['P','인'],['I','아이오딘'],['Zn','아연'],['F','플루오린'],['B','붕소'],['Mn','망가니즈'],['Ba','바륨']];
-const GM_SUBS = [['prog', '학생 진행'], ['guest', '추천 가입자'], ['gift', '원소 선물'], ['board', '게시판 관리'], ['alert', '알림'], ['site', '학생 화면 안내']];
+const GM_EL = [['H','수소'],['O','산소'],['C','탄소'],['N','질소'],['Na','나트륨'],['Cl','염소'],['Si','규소'],['Fe','철'],['Ca','칼슘'],['S','황'],['Mg','마그네슘'],['Al','알루미늄'],['K','칼륨'],['Li','리튬'],['Cu','구리'],['Sr','스트론튬'],['P','인'],['I','아이오딘'],['Zn','아연'],['F','플루오린'],['B','붕소'],['Mn','망가니즈'],['Ba','바륨'],['Ag','은'],['Au','금']];
+const GM_CAT = {
+  s: [['H2O','물'],['O2','산소'],['N2','질소'],['CO2','이산화 탄소'],['H2','수소'],['NaCl','염화 나트륨'],['CH4','메테인'],['NH3','암모니아'],['SiO2','이산화 규소'],['Fe2O3','산화 철(Ⅲ)'],['CaCO3','탄산 칼슘'],['H2SO4','황산'],['C6H12O6','포도당'],['O3','오존'],['HCl','염화 수소'],['NaOH','수산화 나트륨'],['MgO','산화 마그네슘'],['Al2O3','산화 알루미늄'],['KCl','염화 칼륨'],['C2H5OH','에탄올'],['H3PO4','인산'],['CaF2','플루오린화 칼슘'],['ZnO','산화 아연'],['KI','아이오딘화 칼륨'],['MnO2','이산화 망가니즈'],['BaSO4','황산 바륨'],['H3BO3','붕산'],['CuSO4','황산 구리(Ⅱ)'],['Ag','은'],['Au','금']],
+  i: [
+    ['식물', 'grass 풀|flower 꽃|sunflower 해바라기|cactus 선인장|bamboo 대나무|tree 나무|pine 소나무|apple 사과나무|palm 야자수|tulip 튤립|moss 이끼|seaweed 미역|lilypad 연잎|rose 장미|corn 옥수수|lotus 연꽃|cherry 벚나무|grape 포도나무|kelp 다시마|laver 김|sealettuce 파래|agar 우뭇가사리|sargassum 모자반|hijiki 톳|eelgrass 잘피|codium 청각|mangrove 맹그로브|cattail 부들|duckweed 개구리밥|waterlily 수련|b_grass 풀 새싹|b_flower 꽃 새싹|b_sunflower 해바라기 새싹|b_cactus 선인장 새싹|b_bamboo 대나무 새싹|b_tree 나무 묘목|b_pine 소나무 묘목|b_apple 사과나무 묘목|b_palm 야자수 묘목|b_tulip 튤립 새싹|b_moss 이끼 새싹|b_seaweed 어린 미역|b_lilypad 어린 연잎|b_rose 장미 새싹|b_corn 옥수수 새싹|b_lotus 연꽃 새싹|b_cherry 벚나무 묘목|b_grape 포도나무 묘목|b_kelp 어린 다시마|b_laver 어린 김|b_sealettuce 어린 파래|b_agar 어린 우뭇가사리|b_sargassum 어린 모자반|b_hijiki 어린 톳|b_eelgrass 어린 잘피|b_codium 어린 청각|b_mangrove 어린 맹그로브|b_cattail 어린 부들|b_duckweed 어린 개구리밥|b_waterlily 어린 수련'],
+    ['동물', 'rabbit 토끼|cat 고양이|sheep 양|chicken 닭|fish 물고기|turtle 거북|cow 소|deer 사슴|penguin 펭귄|frog 개구리|duck 오리|pig 돼지|horse 말|bear 곰|butterfly 나비|whale 고래|octopus 문어|crab 게|jelly 해파리|starfish 불가사리|shark 상어|dolphin 돌고래|seahorse 해마|ray 가오리|squid 오징어|shrimp 새우|clam 조개|urchin 성게|seal 물개|clownfish 흰동가리|b_rabbit 새끼 토끼|b_cat 새끼 고양이|b_sheep 새끼 양|b_chicken 병아리|b_fish 새끼 물고기|b_turtle 새끼 거북|b_cow 송아지|b_deer 새끼 사슴|b_penguin 새끼 펭귄|b_frog 올챙이|b_duck 새끼 오리|b_pig 새끼 돼지|b_horse 망아지|b_bear 새끼 곰|b_butterfly 애벌레|b_whale 새끼 고래|b_octopus 새끼 문어|b_crab 새끼 게|b_jelly 새끼 해파리|b_starfish 새끼 불가사리|b_shark 새끼 상어|b_dolphin 새끼 돌고래|b_seahorse 새끼 해마|b_ray 새끼 가오리|b_squid 새끼 오징어|b_shrimp 새끼 새우|b_clam 새끼 조개|b_urchin 새끼 성게|b_seal 새끼 물개|b_clownfish 새끼 흰동가리'],
+    ['산', 'm_grey 회색 산|m_red 붉은 산|m_white 흰 산|m_green 초록 산|m_yellow 노란 산|m_black 검은 산|m_grey_2 중간 회색 산|m_grey_3 큰 회색 산|m_grey_4 거대한 회색 산|m_red_2 중간 붉은 산|m_red_3 큰 붉은 산|m_red_4 거대한 붉은 산|m_white_2 중간 흰 산|m_white_3 큰 흰 산|m_white_4 거대한 흰 산|m_green_2 중간 초록 산|m_green_3 큰 초록 산|m_green_4 거대한 초록 산|m_yellow_2 중간 노란 산|m_yellow_3 큰 노란 산|m_yellow_4 거대한 노란 산|m_black_2 중간 검은 산|m_black_3 큰 검은 산|m_black_4 거대한 검은 산'],
+    ['산호', 'c_pink 분홍 산호초|c_purple 보라 산호초|c_orange 주황 산호초|c_yellow 노란 산호초|c_blue 파란 산호초|b_c_pink 어린 분홍 산호초|b_c_purple 어린 보라 산호초|b_c_orange 어린 주황 산호초|b_c_yellow 어린 노란 산호초|b_c_blue 어린 파란 산호초'],
+    ['바위', 'r_red 붉은 바위|r_ocher 황토 바위|r_orange 주황 바위|r_brown 갈색 바위|r_dark 검붉은 바위|r_jasper 벽옥 바위|r_mn 흑망간 바위|r_mala 공작석 바위'],
+    ['보석', 'g_white 커런덤|g_sapphire 사파이어|g_spinel 스피넬|g_topaz 토파즈|g_violet 자수정빛 보석|g_turq 터키석|g_rhodo 로도크로사이트|g_kunz 쿤자이트|g_tourm 토르말린|silverbar 은괴|goldbar 금괴'],
+    ['강', 'stream 시냇물|cu_river 청록 강|fe_river 붉은 강|river 강'],
+    ['타일', 't_li 빨간 타일|t_sr 진한 빨간 타일|t_ca 주황 타일|t_na 노란 타일|t_ba 황록 타일|t_b 초록 타일|t_cu 청록 타일|t_k 보라 타일|t_plain 일반 땅 타일'],
+    ['고생물', 'stroma 스트로마톨라이트|dickin 디킨소니아|spriggina 스프리기나|trilobite 삼엽충|ostraco 갑주어|fern 고사리 나무|meganeura 메가네우라|ammonite 암모나이트|trex 티라노사우루스|brachio 브라키오사우루스|archaeo 시조새|pteranodon 프테라노돈|quetzal 케찰코아틀루스|ichthyo 이크티오사우루스|shoni 쇼니사우루스|plesio 플레시오사우루스|elasmo 엘라스모사우루스|tricera 트리케라톱스|protocera 프로토케라톱스|stego 스테고사우루스|ankylo 안킬로사우루스|raptor 벨로키랍토르|spino 스피노사우루스|mammoth 매머드|nummul 화폐석|smilodon 검치호랑이|b_stroma 어린 스트로마톨라이트|b_dickin 어린 디킨소니아|b_spriggina 새끼 스프리기나|b_trilobite 새끼 삼엽충|b_ostraco 새끼 갑주어|b_fern 어린 고사리 나무|b_meganeura 새끼 메가네우라|b_ammonite 새끼 암모나이트|b_trex 새끼 티라노사우루스|b_brachio 새끼 브라키오사우루스|b_archaeo 새끼 시조새|b_pteranodon 새끼 프테라노돈|b_quetzal 새끼 케찰코아틀루스|b_ichthyo 새끼 이크티오사우루스|b_shoni 새끼 쇼니사우루스|b_plesio 새끼 플레시오사우루스|b_elasmo 새끼 엘라스모사우루스|b_tricera 새끼 트리케라톱스|b_protocera 새끼 프로토케라톱스|b_stego 새끼 스테고사우루스|b_ankylo 새끼 안킬로사우루스|b_raptor 새끼 벨로키랍토르|b_spino 새끼 스피노사우루스|b_mammoth 새끼 매머드|b_nummul 어린 화폐석|b_smilodon 새끼 검치호랑이'],
+    ['지형', 'ice 얼음|volcano 화산|volcano_2 중간 화산|volcano_3 큰 화산|volcano_4 거대한 화산|lake 호수|salt 소금 결정|swamp 늪|iceberg 빙산|dune 모래 언덕|geyser 간헐천|cave 석회 동굴'],
+    ['건물', 'wbench 작업대|wh 창고|house 집']
+  ],
+  w: [
+    ['hat', '모자', 'helmet 안전모|beanie 비니|straw 밀짚모자|space 우주 헬멧|sprout 새싹핀|band 머리띠|flowerpin 꽃 핀|kinder 유치원 모자|cap 야구모자|crown 왕관|beret 베레모|chef 요리사 모자|catear 고양이 귀|bunny 토끼 귀'],
+    ['top', '상의', 'tee 반팔티|long 긴팔티|shirt 셔츠|hood 후드티|stripe 줄무늬 티|knit 니트|polo 카라티|tank 민소매|vest 조끼|tie 넥타이 셔츠|blouse 리본 블라우스|jersey 운동복|hanbok 한복 저고리|sailor 세일러 티|check 체크 셔츠'],
+    ['bottom', '하의', 'pants 긴바지|shorts 반바지|overall 멜빵바지|skirt 치마|jeans 청바지|jogger 트레이닝 바지|pleat 주름치마|cargo 카고 바지|leggings 레깅스|dshort 청반바지|slacks 슬랙스|checkp 체크 바지|hskirt 한복 치마|wide 와이드 바지|flower 꽃무늬 치마'],
+    ['outer', '겉옷', 'space 우주복|trench 트렌치코트|spad 숏패딩|lpad 롱패딩|rain 우비|kinder 유치원복|lab 실험복|cardigan 가디건|denim 청재킷|zip 후드 집업|blazer 교복 재킷|cape 망토|leather 가죽 재킷|apron 앞치마'],
+    ['shoes', '신발', 'work 작업화|sneak 운동화|mens 남성 구두|womens 여성 구두|boots 장화|sandal 샌들|slipper 슬리퍼|hightop 하이탑|loafer 로퍼|hiking 등산화|ballet 발레 슈즈|gomu 고무신|fur 털부츠|spaceb 우주 부츠|roller 롤러스케이트'],
+    ['bag', '가방', 'cross 크로스백|back 백팩|kbag 유치원 가방|tote 에코백|hip 힙색|jet 제트팩|wing 천사 날개|bearbag 곰 인형 가방|guitar 기타 가방|basket 바구니|shell 거북 등딱지|oxygen 산소통|balloon 풍선|lunch 도시락 가방'],
+    ['hair', '머리 염색약', 'black 검정|dbrown 진갈색|brown 갈색|lbrown 밝은 갈색|blond 금발|red 빨강|pink 분홍|blue 파랑|green 초록|silver 은색|purple 보라|mint 민트|orange 주황|white 하양|navy 남색|wine 와인|lavender 연보라|teal 청록|coral 산호색|ash 회갈색|sky 하늘|lemon 레몬|peach 복숭아|dgreen 진초록|rose 장미'],
+    ['hstyle', '머리 모양', 'short 짧은 머리|bob 단발|shaggy 더벅머리|buzz 까까머리|long 긴 생머리|pony 포니테일|twin 양갈래|curly 곱슬머리|spiky 뾰족머리|bun 똥머리|side 옆가르마|braid 땋은 머리|afro 뽀글 큰머리|wave 웨이브|hime 일자 앞머리'],
+    ['cloth', '옷 염색약', 'blue 파랑|red 빨강|green 초록|gray 회색|yellow 노랑|purple 보라|pink 분홍|sky 하늘|orange 주황|black 검정|mint 민트|navy 남색|brown 갈색|white 하양|lime 연두|wine 와인|lavender 연보라|teal 청록|coral 산호색|beige 베이지|khaki 카키|gold 금색|silver 은색|peach 복숭아|dgreen 진초록'],
+    ['tool', '도구 (곡괭이 모양)', 'umbrella 장우산|cane 할아버지 지팡이|fold 삼단우산|wand_star 별 요술봉|wand_flower 꽃 요술봉|wand_wing 날개 요술봉|ls_wood 나무 롱소드|ls_stone 돌 롱소드|ls_iron 철 롱소드|ls_gold 금 롱소드|ls_dia 다이아몬드 롱소드|dg_wood 나무 단검|dg_stone 돌 단검|dg_iron 철 단검|dg_gold 금 단검|dg_dia 다이아몬드 단검|bomb 폭탄'],
+    ['pets', '펫', 'persian 페르시안|siamese 샴|blackcat 검은 고양이|korshort 코리안숏헤어|bichon 비숑|maltese 말티즈|lab 래브라도 리트리버|pom 포메라니안|wrabbit 흰 토끼|brabbit 검은 토끼|prabbit 분홍 토끼|chick 병아리|wowl 흰 올빼미|gowl 회색 올빼미|sparrow 참새|eowl 부엉이|haetae 해태 (히든)|bonghwang 봉황 (히든)|girin 기린 (히든)|yong 용 (히든)|baekho 백호 (히든)|byeoljubu 별주부 (히든)|bulgasari 불가사리 (히든)|gumiho 구미호 (히든)|jujak 주작 (히든)|samjogo 삼족오 (히든)|hyeonmu 현무 (히든)'],
+    ['petHat', '펫 옷', 'kinder 유치원 모자|sprout 새싹핀|flowerpin 꽃 핀|straw 밀짚모자'],
+    ['bgs', '캐릭터 배경', 'space 우주|grass 초원|desert 사막|beach 해변|jungle 정글|safari 사파리']
+  ]
+};
+const gmCatList = s => s.split('|').map(x => { const i = x.indexOf(' '); return [x.slice(0, i), x.slice(i + 1)]; });
+const GM_SUBS = [['prog', '학생 진행'], ['guest', '추천 가입자'], ['gift', '선물 보내기'], ['board', '게시판 관리'], ['alert', '알림'], ['site', '학생 화면 안내']];
 let gmSub = 'prog', gmList = null, gmQ = '';
 const gmT = () => stuDB.pin;
 const gmJ = s => esc(String(s ?? '').replace(/\\/g, '\\\\').replace(/'/g, "\\'"));
@@ -3714,7 +3746,7 @@ function gmFail(e) { const m = String(e && e.message || ''); return `<p class="g
 function renderGame() {
   const b = $('game-body'); if (!b) return;
   if (!sbOn() || !gmT()) { b.innerHTML = '<p class="text-center text-gray-500 py-10">서버에 연결된 선생님 계정으로 로그인하면 사용할 수 있습니다.</p>'; return; }
-  b.innerHTML = `<div class="gm-head"><div><h2 class="text-xl font-semibold">테라포밍 플래닛 관리</h2><p class="gm-note" style="margin:2px 0 0">학생 게임 진행, 추천 가입자, 원소 선물, 게시판, 학생 화면 안내 글을 관리합니다.</p></div>
+  b.innerHTML = `<div class="gm-head"><div><h2 class="text-xl font-semibold">테라포밍 플래닛 관리</h2><p class="gm-note" style="margin:2px 0 0">학생 게임 진행, 추천 가입자, 선물 보내기(원소·물질·아이템·옷), 게시판, 학생 화면 안내 글을 관리합니다.</p></div>
     <button class="gm-btn" onclick="gmOpenGame()">게임 열기</button></div>
     <div class="gm-seg">${GM_SUBS.map(([k, n]) => `<button class="${k === gmSub ? 'on' : ''}" onclick="gmGo('${k}')">${n}</button>`).join('')}</div><div id="gm-box"><p class="text-gray-400 py-6 text-center">불러오는 중…</p></div>`;
   gmLoad();
@@ -3739,16 +3771,39 @@ async function gmLoad() {
     }
     else if (gmSub === 'gift') {
       if (!gmList) gmList = await sbCall('pg_admin_list', {t: gmT()}) || [];
-      box.innerHTML = `<p class="gm-note">보낸 원소는 학생 게임의 '친구 › 받은 선물'로 들어갑니다.</p>
+      box.innerHTML = `<p class="gm-note">보낸 선물은 학생 게임의 '친구 › 받은 선물'로 들어갑니다. 원소·물질·아이템은 개수만큼, 옷·도구·펫·배경은 옷장(캐릭터 창)에 하나 생깁니다.</p>
         <div class="gm-f"><label>받는 사람</label><select id="gm-to"><option value="">행성을 만든 모든 사람</option>${gmList.filter(r => !/^t:/.test(r.o)).map(r => `<option value="${esc(r.o)}">${esc(r.name)}${r.grade ? ' (' + esc(r.grade) + ')' : ''} · ${esc(r.planet || '-')}</option>`).join('')}</select>
-          <label>원소</label><select id="gm-el">${GM_EL.map(([k, n]) => `<option value="${k}">${n} ${k}</option>`).join('')}</select>
-          <label>개수 (1~99)</label><input id="gm-n" type="number" min="1" max="99" value="5" style="max-width:120px">
+          <label>무엇을</label><select id="gm-kind"><option value="e">원소</option><option value="s">물질</option><option value="i">아이템 (행성에 놓는 것)</option><option value="w">캐릭터 요소 (옷·도구·펫·배경)</option></select>
+          <label id="gm-cat-l">종류</label><select id="gm-cat"></select>
+          <label id="gm-el-l">고르기</label><select id="gm-el"></select>
+          <label id="gm-n-l">개수 (1~99)</label><input id="gm-n" type="number" min="1" max="99" value="5" style="max-width:120px">
           <div><button class="gm-btn" id="gm-send">선물 보내기</button></div></div>`;
+      const gmOpts = L => L.map(([k, n]) => `<option value="${esc(k)}">${esc(n)}</option>`).join('');
+      const gmItems = () => { const kd = $('gm-kind').value, c = $('gm-cat').value;
+        if (kd === 'e') return GM_EL.map(([k, n]) => [k, `${n} ${k}`]);
+        if (kd === 's') return GM_CAT.s.map(([k, n]) => [k, `${n} (${k})`]);
+        if (kd === 'i') return gmCatList((GM_CAT.i.find(x => x[0] === c) || GM_CAT.i[0])[1]);
+        return gmCatList((GM_CAT.w.find(x => x[0] === c) || GM_CAT.w[0])[2]); };
+      const gmFill = (catToo) => { const kd = $('gm-kind').value, hasCat = kd === 'i' || kd === 'w';
+        if (catToo) $('gm-cat').innerHTML = kd === 'i' ? gmOpts(GM_CAT.i.map(x => [x[0], x[0]])) : kd === 'w' ? gmOpts(GM_CAT.w.map(x => [x[0], x[1]])) : '';
+        $('gm-cat').hidden = $('gm-cat-l').hidden = !hasCat;
+        $('gm-n').hidden = $('gm-n-l').hidden = kd === 'w';
+        $('gm-el').innerHTML = gmOpts(gmItems()); };
+      $('gm-kind').onchange = () => gmFill(true); $('gm-cat').onchange = () => gmFill(false); gmFill(true);
       $('gm-send').onclick = async () => {
-        const o = $('gm-to').value || null, el = $('gm-el').value, n = Math.round(+$('gm-n').value);
+        const o = $('gm-to').value || null, kind = $('gm-kind').value, sel = $('gm-el'), id = sel.value, nm = sel.options[sel.selectedIndex]?.text || id;
+        const n = kind === 'w' ? 1 : Math.round(+$('gm-n').value);
         if (!(n >= 1 && n <= 99)) { toast('개수는 1~99로 적어 주세요.'); return; }
-        if (!o && !confirm(`행성을 만든 모든 사람에게 ${el} ${n}개를 보낼까요?`)) return;
-        try { const c = await sbCall('pg_admin_gift', {t: gmT(), o, el, n}); toast(`${c}명에게 ${el} ${n}개를 보냈습니다.`); } catch(e) { toast('보내지 못했습니다.'); }
+        const k = kind === 'w' ? $('gm-cat').value + ':' + id : id, what = kind === 'w' ? nm : `${nm} ${n}개`;
+        if (!o && !confirm(`행성을 만든 모든 사람에게 ${what}를 보낼까요?`)) return;
+        const b = $('gm-send'); b.disabled = true;
+        try { const c = await sbCall('pg_admin_gift2', {t: gmT(), o, kind, k, n}); toast(`${c}명에게 ${what}를 보냈습니다.`); }
+        catch(e) {
+          if (kind === 'e' && /pg_admin_gift2|function|schema cache/i.test(e.message || '')) {
+            try { const c = await sbCall('pg_admin_gift', {t: gmT(), o, el: id, n}); toast(`${c}명에게 ${what}를 보냈습니다.`); } catch(x) { toast('보내지 못했습니다.'); }
+          } else toast(/pg_admin_gift2|function|schema cache/i.test(e.message || '') ? '서버 업데이트(update21)를 먼저 실행해 주세요.' : '보내지 못했습니다.');
+        }
+        b.disabled = false;
       };
     }
     else if (gmSub === 'board') {
