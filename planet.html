@@ -244,6 +244,7 @@ nav.tabs{display:flex;background:var(--card);border-top:1px solid var(--line);pa
 .bformula.ph{font-family:var(--body);font-size:14px;color:var(--muted);min-height:0}
 .btokens{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
 .btokens .ichip{touch-action:manipulation}
+.ichip.tapchip{touch-action:pan-y;cursor:pointer}
 .row{display:flex;gap:8px}
 .btn{flex:1;border-radius:12px;padding:12px;font-family:var(--display);font-size:17px;border:1px solid var(--line);background:var(--card)}
 .btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);box-shadow:inset 0 -3px 0 rgba(0,0,0,.15)}
@@ -2248,6 +2249,12 @@ function draggable(el,o){
     el.addEventListener('pointermove',move);el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);
   });
 }
+/* 실험실 가방 칩: 한 번 누르면 넣기, 밀면 목록이 위아래로 넘어감 (끌어 놓기 없음) */
+function tapChip(el,fn){el.classList.add('tapchip');let st=null;
+  el.addEventListener('pointerdown',e=>{if(e.button>0)return;const sc=el.closest('.bagscroll');st={x:e.clientX,y:e.clientY,t:sc?sc.scrollTop:0,sc,id:e.pointerId};});
+  el.addEventListener('pointerup',e=>{if(!st||st.id!==e.pointerId)return;const s=st;st=null;if(Math.hypot(e.clientX-s.x,e.clientY-s.y)>10)return;if(s.sc&&Math.abs(s.sc.scrollTop-s.t)>4)return;fn();});
+  el.addEventListener('pointercancel',()=>{st=null;});
+  el.addEventListener('click',e=>{if(e.detail===0)fn();});}
 const inRect=(el,x,y)=>{const r=el.getBoundingClientRect();return x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom;};
 /* PC: 마우스를 손가락처럼 — 누르고 끌면 목록·화면이 넘어가고(휴대폰 스와이프와 같게), 끈 뒤 손을 떼도 클릭으로 치지 않음, 그림을 끌어도 브라우저 기본 끌기 안 함 */
 (function(){
@@ -2257,7 +2264,7 @@ const inRect=(el,x,y)=>{const r=el.getBoundingClientRect();return x>=r.left&&x<=
   const near=(el,f)=>{for(let n=el;n&&n.nodeType===1&&n!==document.documentElement;n=n.parentElement)if(f(n))return n;return null;};
   let ms=null,swallow=false;
   addEventListener('pointerdown',e=>{ms=null;if(e.pointerType!=='mouse'||e.button!==0)return;const t=e.target;
-    if(!t.closest||t.closest('input,textarea,select,canvas,.ichip,.bag,.joy,.hatk'))return;
+    if(!t.closest||t.closest('input,textarea,select,canvas,.ichip:not(.tapchip),.bag,.joy,.hatk'))return;
     const nx=near(t,canX),ny=near(t,canY);if(!nx&&!ny)return;
     ms={x:e.clientX,y:e.clientY,nx,ny,l:nx?nx.scrollLeft:0,tp:ny?ny.scrollTop:0,moved:false};},true);
   addEventListener('pointermove',e=>{if(!ms||e.pointerType!=='mouse')return;if(!(e.buttons&1)){ms=null;return;}const dx=e.clientX-ms.x,dy=e.clientY-ms.y;
@@ -2938,7 +2945,7 @@ function renderLab(){
   if(!have.length)box.innerHTML='<div class="empty">채굴 창에서 원소를 캐 오세요</div>';
   have.forEach(k=>{const b=document.createElement('button');b.className='ichip';b.setAttribute('aria-label',`${ELEM[k].n} ${S.inv[k]}개, 조합판에 넣기`);
     b.innerHTML=elHTML(k)+`<span class="cnt">${S.inv[k]}</span><span class="nm">${ELEM[k].n}</span>`;
-    draggable(b,{ghost:()=>elHTML(k),tap:()=>addBoard(k),move:(x,y)=>board.classList.toggle('over',inRect(board,x,y)),end:()=>board.classList.remove('over'),drop:(x,y)=>{if(inRect(board,x,y))addBoard(k);}});
+    tapChip(b,()=>addBoard(k));
     box.appendChild(b);});
   const order=S.bOrder.filter(k=>S.board[k]>0);const f=$('#bformula');
   if(order.length){f.classList.remove('ph');f.innerHTML=fmt(order.map(k=>k+(S.board[k]>1?S.board[k]:'')).join(''));}
@@ -3102,14 +3109,14 @@ function renderSynth(){
   if(!haveB.length)subsBox.innerHTML='<div class="empty">조합 탭에서 포도당, 이산화 규소, 탄산 칼슘, 산화 철(Ⅲ), 산화 알루미늄을 만들어 오세요</div>';
   haveB.forEach(k=>{const b=document.createElement('button');b.className='ichip';b.setAttribute('aria-label',`${baseName(k)} ${baseHave(k)}개, 합성판에 넣기`);
     b.innerHTML=`${baseChip(k)}<span class="cnt">${baseHave(k)}</span><span class="nm">${baseName(k)}</span>`;
-    draggable(b,{ghost:()=>baseChip(k),tap:()=>addSyn('s',k),move:(x,y)=>sboard.classList.toggle('over',inRect(sboard,x,y)),end:()=>sboard.classList.remove('over'),drop:(x,y)=>{if(inRect(sboard,x,y))addSyn('s',k);}});
+    tapChip(b,()=>addSyn('s',k));
     subsBox.appendChild(b);});
   const elBox=$('#synEls');elBox.innerHTML='';
   const haveE=ORDER.filter(k=>S.inv[k]>0);
   if(!haveE.length)elBox.innerHTML='<div class="empty">채굴 창에서 원소를 캐 오세요</div>';
   haveE.forEach(k=>{const b=document.createElement('button');b.className='ichip';b.setAttribute('aria-label',`${ELEM[k].n} ${S.inv[k]}개, 합성판에 넣기`);
     b.innerHTML=elHTML(k)+`<span class="cnt">${S.inv[k]}</span><span class="nm">${ELEM[k].n}</span>`;
-    draggable(b,{ghost:()=>elHTML(k),tap:()=>addSyn('e',k),move:(x,y)=>sboard.classList.toggle('over',inRect(sboard,x,y)),end:()=>sboard.classList.remove('over'),drop:(x,y)=>{if(inRect(sboard,x,y))addSyn('e',k);}});
+    tapChip(b,()=>addSyn('e',k));
     elBox.appendChild(b);});
   /* 화석 */
   const fosBox=$('#synFos');fosBox.innerHTML='';S.fos=S.fos||{};
@@ -3120,7 +3127,7 @@ function renderSynth(){
   const fosChip=k=>`<span class="pill pimg fos"><img src="${fossilThumb(k)}" alt=""></span>`;
   haveF.forEach(k=>{const b=document.createElement('button');b.className='ichip';b.setAttribute('aria-label',`${ITEM[k].n} 화석 ${S.fos[k]}개, 합성판에 넣기`);
     b.innerHTML=`${fosChip(k)}<span class="cnt">${S.fos[k]}</span><span class="nm">${S.synFound[k]?ITEM[k].n:'???'} 화석</span>`;
-    draggable(b,{ghost:()=>fosChip(k),tap:()=>addSyn('f',k),move:(x,y)=>sboard.classList.toggle('over',inRect(sboard,x,y)),end:()=>sboard.classList.remove('over'),drop:(x,y)=>{if(inRect(sboard,x,y))addSyn('f',k);}});
+    tapChip(b,()=>addSyn('f',k));
     fosBox.appendChild(b);});
   sb.f=sb.f||{};const pool=t=>t[0]==='s'?sb.s:t[0]==='f'?sb.f:sb.e;
   const ord=sb.o.filter(t=>pool(t)[t.slice(2)]>0);const f=$('#sformula');
@@ -3659,6 +3666,8 @@ let HITS=[];
 /* 화산·생명체는 조금 더 크게 */
 const itemK=(id,it)=>isVol(id)||it.wh?1.6:LIFE_CATS.includes(it.cat)?1.4:1;
 let placing=null,selId=null,dragTile=null,trayCat='all';
+/* 여러 개 고르기: multi = 고른 아이템 id 모음 (한꺼번에 치우기·옮기기) */
+let multi=null;const isSel=id=>id===selId||!!(multi&&multi.has(id));
 function lockedMsg(){const lv=(S.tf&&S.tf.lv)||1,nx=MAP_STEPS.find(([k,s])=>s>areaN());
   return nx?`아직 열리지 않은 땅이에요<br><small>테라포밍 Lv.${nx[0]}이 되면 ${nx[1]}×${Math.min(MAPH,Math.round(nx[1]*1.5))}로 넓어져요 (지금 Lv.${lv})</small>`:'꾸밀 수 없는 곳이에요';}
 /* 화면은 열린 땅(+둘레 2칸)만 보이게 */
@@ -3735,7 +3744,7 @@ function drawMap(now){
   both(g=>{const ax=(A.o-gx0)*TS,bx=(A.x1-gx0)*TS,ay=(A.oy-gy0)*TS,by=(A.y1-gy0)*TS;g.fillStyle='rgba(8,12,30,.45)';
     g.fillRect(0,0,nw,ay);g.fillRect(0,by,nw,nh-by);g.fillRect(0,ay,ax,by-ay);g.fillRect(bx,ay,nw-bx,by-ay);
     g.fillStyle='rgba(255,255,255,.55)';g.fillRect(ax-1,ay-1,bx-ax+2,1);g.fillRect(ax-1,by,bx-ax+2,1);g.fillRect(ax-1,ay-1,1,by-ay+2);g.fillRect(bx,ay-1,1,by-ay+2);});
-  if(placing||selId)both(g=>{g.fillStyle='rgba(255,255,255,.16)';for(let i=1;i<GW;i++)g.fillRect(i*TS,0,1,nh);for(let i=1;i<GH;i++)g.fillRect(0,i*TS,nw,1);});
+  if(placing||selId||multi)both(g=>{g.fillStyle='rgba(255,255,255,.16)';for(let i=1;i<GW;i++)g.fillRect(i*TS,0,1,nh);for(let i=1;i<GH;i++)g.fillRect(0,i*TS,nw,1);});
   const wx=weatherToday();
   if(Lo.air&&wx&&wx.k!=='sun')both(g=>{g.fillStyle=wx.k==='cloud'?'rgba(40,50,70,.12)':'rgba(30,40,70,.2)';g.fillRect(0,0,nw,nh);});
   if(!Lo.ozone)both(g=>{g.fillStyle='rgba(150,90,210,.10)';g.fillRect(0,0,nw,nh);});
@@ -3758,12 +3767,13 @@ function drawMap(now){
   /* ⑤ 아이템: 납작한 것(연잎) 먼저, 나머지는 뒤→앞 순서로 세워서 */
   const wdx=wx?wx.dx:0,wdy=wx?wx.dy:0,wst=wx?wx.str:0,idx=PV.a*wdx+PV.c*wdy,idy=PV.b*wdx+PV.d*wdy;
   stepWalkers(now,Lo);
-  const pos=p=>{if(p.id===selId&&dragTile)return [dragTile.x,dragTile.y];const m=MV[p.id];if(!m||!m.dur||p.id===selId)return [p.x,p.y];const t=Math.min(1,(now-m.t0)/m.dur);return [m.x+(m.tx-m.x)*t,m.y+(m.ty-m.y)*t];};
+  const anc=dragTile&&selId&&S.pl.find(q=>q.id===selId);
+  const pos=p=>{if(anc&&p.id===selId)return [dragTile.x,dragTile.y];if(anc&&multi&&multi.has(p.id)&&multi.has(selId))return [p.x+dragTile.x-anc.x,p.y+dragTile.y-anc.y];const m=MV[p.id];if(!m||!m.dur||isSel(p.id))return [p.x,p.y];const t=Math.min(1,(now-m.t0)/m.dur);return [m.x+(m.tx-m.x)*t,m.y+(m.ty-m.y)*t];};
   const hAtF=(x,y)=>hOf(tAt(Math.round(x),Math.round(y)));
   HITS=[];
-  S.pl.filter(p=>p.item==='lilypad').forEach(p=>{const [tx,ty]=pos(p);GND(0);if(p.id===selId)ctx.globalAlpha=.6+.4*Math.abs(Math.sin(now/250));
+  S.pl.filter(p=>p.item==='lilypad').forEach(p=>{const [tx,ty]=pos(p);GND(0);if(isSel(p.id))ctx.globalAlpha=.6+.4*Math.abs(Math.sin(now/250));
     ctx.drawImage(itemSprite(p.item),tx*TS,ty*TS,TS,TS);ctx.globalAlpha=1;
-    if(p.id===selId){ctx.strokeStyle='#ffd34d';ctx.lineWidth=1;ctx.strokeRect(tx*TS+.5,ty*TS+.5,TS-1,TS-1);}
+    if(isSel(p.id)){ctx.strokeStyle='#ffd34d';ctx.lineWidth=1;ctx.strokeRect(tx*TS+.5,ty*TS+.5,TS-1,TS-1);}
     const Q=[isoP(tx*TS,ty*TS),isoP((tx+1)*TS,ty*TS),isoP(tx*TS,(ty+1)*TS),isoP((tx+1)*TS,(ty+1)*TS)],qx=Q.map(q=>q.x),qy=Q.map(q=>q.y),bx=Math.min(...qx),by=Math.min(...qy);
     HITS.push({id:p.id,x:bx,y:by,w:Math.max(...qx)-bx,h:Math.max(...qy)-by,sp:itemSprite(p.item),f:false});});
   const sk=e=>{const s=e.p?szOf(e.p):1;return isoP((e.xy[0]+s)*TS,(e.xy[1]+s)*TS).y;};
@@ -3774,9 +3784,9 @@ function drawMap(now){
     const c=isoP((tx+s/2)*TS,(ty+s/2)*TS,h),foot=s*TS*(PV.b+PV.d)*PV.foot,aw=Math.abs(PV.a)+Math.abs(PV.c),rx=Math.min(W*.42,s*TS*aw*.4),ry=rx*Math.min(.5,(PV.b+PV.d)/aw*.9);
     const px=Math.round(c.x-W/2),py=Math.round(c.y+foot-H-bob);
     /* 그림자(납작한 타원) */
-    if(p.id===selId){GND(h);ctx.strokeStyle='#ffd34d';ctx.lineWidth=1.2;ctx.strokeRect(tx*TS+.5,ty*TS+.5,s*TS-1,s*TS-1);}
+    if(isSel(p.id)){GND(h);ctx.strokeStyle='#ffd34d';ctx.lineWidth=1.2;ctx.strokeRect(tx*TS+.5,ty*TS+.5,s*TS-1,s*TS-1);}
     ISO();ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(c.x,c.y+foot*.4,rx,ry,0,0,Math.PI*2);ctx.fill();
-    if(p.id===selId){ctx.globalAlpha=.6+.4*Math.abs(Math.sin(now/250));}
+    if(isSel(p.id)){ctx.globalAlpha=.6+.4*Math.abs(Math.sin(now/250));}
     const flip=mob&&m&&m.face>0;
     if(isSway(it)){/* 바람에 흔들림: 아래는 그대로, 위가 바람 쪽으로 기울며 천천히 흔들림 */
       const k=idx*.12*wst+Math.sin(now/(900+(p.id%5)*120)+p.id)*(.04+.07*wst);
@@ -3880,7 +3890,7 @@ function walkOK(p,it,x,y,Lo){if(!inArea(x,y))return false;const tt=surf(x,y,Lo);
   return !S.pl.some(q=>q!==p&&covers(q,x,y));}
 function stepWalkers(now,Lo){S.pl.forEach(p=>{const it=ITEM[p.item];if(!it||!isMob(it))return;
   let m=MV[p.id];if(!m||(!m.dur&&(m.x!==p.x||m.y!==p.y)))m=MV[p.id]={x:p.x,y:p.y,tx:p.x,ty:p.y,t0:0,dur:0,next:now+800+Math.random()*3000,face:m?m.face:0};
-  if(p.id===selId||placing||(p.item==='frog'&&S.pl.some(q=>q.item==='lilypad'&&q.x===p.x&&q.y===p.y))){m.dur=0;m.x=m.tx=p.x;m.y=m.ty=p.y;m.next=now+1500;return;}
+  if(isSel(p.id)||placing||(p.item==='frog'&&S.pl.some(q=>q.item==='lilypad'&&q.x===p.x&&q.y===p.y))){m.dur=0;m.x=m.tx=p.x;m.y=m.ty=p.y;m.next=now+1500;return;}
   if(m.dur){if(now>=m.t0+m.dur){m.x=m.tx;m.y=m.ty;m.dur=0;m.next=now+900+Math.random()*3200;}return;}
   if(now<m.next)return;
   const dirs=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]].filter(([dx,dy])=>walkOK(p,it,p.x+dx,p.y+dy,Lo));
@@ -3901,24 +3911,27 @@ pcv.addEventListener('pointerdown',e=>{try{pcv.setPointerCapture(e.pointerId);}c
   if(ptrs.size===1){
     if(placing){gest={type:'aim',lx:e.clientX,ly:e.clientY};aimUpdate();return;}
     const t=pickTile(e.clientX,e.clientY,true),it=t&&itemAt(t.x,t.y);
-    gest={type:'pan',sx:e.clientX,sy:e.clientY,cx:cam.x,cy:cam.y,moved:false,drag:!!(it&&it.id===selId),off:it?{x:t.x-it.x,y:t.y-it.y}:{x:0,y:0}};}
+    /* 꾸미기: 아이템을 한 번 누르면 고르기, 아이템을 누른 채 끌면 바로 옮기기 (빈 땅을 끌면 지도 이동) */
+    gest={type:'pan',sx:e.clientX,sy:e.clientY,cx:cam.x,cy:cam.y,moved:false,drag:!!it&&decoOn()&&(!multi||multi.has(it.id)),itId:it?it.id:null,off:it?{x:t.x-it.x,y:t.y-it.y}:{x:0,y:0}};}
   else if(ptrs.size===2){const [a,b]=[...ptrs.values()];gest={type:'pinch',d0:Math.hypot(a.x-b.x,a.y-b.y),z0:cam.z,mx:(a.x+b.x)/2,my:(a.y+b.y)/2};dragTile=null;aimT=null;}});
 pcv.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});if(!gest)return;
   if(gest.type==='aim'){gest.lx=e.clientX;gest.ly=e.clientY;aimUpdate();}
   else if(gest.type==='pan'){const dx=e.clientX-gest.sx,dy=e.clientY-gest.sy;if(Math.hypot(dx,dy)>6)gest.moved=true;if(!gest.moved)return;
-    if(gest.drag){gest.lx=e.clientX;gest.ly=e.clientY;aimUpdate();}else{cam.x=gest.cx-dx/cam.z;cam.y=gest.cy-dy/cam.z;clampCam();}}
+    if(gest.drag){if(selId!==gest.itId){selId=gest.itId;selP=null;if(!multi)renderBar();}gest.lx=e.clientX;gest.ly=e.clientY;aimUpdate();}else{cam.x=gest.cx-dx/cam.z;cam.y=gest.cy-dy/cam.z;clampCam();}}
   else if(gest.type==='pinch'&&ptrs.size===2){const [a,b]=[...ptrs.values()];const mx=(a.x+b.x)/2,my=(a.y+b.y)/2;
     cam.x-=(mx-gest.mx)/cam.z;cam.y-=(my-gest.my)/cam.z;gest.mx=mx;gest.my=my;clampCam();   /* 두 손가락으로 끌면 지도 이동 */
     const w0=toIso(mx,my);cam.z=gest.z0*Math.hypot(a.x-b.x,a.y-b.y)/gest.d0;clampCam();const w1=toIso(mx,my);cam.x+=w0.x-w1.x;cam.y+=w0.y-w1.y;clampCam();}});
 function endPtr(e){if(!ptrs.has(e.pointerId))return;ptrs.delete(e.pointerId);if(!gest)return;
   if(gest.type==='aim'&&e.type==='pointerup'&&aimT)tapMap(aimT);
-  else if(gest.type==='pan'&&e.type==='pointerup'){if(!gest.moved)tapMap(pickTile(e.clientX,e.clientY,!placing));else if(gest.drag&&dragTile){const p=S.pl.find(q=>q.id===selId);if(p)moveItem(p,dragTile);}}
+  else if(gest.type==='pan'&&e.type==='pointerup'){if(!gest.moved)tapMap(pickTile(e.clientX,e.clientY,!placing));else if(gest.drag&&dragTile){const p=S.pl.find(q=>q.id===selId);if(p){if(multi)moveGroup(p,dragTile);else moveItem(p,dragTile);}}if(multi)selId=null;}
   dragTile=null;aimT=null;
   if(gest.type==='pinch'&&ptrs.size===1){const [p]=[...ptrs.values()];gest={type:'pan',sx:p.x,sy:p.y,cx:cam.x,cy:cam.y,moved:true,drag:false};}else if(ptrs.size===0)gest=null;}
 pcv.addEventListener('pointerup',endPtr);pcv.addEventListener('pointercancel',endPtr);
 pcv.addEventListener('wheel',e=>{e.preventDefault();const w0=toIso(e.clientX,e.clientY);cam.z*=e.deltaY<0?1.15:1/1.15;clampCam();const w1=toIso(e.clientX,e.clientY);cam.x+=w0.x-w1.x;cam.y+=w0.y-w1.y;clampCam();},{passive:false});
 $('#storeB').addEventListener('click',()=>{const t=$('#tray'),open=t.hidden;t.hidden=!open;$('#storeB').setAttribute('aria-pressed',String(open));
-  if(!open){placing=null;renderBar();}else renderTray();});
+  if(!open){placing=null;selId=null;multi=null;selP=null;renderBar();}else{renderTray();renderBar();}});
+/* 꾸미기는 창고를 열었을 때만 (닫혀 있으면 지도 보기·움직이기만, 창고·집·작업대 건물은 눌러서 열 수 있음) */
+function decoOn(){const t=document.getElementById('tray');return !!t&&!t.hidden;}
 $('#zin').addEventListener('click',()=>{cam.z*=1.3;clampCam();});$('#zout').addEventListener('click',()=>{cam.z/=1.3;clampCam();});
 /* 놓을 수 있는지: 안 되면 까닭(글), 되면 '' · selfId는 옮기는 중인 아이템(자기 칸은 비어 있는 것으로 봄) */
 function placeWhy(id,t,selfId){const it=ITEM[id],Lo=layersNow(),tt=surf(t.x,t.y,Lo);
@@ -3995,8 +4008,11 @@ function tapMap(t){if(!t)return;if(smPlacing&&S.smPend){smPlaceAt(t);return;}con
   if(placing){if(!placeOK(placing,t))return;
     if(isVol(placing)){volT=t;$('#volM').hidden=false;return;}
     placeAt(t);return;}
+  if(!decoOn()){const I=it&&ITEM[it.item];if(I&&(I.wh||I.hs||I.wbn)){selId=selId===it.id?null:it.id;renderBar();return;}
+    selId=null;selP=null;renderBar();if(it||PAINT_ITEM[S.paint[t.x+','+t.y]]){if(Date.now()-(tapMap.hint||0)>4000){tapMap.hint=Date.now();toast('<b>창고</b>를 누르면 꾸밀 수 있어요<br><small>고르기 · 옮기기 · 치우기</small>',1800);}}return;}
+  if(multi){if(it){if(multi.has(it.id))multi.delete(it.id);else multi.add(it.id);sfx('put');renderBar();}return;}
   if(it){selId=selId===it.id?null:it.id;selP=null;renderBar();return;}
-  if(selId){const p=S.pl.find(q=>q.id===selId);if(p)moveItem(p,t);return;}
+  if(selId){selId=null;renderBar();return;}
   /* 늪·강·호수 칸: 눌러서 고르고, 다른 칸을 누르면 옮김 */
   const k=t.x+','+t.y,pv=S.paint[k];
   if(selP){if(selP.x===t.x&&selP.y===t.y){selP=null;renderBar();return;}
@@ -4012,13 +4028,37 @@ const frogOn=p=>p.item==='lilypad'&&S.pl.some(q=>q.item==='frog'&&q.x===p.x&&q.y
 function moveItem(p,t){if(t.x===p.x&&t.y===p.y)return;
   if(frogOn(p)){toast('연잎 위의 개구리를 먼저 옮겨 주세요',1600);return;}
   if(!placeOK(p.item,t,p.id))return;if(isVol(p.item))unpaintVol(p);p.x=t.x;p.y=t.y;paintAround(p.item,t.x,t.y,p.act);sfx('put');save();}
+/* 여러 개 함께 옮기기: 끈 아이템(anc)이 t로 가는 만큼 모두 같이 · 한 칸이라도 안 되면 그대로 */
+function moveGroup(anc,t){const dx=t.x-anc.x,dy=t.y-anc.y;if(!dx&&!dy)return;
+  const G=S.pl.filter(p=>multi.has(p.id));
+  const bad=G.find(p=>p.item==='lilypad'&&frogOn(p)&&!G.some(q=>q.item==='frog'&&q.x===p.x&&q.y===p.y));if(bad){toast('연잎 위의 개구리도 함께 골라 주세요',1800);sfx('no');return;}
+  const old=G.map(p=>({p,x:p.x,y:p.y}));G.forEach(p=>{if(isVol(p.item))unpaintVol(p);});S.pl=S.pl.filter(p=>!multi.has(p.id));
+  let why='';const order=G.slice().sort((a,b)=>(a.item==='lilypad'?0:1)-(b.item==='lilypad'?0:1));
+  for(const p of order){const nt={x:p.x+dx,y:p.y+dy};why=placeWhy(p.item,nt);if(why)break;p.x=nt.x;p.y=nt.y;S.pl.push(p);}
+  if(why){S.pl=S.pl.filter(p=>!multi.has(p.id));old.forEach(o=>{o.p.x=o.x;o.p.y=o.y;S.pl.push(o.p);});G.forEach(p=>{if(isVol(p.item))paintAround(p.item,p.x,p.y,p.act);});
+    toast(`함께 옮길 수 없어요<br><small>${why}</small>`,2200);sfx('no');return;}
+  G.forEach(p=>paintAround(p.item,p.x,p.y,p.act));HC=null;sfx('put');save();}
+let barDelArm=0,barDelT=0;
+function removeGroup(){const G=S.pl.filter(p=>multi.has(p.id));
+  const keep=G.filter(p=>p.item==='lilypad'&&frogOn(p)&&!G.some(q=>q.item==='frog'&&q.x===p.x&&q.y===p.y)),go=G.filter(p=>!keep.includes(p));
+  go.forEach(p=>{if(isVol(p.item))unpaintVol(p);useItem(p.item,1);});S.pl=S.pl.filter(p=>!go.includes(p));multi=null;selId=null;save();renderBar();renderTray();
+  toast(`${go.length}개를 치우고 창고로 돌려받았어요`+(keep.length?`<br><small>개구리가 앉은 연잎 ${keep.length}개는 남겼어요</small>`:''),2000);}
 function renderBar(){const bar=$('#mapbar');
+  if(multi&&!placing){if(!(smPlacing&&S.smPend)){[...multi].forEach(id=>{if(!S.pl.some(p=>p.id===id))multi.delete(id);});const n=multi.size;bar.hidden=false;
+    bar.innerHTML=`<span class="txt"><b>${n}개</b> 선택됨 · 눌러서 더 고르거나 빼고, 고른 것을 끌면 함께 옮겨요</span><button id="barSame" ${n?'':'disabled'}>같은 것 모두</button><button class="warn" id="barDelAll" ${n?'':'disabled'}>${n}개 치우기</button><button id="barX">닫기</button>`;
+    $('#barSame').onclick=()=>{const ks=new Set(S.pl.filter(p=>multi.has(p.id)).map(p=>p.item));S.pl.forEach(p=>{if(ks.has(p.item))multi.add(p.id);});renderBar();};
+    $('#barDelAll').onclick=()=>{if(barDelArm!==n){barDelArm=n;clearTimeout(barDelT);barDelT=setTimeout(()=>{barDelArm=0;renderBar();},3000);$('#barDelAll').textContent='한 번 더 누르면 치워요';return;}barDelArm=0;removeGroup();};
+    $('#barX').onclick=()=>{multi=null;selId=null;renderBar();};return;}}
   if(smPlacing&&S.smPend){bar.hidden=false;bar.innerHTML=`<span class="txt"><b>⛄ 눈사람</b> 세울 땅을 눌러요</span><button id="barStop">나중에</button>`;
     $('#barStop').onclick=()=>{smPlacing=false;renderBar();toast('행성 보기의 날씨 칸에서 언제든 세울 수 있어요',1800);};return;}
   if(placing){const it=ITEM[placing];bar.hidden=false;bar.innerHTML=`<span class="txt"><b>${it.n}</b> 놓을 자리를 누르고 끌어 맞춘 뒤 손을 떼세요 · 남은 ${avail(placing)}개</span><button id="barStop">그만</button>`;
     $('#barStop').onclick=()=>{placing=null;renderTray();renderBar();};return;}
   const p=selId&&S.pl.find(q=>q.id===selId);
-  if(p){const it=ITEM[p.item];bar.hidden=false;bar.innerHTML=`<span class="txt"><b>${it.n}</b> 선택됨 · 옮길 칸을 탭하거나 끌어 놓으세요</span>${it.wh?'<button id="barWH">창고 열기</button>':''}${it.hs?'<button id="barHS">집 들어가기</button>':''}${it.wbn?'<button id="barWB">작업대 열기</button>':''}<button class="warn" id="barDel">치우기</button><button id="barX">닫기</button>`;
+  if(p&&!decoOn()){const it=ITEM[p.item];bar.hidden=false;bar.innerHTML=`<span class="txt"><b>${it.n}</b></span>${it.wh?'<button id="barWH">창고 열기</button>':''}${it.hs?'<button id="barHS">집 들어가기</button>':''}${it.wbn?'<button id="barWB">작업대 열기</button>':''}<button id="barX">닫기</button>`;
+    if(it.wh)$('#barWH').onclick=()=>openWH();if(it.hs)$('#barHS').onclick=()=>openRoom();if(it.wbn)$('#barWB').onclick=()=>openWB();
+    $('#barX').onclick=()=>{selId=null;renderBar();};return;}
+  if(p){const it=ITEM[p.item];bar.hidden=false;bar.innerHTML=`<span class="txt"><b>${it.n}</b> 선택됨 · 끌어서 옮겨요</span>${it.wh?'<button id="barWH">창고 열기</button>':''}${it.hs?'<button id="barHS">집 들어가기</button>':''}${it.wbn?'<button id="barWB">작업대 열기</button>':''}<button id="barMulti">여러 개</button><button class="warn" id="barDel">치우기</button><button id="barX">닫기</button>`;
+    $('#barMulti').onclick=()=>{multi=new Set([p.id]);selId=null;renderBar();toast('다른 것도 눌러서 함께 골라요<br><small>고른 것을 끌면 함께 옮기고, 치우기로 한꺼번에 돌려받아요</small>',2600);};
     if(it.wh)$('#barWH').onclick=()=>openWH();
     if(it.hs)$('#barHS').onclick=()=>openRoom();
     if(it.wbn)$('#barWB').onclick=()=>openWB();
@@ -4039,7 +4079,7 @@ function renderTray(){
 }
 $('#cats').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;trayCat=b.dataset.c;renderTray();});
 $('#trayItems').addEventListener('click',e=>{const g=e.target.closest('[data-grow]');if(g){if(!g.disabled)growStore(g.dataset.grow);return;}
-  const b=e.target.closest('[data-id]');if(!b)return;const id=b.dataset.id;placing=placing===id?null:id;selId=null;renderTray();renderBar();});
+  const b=e.target.closest('[data-id]');if(!b)return;const id=b.dataset.id;placing=placing===id?null:id;selId=null;multi=null;renderTray();renderBar();});
 
 function renderPlanetTab(){smTick();renderLv();renderInfo();renderLab();renderSynth();renderTray();renderBar();if(pSub==='deco')fitMap();}
 
