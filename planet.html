@@ -1582,7 +1582,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 function elHTML(sym,cls){const e=ELEM[sym];return `<span class="el ${cls||''}" style="--ec:${e.c};--et:${e.t}">${sym}</span>`;}
 function shade(hex,amt){const n=parseInt(hex.slice(1),16);const c=v=>Math.max(0,Math.min(255,v));return '#'+((1<<24)|(c((n>>16)+amt)<<16)|(c((n>>8&255)+amt)<<8)|c((n&255)+amt)).toString(16).slice(1);}
 let toastT=0;
-function toast(msg,ms){const t=$('#toast');t.innerHTML=msg;t.classList.remove('hide');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.add('hide'),ms||2200);}
+function toast(msg,ms){if(BGQ)return;/* 다른 탭에서 자동 진행 중 알림은 안 띄움 */const t=$('#toast');t.innerHTML=msg;t.classList.remove('hide');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.add('hide'),ms||2200);}
 function bumpEl(el){if(!el)return;el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump');}
 function josa(w,pair){const ch=w.replace(/[^가-힣]/g,'').slice(-1);const bat=ch?((ch.charCodeAt(0)-0xAC00)%28)>0:false;return w+(bat?pair[0]:pair[1]);}
 /* 앞 조건이 모두 채워져야 다음 조건이 켜짐 */
@@ -1601,7 +1601,7 @@ const DPR=()=>Math.min(3,window.devicePixelRatio||1);
 
 /* ── 소리 ── */
 let AC=null;
-let BGQ=false;   /* 화면 밖에서 자동 진행 중이면 소리 끔 */
+var BGQ=false;   /* 화면 밖에서 자동 진행 중이면 소리 끔 */
 function sfx(type){if(!S.sound||BGQ||document.hidden)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime;
   const tone=(f1,f2,d,wave,vol,at)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=wave;o.frequency.setValueAtTime(f1,t+at);o.frequency.exponentialRampToValueAtTime(f2,t+at+d);g.gain.setValueAtTime(vol,t+at);g.gain.exponentialRampToValueAtTime(.001,t+at+d);o.connect(g).connect(AC.destination);o.start(t+at);o.stop(t+at+d+.02);};
   if(type==='dig'){tone(180,60,.12,'square',.08,0);tone(520,700,.12,'triangle',.06,.12);}
@@ -3895,7 +3895,7 @@ function drawMon(g,m,now){const big=m.big||m.boss,r=monR(m),t=now/1000,sq=Math.s
   if(!m.dead&&m.hp<m.max){const bw=m.boss?40:big?24:14,bx=x-bw/2,by=im?topY-4:y-Math.round(h)-(m.boss?12:5);g.fillStyle='#2a1520';g.fillRect(bx-1,by-1,bw+2,4);g.fillStyle=m.boss?'#ffb03a':'#ff5a5a';g.fillRect(bx,by,Math.max(1,Math.round(bw*m.hp/m.max)),2);}}
 function huntSpawnBoss(){const W=HT.W,H=HT.H,y0=hYMin();let x,y,k=0;do{x=30+Math.random()*(W-60);y=y0+10+Math.random()*(H-y0-20);k++;}while(Math.hypot(x-HT.px,y-HT.py)<110&&k<20);
   HT.mons.push({boss:1,big:1,r:22,x,y,hp:400,max:400,sp:9,ph:Math.random()*6,hit:-1e4,bite:-1e4,nextAtk:0,wd:Math.random()*6.28,wt:0,face:1});
-  const pl=hPlace();huntFx(x,y-40,`👑 ${pl.mon[2]} 등장!`,'#ffd27a');sfx('make');if(!$('#v-hunt').hidden)toast(`👑 우두머리 ${josa(pl.mon[2],'이가')} 나타났어요!<br><small>잡으면 아이템 고르기 상자 + 원소를 많이 받아요</small>`,3000);hBossHud();}
+  const pl=hPlace();huntFx(x,y-40,`👑 ${pl.mon[2]} 등장!`,'#ffd27a');sfx('make');if(!$('#v-hunt').hidden&&performance.now()-hEnterT>1500)toast(`👑 우두머리 ${josa(pl.mon[2],'이가')} 나타났어요!<br><small>잡으면 아이템 고르기 상자 + 원소를 많이 받아요</small>`,3000);hBossHud();}
 function hBossHud(){const el=$('#hBoss');if(!el||!S.hunt)return;const o=hPk(),pl=hPlace();
   el.hidden=false;el.textContent=o.bs===2?`👑 오늘 ${pl.mon[2]} 잡음 · 내일 다시`:o.bs===1?`👑 ${josa(pl.mon[2],'이가')} 나타났어요!`:`👑 우두머리까지 ${Math.max(0,HBOSS_N-o.n)}마리`;
   $('#hPlace').textContent=`${pl.ic} ${pl.n} ▾`;}function huntSpawn(){const big=Math.random()<.3,W=HT.W,H=HT.H;let x,y,k=0;do{x=12+Math.random()*(W-24);y=hYMin()+Math.random()*(H-hYMin()-10);k++;}while(Math.hypot(x-HT.px,y-HT.py)<90&&k<20);
@@ -3909,7 +3909,7 @@ $('#hPlace').addEventListener('click',()=>{if(!HT||HT.out)return;const lv=(S.tf&
     id=>{const p=HPLACES.find(q=>q.id===id);if(!p||id===cur)return;if(lv<p.lv){toast(`${p.n}${josa(p.n,'은는').slice(-1)} 테라포밍 Lv.${p.lv}부터 갈 수 있어요`,2200);return;}
       const hp=HT.hp;S.hunt.place=id;huntNew();HT.hp=hp;save();hHud();hBossHud();toast(`${p.ic} ${p.n}에 왔어요!`,1600);},'사냥터 위 장소 버튼으로 언제든 바꿀 수 있어요');});
 function huntFx(x,y,txt,col){HT.fx.push({x,y,txt,col,t:performance.now()});}
-function huntEnter(){if(!HT)huntNew();renderAutoBtns();S.hunt=S.hunt||{kills:0};$('#hKill').textContent=`사냥 ${S.hunt.kills}`;hHud();hBossHud();
+let hEnterT=0;function huntEnter(){hEnterT=performance.now();if(!HT)huntNew();renderAutoBtns();S.hunt=S.hunt||{kills:0};$('#hKill').textContent=`사냥 ${S.hunt.kills}`;hHud();hBossHud();
   if(Date.now()<(S.huntBan||0))huntBanShow();else{$('#hOut').hidden=true;if(HT.out){huntNew();}}}
 function hHud(){$('#hHp').textContent=Math.max(0,HT.hp);$('#hHpBar').style.width=Math.max(0,HT.hp)+'%';}
 let hBanT=0;
