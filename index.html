@@ -378,6 +378,8 @@ a.sbp-ic{padding:0 9px;color:var(--c-game)}
 .gm-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
 .gm-row input,.gm-row select,.gm-f textarea,.gm-f input{border:1px solid var(--line);padding:7px 10px;font-size:14px;background:#fff}
 .gm-f{display:grid;gap:6px;margin-bottom:16px;max-width:640px}
+.gm-ttl{font-size:12px;font-weight:700;white-space:nowrap}.gm-ttl.t1{color:#7a7f88}.gm-ttl.t2{color:#2f6fd6}.gm-ttl.t3{color:#8a45d0}.gm-ttl.t4{color:#c98a12}
+.gm-tsel{border:1px solid var(--line);padding:4px 6px;font-size:13px;background:#fff}
 .gm-f label{font-weight:700;font-size:14px}
 .gm-f textarea{min-height:110px}
 .gm-note{color:var(--muted);font-size:13px;margin:4px 0 10px}
@@ -3737,7 +3739,9 @@ const GM_CAT = {
   ]
 };
 const gmCatList = s => s.split('|').map(x => { const i = x.indexOf(' '); return [x.slice(0, i), x.slice(i + 1)]; });
-const GM_SUBS = [['prog', '학생 진행'], ['guest', '추천 가입자'], ['gift', '선물 보내기'], ['board', '게시판 관리'], ['alert', '알림'], ['site', '학생 화면 안내']];
+const GM_TTL = {}; [["T1","🌱","새내기 개척자",1],["T2","🏠","행성 주민",1],["T3","🌍","행성 설계자",2],["T4","🪐","두 행성의 주인",2],["T5","🌌","행성 개척 대장",3],["T6","🎓","테라포밍 박사",4],["T7","⛏","흙손",1],["T8","⛏","굴착 기사",2],["T9","⛏","채굴왕",3],["T10","🕳","심연 탐험가",3],["T11","🥈","은빛 손",2],["T12","🥇","황금 손",3],["T13","⚔","초보 사냥꾼",1],["T14","⚔","숙련 사냥꾼",2],["T15","🐲","거대 괴물 사냥꾼",3],["T16","🛡","불사신",3],["T17","🧪","꼬마 화학자",1],["T18","⚗","연금술사",3],["T19","🔧","합성 장인",2],["T20","💎","보석 감정사",3],["T21","🌷","정원사",2],["T22","🐾","동물 친구",2],["T23","🦖","공룡 박사",3],["T24","🪸","바다 지킴이",3],["T25","🛋","인테리어 장인",3],["T26","🎨","무지개 화가",2],["T27","🐉","전설의 수호자",4],["T28","🤝","인사왕",1],["T29","🎁","나눔 천사",2],["T30","💌","수다쟁이",2],["T31","📖","방명록 단골",2],["T32","♥","인기 행성",3],["T33","🔄","교환의 달인",3],["T34","🔬","과학 탐구생",1],["T35","🧬","과학 연구원",2],["T36","🏅","주기율표 마스터",3],["T37","🌏","지구 과학자",3],["T38","🌿","생태학자",3],["T39","👩‍🔬","노벨 과학자",4],["T40","📅","성실한 개척자",1],["T41","🔥","불타는 열정",2],["T42","🏆","주간 챔피언",3],["T43","⏰","개근상",4],["T44","⭐","이달의 개척자",4],["T45","🙋","수업 우수상",3],["T46","🧑‍🏫","도우미",2],["T47","🎉","이벤트 우승",4],["T48","👑","GM",4]].forEach(t => GM_TTL[t[0]] = t);
+const gmTtl = id => { const t = GM_TTL[id]; return t ? `<span class="gm-ttl t${t[3]}">${t[1]} ${esc(t[2])}</span>` : '-'; };
+const GM_SUBS = [['prog', '학생 진행'], ['quest', '퀘스트·칭호'], ['guest', '추천 가입자'], ['gift', '선물 보내기'], ['board', '게시판 관리'], ['alert', '알림'], ['site', '학생 화면 안내']];
 let gmSub = 'prog', gmList = null, gmQ = '';
 const gmT = () => stuDB.pin;
 const gmJ = s => esc(String(s ?? '').replace(/\\/g, '\\\\').replace(/'/g, "\\'"));
@@ -3752,6 +3756,14 @@ function renderGame() {
   gmLoad();
 }
 function gmGo(k) { gmSub = k; renderGame(); }
+async function gmGiveTitle(btn) {
+  const sel = btn.previousElementSibling, o = sel.dataset.o, id = sel.value, t = GM_TTL[id];
+  if (!confirm(`이 학생에게 '${t[2]}' 칭호를 줄까요?`)) return;
+  btn.disabled = true;
+  try { await sbCall('pg_admin_title', {t: gmT(), o, tid: id}); toast(`'${t[2]}' 칭호를 보냈습니다. 학생이 받은 선물에서 받으면 생깁니다.`); }
+  catch(e) { toast(/function|schema|PGRST202/i.test(e.message || '') ? '서버 업데이트(update23)를 먼저 실행해 주세요.' : '보내지 못했습니다.'); }
+  btn.disabled = false;
+}
 function gmOpenGame() {
   const t = gmT();
   if (/\.github\.io$/.test(location.hostname)) { try { if (/^t_/.test(t)) localStorage.setItem('my-planet-token', t); } catch(e) {} window.open('planet.html', '_blank'); return; }
@@ -3768,6 +3780,20 @@ async function gmLoad() {
         ${L.length ? `<div class="gm-wrap"><table class="gm-tbl"><thead><tr><th>이름(아이디)</th><th>추천해 준 학생</th><th>가입</th><th>Lv</th><th>마지막 접속</th><th>상태</th><th></th></tr></thead><tbody>${L.map(g => `<tr class="${g.blocked ? 'gm-off' : ''}"><td>${esc(g.name)}</td><td>${esc(g.ref || '-')}</td><td>${gmDate(g.at)}</td><td class="n">${g.lv || '-'}</td><td>${gmDate(g.u)}</td><td>${g.blocked ? '막힘' : '사용 중'}</td>
           <td style="white-space:nowrap"><button class="gm-btn sm ghost" onclick="gmBlock('${gmJ(g.id)}', ${!g.blocked})">${g.blocked ? '풀기' : '막기'}</button> <button class="gm-btn sm red" onclick="gmDelGuest('${gmJ(g.id)}', '${gmJ(g.name)}')">삭제</button></td></tr>`).join('')}</tbody></table></div>` : '<p class="text-gray-400 py-6 text-center">아직 추천으로 가입한 학생이 없습니다.</p>'}`;
       $('gm-closed').onchange = async e => { try { await sbCall('pg_admin_join_close', {t: gmT(), closed: e.target.checked}); toast(e.target.checked ? '새 추천 가입을 막았습니다.' : '추천 가입을 다시 열었습니다.'); } catch(x) { toast('바꾸지 못했습니다.'); e.target.checked = !e.target.checked; } };
+    }
+    else if (gmSub === 'quest') {
+      let L;
+      try { L = await sbCall('pg_admin_quests', {t: gmT()}) || []; }
+      catch(e) { box.innerHTML = /function|schema|PGRST202/i.test(e.message || '') ? '<p class="gm-err">Supabase에서 supabase-update23-quest-title.sql을 실행했는지 확인하세요.</p>' : gmFail(e); return; }
+      const today = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+      const wkOf = d => { const t = new Date(d + 'T00:00:00Z'), w = (t.getUTCDay() + 6) % 7; t.setUTCDate(t.getUTCDate() - w); return t.toISOString().slice(0, 10); };
+      const wk = wkOf(today), SP = ['T44', 'T45', 'T46', 'T47'];
+      box.innerHTML = `<p class="gm-note">학생이 게임을 저장할 때 바뀌어요. 일일은 오늘, 주간은 이번 주(월요일부터) 기준입니다. 특별 칭호는 학생의 '친구 › 받은 선물'로 갑니다.</p>
+        ${L.length ? `<div class="gm-wrap"><table class="gm-tbl"><thead><tr><th>이름</th><th>Lv</th><th>달고 있는 칭호</th><th>일일(오늘)</th><th>주간</th><th>성장</th><th>과학</th><th>칭호 수</th><th>출석</th><th>특별 칭호 주기</th></tr></thead><tbody>${L.map(r => { const q = r.qs || {}, tl = Array.isArray(r.titles) ? r.titles : [];
+          return `<tr><td>${esc(r.name)}<br><small class="text-gray-400">${esc(r.planet || '')}</small></td><td class="n">${r.lv || 1}</td><td>${r.title ? gmTtl(r.title) : '-'}</td>
+            <td class="n">${q.day === today ? (q.d || 0) : 0} / 4</td><td class="n">${q.wk === wk ? (q.w || 0) : 0} / 8</td><td class="n">${q.g || 0} / 25</td><td class="n">${q.s || 0} / 20</td>
+            <td class="n" title="${esc(tl.map(id => GM_TTL[id] ? GM_TTL[id][2] : id).join(', '))}">${tl.length}</td><td class="n">${q.att || 0}일</td>
+            <td style="white-space:nowrap"><select class="gm-tsel" data-o="${esc(r.o)}">${SP.map(id => `<option value="${id}">${GM_TTL[id][1]} ${GM_TTL[id][2]}</option>`).join('')}</select> <button class="gm-btn sm" onclick="gmGiveTitle(this)">주기</button></td></tr>`; }).join('')}</tbody></table></div>` : '<p class="text-gray-400 py-6 text-center">아직 퀘스트 기록이 있는 학생이 없습니다.</p>'}`;
     }
     else if (gmSub === 'gift') {
       if (!gmList) gmList = await sbCall('pg_admin_list', {t: gmT()}) || [];
