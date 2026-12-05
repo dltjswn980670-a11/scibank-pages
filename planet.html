@@ -515,6 +515,37 @@ nav.tabs{display:flex;background:var(--card);border-top:1px solid var(--line);pa
 .post .pbody.fold{max-height:8.6em;overflow:hidden;-webkit-mask-image:linear-gradient(#000 60%,transparent);mask-image:linear-gradient(#000 60%,transparent)}
 .post [data-pfold]{justify-self:start;color:#b06a00;font-weight:700}
 .post.k-notice{border:2px solid #f0b429;background:#fffaeb}
+.snowrow .smic{font-size:20px;width:24px;text-align:center}
+.smbtns{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;align-items:center}.smbtns .btn small{opacity:.8}
+.smnote{font-size:12px;color:var(--muted)}
+.smbox{max-width:340px}
+#smCv{width:100%;max-width:300px;aspect-ratio:1;display:block;margin:6px auto;border-radius:12px;touch-action:none;image-rendering:pixelated;cursor:grab}
+.smrow{display:flex;gap:6px}.smrow .btn{flex:1}
+#smDeco{display:grid;gap:8px;margin:6px 0}
+.smprev{display:block;margin:0 auto;width:144px;height:192px;image-rendering:pixelated;background:linear-gradient(#cfe0f5,#f4f8ff);border-radius:12px}
+.smpart{display:grid;gap:4px}.smpart>b{font-size:13px}
+.smpart>div{display:flex;flex-wrap:wrap;gap:4px}
+.smpart button{border:1px solid var(--line);background:var(--paper);border-radius:10px;padding:6px 8px;font-size:13px;display:grid;line-height:1.2}
+.smpart button[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.smpart button.lock{opacity:.85;border-style:dashed}.smpart button small{font-size:10px;color:#b06a00}
+.smpart button[aria-pressed="true"] small{color:#ffd27a}
+.smalb{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:8px;max-height:50vh;overflow:auto}
+.smalb figure{margin:0;text-align:center;background:var(--paper);border-radius:10px;padding:6px}
+.smalb img{width:72px;height:96px;image-rendering:pixelated}.smalb figcaption{font-size:11px;color:var(--muted)}
+.bwrite{width:100%}
+.bform .btitle,.pedit .btitle{font:inherit;font-size:15px;font-weight:700;padding:8px 10px;border-radius:10px;border:1px solid var(--line);-webkit-user-select:text;user-select:text;min-width:0}
+.pedit{display:grid;gap:6px}
+.bform .brow{display:flex;gap:6px}.bform .brow .primary{flex:1}
+.plist{list-style:none;margin:0;padding:0;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.plist li+li{border-top:1px solid var(--line)}
+.prow{all:unset;box-sizing:border-box;width:100%;display:grid;grid-template-columns:auto 1fr auto;column-gap:8px;row-gap:2px;align-items:center;padding:10px 12px;cursor:pointer}
+.prow:active{background:var(--paper)}
+.prow .ptl{font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.prow .pgot{font-style:normal;font-size:12px;color:#b06a00;font-weight:700}
+.prow .pmeta{grid-column:2/-1;color:var(--muted);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prow.k-notice{background:#fffaeb}.prow.k-notice .ptl{color:#8a5a00}
+.pback{justify-self:start}
+.pview .ptitle{margin:2px 0 4px;font-size:17px;line-height:1.35;overflow-wrap:anywhere}
 .k-notice .tag{background:#f0b429;color:#3a2a00;font-weight:700}
 .k-notice header b{color:#b06a00}
 .pedit{display:grid;gap:6px}
@@ -1180,6 +1211,12 @@ nav.tabs{display:flex;background:var(--card);border-top:1px solid var(--line);pa
   <div class="rchoices"><button class="rch" data-act="0"><img id="volImg0" alt=""><b>휴화산</b><span>연기가 나지 않아요 · 둘레 땅이 갈색이 돼요</span></button>
     <button class="rch" data-act="1"><img id="volImg1" alt=""><b>활화산</b><span>연기가 나요 · 가운데 용암, 둘레 갈색 땅</span></button></div>
   <button class="later" id="volX">취소</button></div></div>
+<div id="smM" class="modal" hidden><div class="mbox smbox" role="dialog" aria-modal="true" aria-labelledby="smT"><h2 id="smT">⛄ 눈사람 만들기</h2>
+  <p class="hint" id="smHint"></p><canvas id="smCv" width="240" height="240" aria-label="눈밭 (눈덩이를 끌어서 굴려요)"></canvas><div id="smDeco" hidden></div>
+  <div class="smrow"><button class="btn" id="smRe" type="button">다시 굴리기</button><button class="btn primary" id="smNext" type="button" disabled>몸통 완성</button></div>
+  <button class="later" id="smX" type="button">그만두기</button></div></div>
+<div id="smAlbM" class="modal" hidden><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="smAT"><h2 id="smAT">⛄ 눈사람 앨범</h2><p class="hint">눈밭과 함께 녹아 사라진 눈사람들이에요</p>
+  <div id="smAlb" class="smalb"></div><button class="later" id="smAlbX" type="button">닫기</button></div></div>
 <div id="toast" class="hide" role="status"></div>
 
 <script>
@@ -1583,6 +1620,7 @@ function elHTML(sym,cls){const e=ELEM[sym];return `<span class="el ${cls||''}" s
 function shade(hex,amt){const n=parseInt(hex.slice(1),16);const c=v=>Math.max(0,Math.min(255,v));return '#'+((1<<24)|(c((n>>16)+amt)<<16)|(c((n>>8&255)+amt)<<8)|c((n&255)+amt)).toString(16).slice(1);}
 let toastT=0;
 function toast(msg,ms){if(BGQ)return;/* 다른 탭에서 자동 진행 중 알림은 안 띄움 */const t=$('#toast');t.innerHTML=msg;t.classList.remove('hide');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.add('hide'),ms||2200);}
+function bgLater(f,ms){if(BGQ)return;/* 다른 탭 자동 진행 중 생긴 알림은 늦게 띄우지도 않음 */setTimeout(f,ms);}
 function bumpEl(el){if(!el)return;el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump');}
 function josa(w,pair){const ch=w.replace(/[^가-힣]/g,'').slice(-1);const bat=ch?((ch.charCodeAt(0)-0xAC00)%28)>0:false;return w+(bat?pair[0]:pair[1]);}
 /* 앞 조건이 모두 채워져야 다음 조건이 켜짐 */
@@ -2349,7 +2387,7 @@ function strike(t,inc,onBreak,p,shakeKey){const pw=S.look.pick+1;anim.swingUntil
   burst(p.x+16,p.y+14,soilCol(S.mine.lv),12);const got=onBreak();sfx('dig');tryFossil();tutEv('dig');qEv('dig');if(S.mine.lv>=3)qEv('deep');qMaxLv(S.mine.lv);if(got)qEv('find');
   const m=S.mine;if(got){m.left=Math.max(0,m.left-1);giveElement(p.x+16,p.y+6);
     if(m.left===0){S.mDone=Math.max(S.mDone==null?-1:S.mDone,m.lv);qEv('floor');}
-    if(m.left===0)setTimeout(()=>toast(deepest(m.lv)?'이 곡괭이로 갈 수 있는 가장 깊은 층의 원소를 모두 찾았어요!<br>\'지상으로\' 버튼으로 올라가요':(m.lv>0?'숨은 원소를 모두 찾았어요!<br>\'다음층으로\' 내려가거나 \'지상으로\' 올라갈 수 있어요':'숨은 원소를 모두 찾았어요!<br>\'다음층으로\' 버튼을 눌러 보세요'),2600),900);}
+    if(m.left===0)bgLater(()=>toast(deepest(m.lv)?'이 곡괭이로 갈 수 있는 가장 깊은 층의 원소를 모두 찾았어요!<br>\'지상으로\' 버튼으로 올라가요':(m.lv>0?'숨은 원소를 모두 찾았어요!<br>\'다음층으로\' 내려가거나 \'지상으로\' 올라갈 수 있어요':'숨은 원소를 모두 찾았어요!<br>\'다음층으로\' 버튼을 눌러 보세요'),2600),900);}
   else if(!autoM)toast('원소가 채굴되지 않았어요.',1400);
   save();renderMineInfo();
 }
@@ -2406,8 +2444,8 @@ function giveElement(bx,by){
   const sym=pickElem();S.inv[sym]=(S.inv[sym]||0)+1;if(sym==='Ag'||sym==='Au')qEv(sym.toLowerCase());
   /* 광맥 지대: 25% 확률로 광석 덩어리 → 같은 원소 2~4개 더 */
   if(tierOf(S.mine.lv)===7&&Math.random()<.25){const ex=2+Math.floor(Math.random()*3);S.inv[sym]+=ex;if(sym==='Ag'||sym==='Au')for(let i=0;i<ex;i++)qEv(sym.toLowerCase());
-    setTimeout(()=>toast(`⛏ 광석 덩어리! ${ELEM[sym].n} ${ex}개 더`,1800),700);}
-  const nt=addXP(XP.mine);if(nt.length)setTimeout(()=>toast(nt.join('<br>'),2600),600);
+    bgLater(()=>toast(`⛏ 광석 덩어리! ${ELEM[sym].n} ${ex}개 더`,1800),700);}
+  const nt=addXP(XP.mine);if(nt.length)bgLater(()=>toast(nt.join('<br>'),2600),600);
   const cr=mcv.getBoundingClientRect(),sr=stage.getBoundingClientRect(),sc=cr.width/BW;
   const p=document.createElement('div');p.className='pop';p.innerHTML=elHTML(sym)+`<span class="nm">${ELEM[sym].n}</span>`;
   p.style.left=(cr.left-sr.left+bx*sc)+'px';p.style.top=(cr.top-sr.top+by*sc)+'px';stage.appendChild(p);
@@ -3154,7 +3192,8 @@ function fossilThumb(id){if(fosThumbC[id])return fosThumbC[id];const sp=fossilSp
 /* 흙을 깰 때 가끔 화석: 지하 1~2층 신생대, 3~4층 중생대, 5~6층 고생대, 7층 아래 선캄브리아대 */
 function tryFossil(){const e=eraOfLv(S.mine.lv);if(!e||Math.random()>.06)return;const L=PALEO.filter(x=>x.era===e),f=L[Math.floor(Math.random()*L.length)];
   S.fos=S.fos||{};S.fos[f.id]=(S.fos[f.id]||0)+1;save();
-  setTimeout(()=>{sfx('make');toast(`<img class="tico" src="${fossilThumb(f.id)}" alt=""> ${f.n} 화석을 찾았어요!<br><small>${ERA[e].n} 지층 · 실험실 합성 탭에서 복원해요</small>`,3200);},900);}
+  if(BGQ)return;/* 다른 탭에서 자동 캐기 중엔 화석 알림 안 띄움 (0.9초 뒤라 BGQ가 풀린 뒤 뜨던 문제) */
+  setTimeout(()=>{if(document.hidden||$('#v-mine').hidden)return;sfx('make');toast(`<img class="tico" src="${fossilThumb(f.id)}" alt=""> ${f.n} 화석을 찾았어요!<br><small>${ERA[e].n} 지층 · 실험실 합성 탭에서 복원해요</small>`,3200);},900);}
 
 /* ═════════ 실험실 결과 연출 ═════════ */
 const labFx=$('#labFx'),fxIn=$('#fxIn');let fxMol=null,fxT=null;
@@ -3357,12 +3396,24 @@ const WDIR=[['북쪽',0,-1],['북동쪽',.7,-.7],['동쪽',1,0],['남동쪽',.7,
 const WSTR=['약하게','보통으로','세게'];
 function hashStr(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
 let wxC=null;
-function weatherToday(){const Lo=layersNow();if(!Lo.air)return null;const day=kstDay(),key=day+'|'+S.mapSeed+'|'+(Lo.ocean?1:0)+(Lo.warm?1:0);if(wxC&&wxC.key===key)return wxC;
+/* 날씨: 하루 날씨를 뽑되, 눈은 한번 오면 이틀 이어지고(ph 1·2), 사흘째·나흘째는 눈밭이 녹는 날이라 눈이 안 옴(ph 3·4)
+   2026-01-01부터 날마다 차례로 따져서 어느 날 봐도 같은 결과 */
+const WX_D0=Date.UTC(2026,0,1),wxDayIdx=()=>Math.floor((Date.now()+9*3600e3-WX_D0)/864e5),wxDayStr=d=>new Date(WX_D0+d*864e5).toISOString().slice(0,10);
+function wxRoll(d,Lo,noSnow){const key=wxDayStr(d)+'|'+S.mapSeed+'|'+(Lo.ocean?1:0)+(Lo.warm?1:0);
   const r=rng(hashStr(key));r();r();const pool=[['sun','맑음',3],['cloud','구름 많음',2]];
-  if(Lo.ocean){pool.push(['rain','비',2]);pool.push(['snow','눈',Lo.warm?.5:2]);}
+  if(Lo.ocean){pool.push(['rain','비',2]);if(!noSnow)pool.push(['snow','눈',Lo.warm?.5:2]);}
   let tot=pool.reduce((s,p)=>s+p[2],0),x=r()*tot,w=pool[0];for(const p of pool){x-=p[2];if(x<0){w=p;break;}}
   const di=Math.floor(r()*8),si=Math.floor(r()*3);
-  return wxC={key,k:w[0],n:w[1],dir:WDIR[di][0],dx:WDIR[di][1],dy:WDIR[di][2],si,str:[.35,.65,1][si],sn:WSTR[si]};}
+  return {k:w[0],n:w[1],dir:WDIR[di][0],dx:WDIR[di][1],dy:WDIR[di][2],si,str:[.35,.65,1][si],sn:WSTR[si]};}
+function weatherToday(){const Lo=layersNow();if(!Lo.air)return null;const td=wxDayIdx(),key=td+'|'+S.mapSeed+'|'+(Lo.ocean?1:0)+(Lo.warm?1:0);if(wxC&&wxC.key===key)return wxC;
+  let ph=0,prev=null,cur=null;
+  for(let d=0;d<=td;d++){if(ph===1){cur=Object.assign({},prev);ph=2;}else{cur=wxRoll(d,Lo,ph===2||ph===3);ph=cur.k==='snow'?1:ph===2?3:ph===3?4:0;}prev=cur;}
+  return wxC=Object.assign(cur,{key,ph});}
+/* 눈밭이 덮인 정도 0~1: 눈 첫날 0→1, 둘째 날 1, 사흘째 1→0.5, 나흘째 0.5→0 */
+let SNOW_DBG=null;
+function snowPhase(){if(SNOW_DBG)return SNOW_DBG.ph;const w=weatherToday();return w?w.ph||0:0;}
+function snowLv(){if(SNOW_DBG)return SNOW_DBG.lv;const ph=snowPhase(),f=((Date.now()+9*3600e3)%864e5)/864e5;
+  return ph===1?f:ph===2?1:ph===3?1-.5*f:ph===4?.5-.5*f:0;}
 const WICON={
   sun:'<svg viewBox="0 0 24 24" fill="none" stroke="#f0a020" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5" fill="#ffd34d"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>',
   cloud:'<svg viewBox="0 0 24 24" fill="#dfe6ef" stroke="#7c8aa0" stroke-width="1.6" stroke-linejoin="round"><path d="M7 18h10a4 4 0 0 0 .4-8A5.5 5.5 0 0 0 6.8 9.2 4.4 4.4 0 0 0 7 18z"/></svg>',
@@ -3376,7 +3427,155 @@ function renderWx(){const box=$('#wxBox');if(!box)return;const w=weatherToday();
   if(!w){box.innerHTML=`<div class="wrow">${WICON.none}<span><b>오늘 날씨: 없음</b><br><small>대기가 생기면 날마다 날씨가 바뀌어요</small></span></div>`;return;}
   const act=(S.pl||[]).filter(p=>isVol(p.item)&&p.act!==0).length;
   box.innerHTML=`<div class="wrow">${WICON[w.k]}<span><b>오늘 날씨: ${w.n}</b><br><small>바람: ${w.dir}으로 ${w.sn} 불어요</small></span>${arrowSvg(w.dx,w.dy)}</div>`
-    +(act?`<div class="wrow">${WICON.volcano}<span><b>활화산 ${act}개</b><br><small>연기가 나고 있어요 · 바람을 따라 ${w.dir}으로 날려요</small></span></div>`:'');}
+    +(act?`<div class="wrow">${WICON.volcano}<span><b>활화산 ${act}개</b><br><small>연기가 나고 있어요 · 바람을 따라 ${w.dir}으로 날려요</small></span></div>`:'')+smWxHTML();}
+
+/* ═════════ 눈사람: 눈밭에서 굴려 만들고, 꾸미고, 행성에 세움 · 눈밭이 녹으면 함께 녹아 앨범에 남음 ═════════ */
+const SM_PARTS={
+  eye:{n:'눈',o:[['button','단추',0],['stone','돌',{silverbar:1}],['coal','숯',{silverbar:1}]]},
+  nose:{n:'코',o:[['carrot','당근',0],['twig','나뭇가지',{silverbar:1}],['none','없음',0]]},
+  arm:{n:'팔',o:[['stick','나뭇가지',0],['glove','장갑 낀 팔',{silverbar:2}],['none','없음',0]]},
+  hat:{n:'모자',o:[['none','없음',0],['beanie','털모자',{gem:1}],['bucket','양동이',{silverbar:2}],['santa','산타모자',{goldbar:1}]]},
+  scarf:{n:'목도리',o:[['none','없음',0],['red','빨강',0],['green','초록',{gem:1}],['yellow','노랑',{gem:1}],['blue','파랑',{gem:1}]]}};
+const SM_DEF={eye:'button',nose:'carrot',arm:'stick',hat:'none',scarf:'red'},SM_MAX=3;
+const SCARF_C={red:['#d8363a','#a8222a'],green:['#3a9a4a','#25703a'],yellow:['#f2c230','#c99a18'],blue:['#3a6fe0','#2a4fb0']};
+const smOwned=(k,v)=>{const o=SM_PARTS[k].o.find(q=>q[0]===v);return !!o&&(!o[2]||(S.smOwn||[]).includes(k+':'+v));};
+const GEM_IDS=()=>Object.keys(ITEM).filter(id=>/^g_/.test(id)&&ITEM[id].cat==='gem');
+const priceTxt=p=>Object.entries(p).map(([k,n])=>`${k==='gem'?'💎 보석':ITEM[k].n} ${n}`).join(' + ');
+function canPay(p){return Object.entries(p).every(([k,n])=>k==='gem'?GEM_IDS().reduce((s,id)=>s+(S.items[id]||0),0)>=n:avail(k)>=n);}
+function pay(p){Object.entries(p).forEach(([k,n])=>{if(k==='gem'){for(let i=0;i<n;i++){const id=GEM_IDS().sort((a,b)=>(S.items[b]||0)-(S.items[a]||0))[0];S.items[id]--;}}else useItem(k,-n);});}
+const smEv=()=>{const ph=snowPhase();if(ph!==1&&ph!==2)return null;const st=wxDayIdx()-(ph-1);if(!S.snowEv||S.snowEv.s!==st)S.snowEv={s:st,n:0};return S.snowEv;};
+/* 녹은 정도: 눈 오는 날은 0, 녹는 날은 눈밭이 줄어든 만큼 */
+const smMelt=()=>snowPhase()>=3?Math.min(1,1-snowLv()):0;
+/* 눈밭이 다 녹으면 눈사람은 앨범으로 */
+function smTick(){if(!S.sm||!S.sm.length)return;if(snowLv()>0||snowPhase()===1)return;
+  S.smAlb=S.smAlb||[];S.sm.forEach(o=>S.smAlb.unshift({b:o.b,h:o.h,d:o.d,made:o.made,gone:kstDay()}));S.smAlb=S.smAlb.slice(0,60);
+  const n=S.sm.length;S.sm=[];save();toast(`☀ 눈밭이 다 녹아 눈사람 ${n}개가 사라졌어요<br><small>⛄ 눈사람 앨범에 남아 있어요 · 눈(고체)이 녹아 물(액체)이 됐어요</small>`,3600);}
+function smWxHTML(){if(!S)return '';const ph=snowPhase(),lv=snowLv(),pc=Math.round(lv*100),ev=smEv(),alb=(S.smAlb||[]).length;let h='';
+  if(ph===1||ph===2)h+=`<div class="wrow snowrow"><span class="smic">❄</span><span><b>눈 ${ph}일째 · 눈밭 ${pc}%</b><br><small>${ph===1?'눈이 점점 쌓이고 있어요 · 내일도 눈이 와요':'눈이 다 쌓였어요 · 내일부터 녹기 시작해요'}</small></span></div>`;
+  else if((ph===3||ph===4)&&lv>0)h+=`<div class="wrow snowrow"><span class="smic">💧</span><span><b>눈밭이 녹고 있어요 · ${pc}%</b><br><small>눈(고체)이 녹아 물(액체)이 돼요${(S.sm||[]).length?' · 눈사람도 녹아요':''}</small></span></div>`;
+  const B=[];
+  if(ev){if(S.smPend)B.push(`<button class="btn primary" data-sm="place">⛄ 만든 눈사람 세우기</button>`);
+    else if(lv<.5)B.push(`<span class="smnote">눈밭이 50% 넘게 쌓이면 눈사람을 만들 수 있어요</span>`);
+    else if(ev.n>=SM_MAX)B.push(`<span class="smnote">이번 눈에는 눈사람 ${SM_MAX}개를 다 만들었어요</span>`);
+    else B.push(`<button class="btn primary" data-sm="make">⛄ 눈사람 만들기 <small>(${ev.n}/${SM_MAX})</small></button>`);}
+  else if(S.smPend)B.push(`<button class="btn primary" data-sm="place">⛄ 만든 눈사람 세우기</button>`);
+  if(alb)B.push(`<button class="btn" data-sm="alb">⛄ 눈사람 앨범 ${alb}</button>`);
+  return h+(B.length?`<div class="smbtns">${B.join('')}</div>`:'');}
+$('#wxBox').addEventListener('click',e=>{const b=e.target.closest('[data-sm]');if(!b)return;const k=b.dataset.sm;
+  if(k==='make')smOpen();else if(k==='place')smGoPlace();else if(k==='alb')smAlbum();});
+
+/* ── 눈사람 그림 (코드 픽셀) · b: 몸통 지름 8~12, h: 머리 지름 5~8, m: 녹은 정도 ── */
+const smSC={};
+function smSprite(d,b,hd,m){const st=m>=.85?4:m>=.6?3:m>=.35?2:m>=.1?1:0;d=Object.assign({},SM_DEF,d||{});
+  const key=[d.eye,d.nose,d.arm,d.hat,d.scarf,b,hd,st].join();if(smSC[key])return smSC[key];
+  const W=24,H=32,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+  const P=(x,y,col)=>{g.fillStyle=col;g.fillRect(Math.round(x),Math.round(y),1,1);};
+  const disc=(cx,cy,r,ry)=>{for(let y=-ry;y<=ry;y++)for(let x=-r;x<=r;x++){const q=(x*x)/(r*r+.6)+(y*y)/(ry*ry+.6);if(q>1)continue;
+    P(cx+x,cy+y,q>.7?'#9fb3cf':(x+y*.8)>r*.3?'#dde7f4':'#ffffff');}};
+  const cx=11,gy=H-2;
+  if(st===4){/* 물웅덩이 + 남은 꾸미기 */
+    for(let x=-8;x<=8;x++)for(let y=-2;y<=2;y++){const q=x*x/72+y*y/5;if(q<=1)P(cx+x,gy-1+y,q>.6?'#8fbfe8':'#bfe0ff');}
+    disc(cx-2,gy-2,2,1);
+    if(d.nose==='carrot'){P(cx+3,gy-1,'#f08a24');P(cx+4,gy-1,'#d06a10');}else if(d.nose==='twig')P(cx+3,gy-1,'#6b4a2b');
+    const ec=d.eye==='coal'?'#111':d.eye==='stone'?'#777b84':'#2b2b38';P(cx-5,gy,ec);P(cx-3,gy+1,ec);
+    if(SCARF_C[d.scarf]){const s=SCARF_C[d.scarf];P(cx+5,gy-2,s[0]);P(cx+6,gy-2,s[0]);P(cx+7,gy-1,s[1]);}
+    if(d.arm!=='none'){P(cx-7,gy-2,'#6b4a2b');P(cx-8,gy-3,'#6b4a2b');}
+    return smSC[key]=c;}
+  const sh=[0,1,1,2][st],rb=Math.max(3,Math.round(b/2)-sh),ryb=Math.max(2,rb-[0,0,1,2][st]),rh=Math.max(2,Math.round(hd/2)-(st>=2?1:0)),tilt=[0,1,1,2][st];
+  const by=gy-ryb,hx=cx+tilt,hy=by-ryb-rh+1+(st>=2?1:0);
+  /* 팔 (몸통 뒤쪽에서 나옴) */
+  if(d.arm!=='none'){const ay=by-Math.max(1,ryb-2),dr=st>=2?1:0,br='#6b4a2b';
+    for(let i=1;i<=4;i++){P(cx-rb-i+1,ay-i+1+dr*i,br);P(cx+rb+i-1,ay-i+1+dr*i,br);}
+    P(cx-rb-2,ay-3+dr*2,br);P(cx+rb+2,ay-3+dr*2,br);
+    if(d.arm==='glove'){const gc='#d23a3a';[[-rb-4,-3],[-rb-5,-3],[-rb-4,-4]].forEach(([x,y])=>P(cx+x,ay+y+dr*4,gc));[[rb+4,-3],[rb+5,-3],[rb+4,-4]].forEach(([x,y])=>P(cx+x,ay+y+dr*4,gc));}}
+  disc(cx,by,rb,ryb);
+  /* 몸통 단추 */
+  if(d.eye==='button'&&ryb>=4){P(cx,by-1,'#2b2b38');P(cx,by+1,'#2b2b38');}
+  disc(hx,hy,rh,rh);
+  /* 목도리 */
+  if(SCARF_C[d.scarf]){const s=SCARF_C[d.scarf],ny=by-ryb;for(let x=-rh;x<=rh;x++)P(hx+x-tilt/2,ny,s[0]);for(let x=-rh+1;x<=rh-1;x++)P(hx+x-tilt/2,ny+1,s[1]);P(hx+1,ny+2,s[0]);P(hx+1,ny+3,s[1]);P(hx+2,ny+3,s[0]);}
+  /* 눈·코 */
+  const ec=d.eye==='coal'?'#111111':d.eye==='stone'?'#6d7178':'#2b2b38';P(hx-1,hy-1,ec);P(hx+1,hy-1,ec);
+  if(d.eye==='button'){P(hx-1,hy-2,'#5a5a6a');}
+  if(d.nose==='carrot'){P(hx,hy,'#f08a24');P(hx+1,hy,'#e07a18');if(rh>=3)P(hx+2,hy,'#d06a10');}else if(d.nose==='twig'){P(hx,hy,'#6b4a2b');P(hx+1,hy,'#6b4a2b');}
+  /* 모자 */
+  const top=hy-rh;
+  if(d.hat==='beanie'){for(let y=0;y<3;y++)for(let x=-rh+y;x<=rh-y;x++)P(hx+x,top-y,y===0?'#f4f4f4':'#c8303a');P(hx,top-3,'#f4f4f4');P(hx,top-4,'#f4f4f4');}
+  else if(d.hat==='bucket'){for(let x=-rh-1;x<=rh+1;x++)P(hx+x,top,'#5f6873');for(let y=1;y<=3;y++)for(let x=-rh+1;x<=rh-1;x++)P(hx+x,top-y,x<0?'#aab4bf':'#8e98a4');}
+  else if(d.hat==='santa'){for(let x=-rh;x<=rh;x++)P(hx+x,top,'#f4f4f4');for(let y=1;y<=4;y++)for(let x=-rh+y;x<=rh-y+ (y>2?1:0);x++)P(hx+x+(y>2?1:0),top-y,'#c8303a');P(hx+3,top-4,'#f4f4f4');P(hx+4,top-4,'#f4f4f4');}
+  return smSC[key]=c;}
+/* 지도에 그리기 (아이템처럼 발 위치에 세움) */
+const smEntries=()=>(S.sm||[]).map(o=>({sm:o,xy:[o.x,o.y]}));
+function drawSM(ctx,e,hAtF,ISO){const o=e.sm,[tx,ty]=e.xy,h=hAtF(tx,ty),sp=smSprite(o.d,o.b,o.h,smMelt()),K=IK,W=sp.width*K,H=sp.height*K;
+  const c=isoP((tx+.5)*TS,(ty+.5)*TS,h),foot=TS*(PV.b+PV.d)*PV.foot,px=Math.round(c.x-W/2),py=Math.round(c.y+foot-H);
+  ISO();ctx.fillStyle='rgba(40,60,90,.18)';ctx.beginPath();ctx.ellipse(c.x,c.y+foot*.4,W*.3,W*.3*.45,0,0,Math.PI*2);ctx.fill();ctx.drawImage(sp,px,py,W,H);}
+/* 눈밭 덮개: 칸마다 하얀 점이 덮인 정도만큼 (작은 덩어리 무늬) */
+let snowC=null,snowK='';
+function snowMask(gx0,gy0,GW,GH,lv){const q=Math.round(lv*50)/50,k=[gx0,gy0,GW,GH,q].join();if(snowC&&snowK===k)return snowC;snowK=k;
+  const w=GW*TS,h=GH*TS;snowC=snowC||document.createElement('canvas');snowC.width=w;snowC.height=h;const g=snowC.getContext('2d'),im=g.createImageData(w,h),D=im.data,t=q*1.1-.05;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const X=gx0*TS+x,Y=gy0*TS+y,v=.55*hash(X>>2,Y>>2,31)+.3*hash(X>>1,Y>>1,37)+.15*hash(X,Y,41);
+    if(v<t){const i=(y*w+x)*4,s=hash(X,Y,43)<.13;D[i]=s?220:246;D[i+1]=s?232:250;D[i+2]=255;D[i+3]=255;}}
+  g.putImageData(im,0,0);return snowC;}
+
+/* ── 굴리기 미니게임 ── */
+const smCv=$('#smCv'),smG=smCv.getContext('2d'),SG=60,SC=4;let SMG=null;
+function smOpen(){const ev=smEv();if(!ev||ev.n>=SM_MAX||snowLv()<.5)return;
+  SMG={step:'body',snow:new Uint8Array(SG*SG).fill(1),ball:{x:120,y:200,n:0},body:null,head:null,d:Object.assign({},SM_DEF),drag:false};
+  $('#smM').hidden=false;smStep();smDraw();}
+const smR=n=>6+Math.sqrt(n)*.55;
+function smStep(){const s=SMG.step,nx=$('#smNext');$('#smDeco').hidden=s!=='deco';smCv.hidden=s==='deco';$('#smRe').hidden=s==='deco';
+  if(s==='body'){$('#smHint').innerHTML='① <b>몸통 굴리기</b> · 눈덩이를 끌어서 굴리면 눈이 붙어 커져요';nx.textContent='몸통 완성';}
+  if(s==='head'){$('#smHint').innerHTML='② <b>머리 굴리기</b> · 몸통보다 작게 굴려서 올려요';nx.textContent='머리 올리기';}
+  if(s==='deco'){$('#smHint').innerHTML='③ <b>꾸미기</b> · 부분마다 골라요';nx.textContent='완성하고 세우기';smDecoUI();}
+  smBtn();}
+function smBtn(){const s=SMG.step,r=smR(SMG.ball.n);$('#smNext').disabled=s==='body'?r<14:s==='head'?r<8:false;}
+function smCell(x,y){return x>=0&&y>=0&&x<SG&&y<SG?SMG.snow[y*SG+x]:0;}
+function smRoll(px,py){const b=SMG.ball,r=smR(b.n),dx=px-b.x,dy=py-b.y,d=Math.hypot(dx,dy);if(d<.5)return;
+  const st=Math.min(d,6),nx=b.x+dx/d*st,ny=b.y+dy/d*st,R=smR(b.n);
+  const lo=R,hi=240-R;b.x=Math.max(lo,Math.min(hi,nx));b.y=Math.max(lo,Math.min(hi,ny));
+  if(SMG.body&&SMG.step==='head'&&Math.hypot(b.x-SMG.body.x,b.y-SMG.body.y)<SMG.body.r+R){const a=Math.atan2(b.y-SMG.body.y,b.x-SMG.body.x);b.x=SMG.body.x+Math.cos(a)*(SMG.body.r+R);b.y=SMG.body.y+Math.sin(a)*(SMG.body.r+R);}
+  if(R<36){const c0=Math.floor((b.x-R*.8)/SC),c1=Math.floor((b.x+R*.8)/SC),r0=Math.floor((b.y-R*.8)/SC),r1=Math.floor((b.y+R*.8)/SC);
+    for(let y=r0;y<=r1;y++)for(let x=c0;x<=c1;x++){if(!smCell(x,y))continue;if(Math.hypot((x+.5)*SC-b.x,(y+.5)*SC-b.y)>R*.8)continue;SMG.snow[y*SG+x]=0;b.n++;}}
+  smBtn();}
+function smBall(x,y,r){const g=smG;g.fillStyle='rgba(40,60,90,.2)';g.beginPath();g.ellipse(x+2,y+r*.85,r,r*.35,0,0,Math.PI*2);g.fill();
+  const gr=g.createRadialGradient(x-r*.35,y-r*.35,r*.2,x,y,r);gr.addColorStop(0,'#ffffff');gr.addColorStop(1,'#cfdcee');g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill();
+  g.strokeStyle='#9fb3cf';g.lineWidth=1.5;g.stroke();}
+function smDraw(){if(!SMG||SMG.step==='deco')return;const g=smG;g.fillStyle='#6f8f52';g.fillRect(0,0,240,240);
+  for(let y=0;y<SG;y++)for(let x=0;x<SG;x++){if(SMG.snow[y*SG+x]){g.fillStyle=hash(x,y,5)<.15?'#e4ecf7':'#f7faff';g.fillRect(x*SC,y*SC,SC,SC);}else if(hash(x,y,7)<.25){g.fillStyle='#5f7f44';g.fillRect(x*SC,y*SC,SC,SC);}}
+  if(SMG.body)smBall(SMG.body.x,SMG.body.y,SMG.body.r);
+  smBall(SMG.ball.x,SMG.ball.y,smR(SMG.ball.n));
+  g.fillStyle='rgba(20,30,50,.75)';g.font='bold 13px sans-serif';g.fillText(`${SMG.step==='body'?'몸통':'머리'} 크기 ${Math.round(smR(SMG.ball.n))}`,8,18);}
+smCv.addEventListener('pointerdown',e=>{if(!SMG)return;SMG.drag=true;smCv.setPointerCapture(e.pointerId);});
+smCv.addEventListener('pointermove',e=>{if(!SMG||!SMG.drag)return;const r=smCv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*240,y=(e.clientY-r.top)/r.height*240;
+  for(let i=0;i<4;i++)smRoll(x,y);smDraw();});
+['pointerup','pointercancel'].forEach(t=>smCv.addEventListener(t,()=>{if(SMG)SMG.drag=false;}));
+$('#smRe').addEventListener('click',()=>{if(!SMG)return;SMG.snow.fill(1);SMG.ball={x:SMG.body?40:120,y:SMG.body?60:200,n:0};smBtn();smDraw();toast('눈밭을 새로 덮었어요 · 다시 굴려요',1400);});
+$('#smNext').addEventListener('click',()=>{if(!SMG)return;const r=smR(SMG.ball.n);
+  if(SMG.step==='body'){SMG.body={x:SMG.ball.x,y:SMG.ball.y,r};SMG.ball={x:SMG.body.x<120?200:40,y:50,n:0};SMG.step='head';sfx('put');smStep();smDraw();return;}
+  if(SMG.step==='head'){if(r>=SMG.body.r){toast('머리가 너무 커요 · 몸통보다 작게 다시 굴려요',2200);sfx('no');SMG.ball={x:SMG.body.x<120?200:40,y:50,n:0};smBtn();smDraw();return;}
+    SMG.head={r};const rb=SMG.body.r;SMG.b=Math.max(8,Math.min(12,Math.round(8+(rb-14)/20*4)));SMG.h=Math.max(5,Math.min(SMG.b-2,Math.round(r/rb*SMG.b)));
+    SMG.step='deco';sfx('make');smStep();return;}
+  if(SMG.step==='deco'){const ev=smEv();if(!ev){toast('눈이 그쳐서 눈사람을 세울 수 없어요');$('#smM').hidden=true;SMG=null;return;}
+    ev.n++;S.smPend={b:SMG.b,h:SMG.h,d:Object.assign({},SMG.d)};SMG=null;$('#smM').hidden=true;save();smGoPlace();}});
+$('#smX').addEventListener('click',()=>{$('#smM').hidden=true;SMG=null;});
+function smDecoUI(){const box=$('#smDeco'),d=SMG.d;
+  box.innerHTML=`<img class="smprev" src="${scaledURL(smSprite(d,SMG.b,SMG.h,0),6)}" alt="꾸민 눈사람">`+Object.entries(SM_PARTS).map(([k,P])=>`<div class="smpart"><b>${P.n}</b><div>${P.o.map(([v,n,pr])=>{const own=smOwned(k,v);
+    return `<button type="button" data-k="${k}" data-v="${v}" aria-pressed="${d[k]===v}" class="${own?'':'lock'}">${n}${own?'':`<small>${priceTxt(pr)}</small>`}</button>`;}).join('')}</div></div>`).join('');}
+$('#smDeco').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b||!SMG)return;const k=b.dataset.k,v=b.dataset.v;
+  if(!smOwned(k,v)){const pr=SM_PARTS[k].o.find(q=>q[0]===v)[2];if(!canPay(pr)){toast(`${priceTxt(pr)}이(가) 필요해요<br><small>은괴·금괴는 은·금 5개, 보석은 실험실 합성으로 만들어요</small>`,2600);sfx('no');return;}
+    pay(pr);S.smOwn=S.smOwn||[];S.smOwn.push(k+':'+v);save();sfx('make');toast(`${SM_PARTS[k].o.find(q=>q[0]===v)[1]}을(를) 샀어요`,1500);}
+  SMG.d[k]=v;smDecoUI();});
+/* 세우기: 지도에서 땅 칸을 누름 */
+let smPlacing=false;
+function smGoPlace(){if(!S.smPend)return;smPlacing=true;placing=null;selId=null;show('planet');setPSub('deco');renderBar();toast('⛄ 눈사람을 세울 땅을 눌러요',2000);}
+function smPlaceAt(t){const Lo=layersNow();
+  if(!inArea(t.x,t.y)){toast(lockedMsg(),2000);return;}
+  if(LOW(surf(t.x,t.y,Lo))){toast('눈사람은 땅 위에 세워 주세요',1600);sfx('no');return;}
+  if(itemAt(t.x,t.y)||(S.sm||[]).some(o=>o.x===t.x&&o.y===t.y)){toast('이미 다른 것이 놓인 칸이에요',1600);sfx('no');return;}
+  S.sm=S.sm||[];S.sm.push(Object.assign({id:Date.now(),x:t.x,y:t.y,made:kstDay()},S.smPend));S.smPend=null;smPlacing=false;save();sfx('put');renderBar();renderWx();
+  toast('⛄ 눈사람을 세웠어요!<br><small>눈밭이 녹으면 눈사람도 녹아요 · 앨범에 남아요</small>',2600);}
+function smAlbum(){const L=S.smAlb||[];$('#smAlb').innerHTML=L.length?L.map(o=>`<figure><img src="${scaledURL(smSprite(o.d,o.b,o.h,0),3)}" alt="눈사람"><figcaption>${o.made?`${+o.made.slice(5,7)}월 ${+o.made.slice(8,10)}일`:''}</figcaption></figure>`).join(''):'<p class="empty">아직 녹아서 남은 눈사람이 없어요</p>';$('#smAlbM').hidden=false;}
+$('#smAlbX').addEventListener('click',()=>$('#smAlbM').hidden=true);
 
 /* ═════════ 꾸미기: 쿼터뷰(마름모 칸) 픽셀 지도 ═════════
    땅 좌표(wx,wy)=칸×TS · 화면(쿼터뷰) 좌표: ix=wx-wy, iy=(wx+wy)/2 → 칸 하나가 32×16 마름모(채굴장과 같은 크기)
@@ -3463,6 +3662,8 @@ function drawMap(now){
     gl.drawImage(sp,X,Y);if(!LOW(t))gh.drawImage(sp,X,Y);}
   /* 두 장에 똑같이 덮기 (그려진 칸 위에만) */
   const both=f=>{[gl,gh].forEach(g=>{g.globalCompositeOperation='source-atop';f(g);g.globalCompositeOperation='source-over';});};
+  /* 눈밭: 높은 땅(물이 아닌 칸)에만 덮인 정도만큼 하얗게 */
+  {const lv=Lo.air?snowLv():0;if(lv>0){gh.globalCompositeOperation='source-atop';gh.drawImage(snowMask(gx0,gy0,GW,GH,lv),0,0);gh.globalCompositeOperation='source-over';}}
   /* 아직 안 열린 둘레는 어둡게 + 열린 땅 테두리 */
   both(g=>{const ax=(A.o-gx0)*TS,bx=(A.x1-gx0)*TS,ay=(A.oy-gy0)*TS,by=(A.y1-gy0)*TS;g.fillStyle='rgba(8,12,30,.45)';
     g.fillRect(0,0,nw,ay);g.fillRect(0,by,nw,nh-by);g.fillRect(0,ay,ax,by-ay);g.fillRect(bx,ay,nw-bx,by-ay);
@@ -3499,8 +3700,8 @@ function drawMap(now){
     const Q=[isoP(tx*TS,ty*TS),isoP((tx+1)*TS,ty*TS),isoP(tx*TS,(ty+1)*TS),isoP((tx+1)*TS,(ty+1)*TS)],qx=Q.map(q=>q.x),qy=Q.map(q=>q.y),bx=Math.min(...qx),by=Math.min(...qy);
     HITS.push({id:p.id,x:bx,y:by,w:Math.max(...qx)-bx,h:Math.max(...qy)-by,sp:itemSprite(p.item),f:false});});
   const sk=e=>{const s=e.p?szOf(e.p):1;return isoP((e.xy[0]+s)*TS,(e.xy[1]+s)*TS).y;};
-  const list=S.pl.filter(p=>p.item!=='lilypad').map(p=>({p,xy:pos(p)})).concat(heroEntries(now,Lo)).sort((a,b)=>sk(a)-sk(b)||a.xy[0]-b.xy[0]);
-  list.forEach(e=>{if(e.k){drawMapHero(ctx,e,now,hAtF,ISO);return;}const {p,xy}=e;const it=ITEM[p.item];if(!it)return;const sp=isVol(p.item)&&p.act===0?dormantSpr():itemSprite(p.item),s=szOf(p);const [tx,ty]=xy;
+  const list=S.pl.filter(p=>p.item!=='lilypad').map(p=>({p,xy:pos(p)})).concat(heroEntries(now,Lo)).concat(smEntries()).sort((a,b)=>sk(a)-sk(b)||a.xy[0]-b.xy[0]);
+  list.forEach(e=>{if(e.k){drawMapHero(ctx,e,now,hAtF,ISO);return;}if(e.sm){drawSM(ctx,e,hAtF,ISO);return;}const {p,xy}=e;const it=ITEM[p.item];if(!it)return;const sp=isVol(p.item)&&p.act===0?dormantSpr():itemSprite(p.item),s=szOf(p);const [tx,ty]=xy;
     const mob=isMob(it),m=MV[p.id],moving=mob&&m&&m.dur>0,h=hAtF(tx+(s-1)/2,ty+(s-1)/2);
     const K=IK*itemK(p.item,it),bob=mob?(Math.floor(now/(moving?220:450)+p.id)%2)*K:0,W=Math.round(sp.width*s*K),H=Math.round(sp.height*s*K);
     const c=isoP((tx+s/2)*TS,(ty+s/2)*TS,h),foot=s*TS*(PV.b+PV.d)*PV.foot,aw=Math.abs(PV.a)+Math.abs(PV.c),rx=Math.min(W*.42,s*TS*aw*.4),ry=rx*Math.min(.5,(PV.b+PV.d)/aw*.9);
@@ -3655,6 +3856,7 @@ $('#zin').addEventListener('click',()=>{cam.z*=1.3;clampCam();});$('#zout').addE
 /* 놓을 수 있는지: 안 되면 까닭(글), 되면 '' · selfId는 옮기는 중인 아이템(자기 칸은 비어 있는 것으로 봄) */
 function placeWhy(id,t,selfId){const it=ITEM[id],Lo=layersNow(),tt=surf(t.x,t.y,Lo);
   if(!inArea(t.x,t.y))return lockedMsg();
+  if(!it.paint&&(S.sm||[]).some(o=>o.x>=t.x&&o.y>=t.y&&o.x<t.x+(it.sz||1)&&o.y<t.y+(it.sz||1)))return '눈사람이 서 있는 칸이에요';
   if(it.wbn&&S.pl.some(p=>p.id!==selfId&&isWB(p.item)))return '작업대는 행성에 1개만 놓을 수 있어요';
   if(it.sz>1){const s=it.sz;if(!inArea(t.x+s-1,t.y+s-1))return `${josa(it.n,'은는')} ${s}×${s}칸이라 꾸밀 땅 끝에 걸려요`;
     for(let y=t.y;y<t.y+s;y++)for(let x=t.x;x<t.x+s;x++){
@@ -3718,7 +3920,7 @@ $('#volImg0').src=scaledURL(dormantSpr(),5);$('#volImg1').src=scaledURL(itemSpri
 document.querySelectorAll('#volM [data-act]').forEach(b=>b.addEventListener('click',()=>{$('#volM').hidden=true;if(!volT||!isVol(placing))return;
   const act=+b.dataset.act;placeAt(volT,{act});volT=null;toast(act?'활화산을 놓았어요 · 바람 방향으로 연기가 나요':'휴화산을 놓았어요',1800);}));
 $('#volX').addEventListener('click',()=>{$('#volM').hidden=true;volT=null;});
-function tapMap(t){if(!t)return;const it=itemAt(t.x,t.y);
+function tapMap(t){if(!t)return;if(smPlacing&&S.smPend){smPlaceAt(t);return;}const it=itemAt(t.x,t.y);
   if(placing){if(!placeOK(placing,t))return;
     if(isVol(placing)){volT=t;$('#volM').hidden=false;return;}
     placeAt(t);return;}
@@ -3740,6 +3942,8 @@ function moveItem(p,t){if(t.x===p.x&&t.y===p.y)return;
   if(frogOn(p)){toast('연잎 위의 개구리를 먼저 옮겨 주세요',1600);return;}
   if(!placeOK(p.item,t,p.id))return;if(isVol(p.item))unpaintVol(p);p.x=t.x;p.y=t.y;paintAround(p.item,t.x,t.y,p.act);sfx('put');save();}
 function renderBar(){const bar=$('#mapbar');
+  if(smPlacing&&S.smPend){bar.hidden=false;bar.innerHTML=`<span class="txt"><b>⛄ 눈사람</b> 세울 땅을 눌러요</span><button id="barStop">나중에</button>`;
+    $('#barStop').onclick=()=>{smPlacing=false;renderBar();toast('행성 보기의 날씨 칸에서 언제든 세울 수 있어요',1800);};return;}
   if(placing){const it=ITEM[placing];bar.hidden=false;bar.innerHTML=`<span class="txt"><b>${it.n}</b> 놓을 자리를 누르고 끌어 맞춘 뒤 손을 떼세요 · 남은 ${avail(placing)}개</span><button id="barStop">그만</button>`;
     $('#barStop').onclick=()=>{placing=null;renderTray();renderBar();};return;}
   const p=selId&&S.pl.find(q=>q.id===selId);
@@ -3766,7 +3970,7 @@ $('#cats').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(
 $('#trayItems').addEventListener('click',e=>{const g=e.target.closest('[data-grow]');if(g){if(!g.disabled)growStore(g.dataset.grow);return;}
   const b=e.target.closest('[data-id]');if(!b)return;const id=b.dataset.id;placing=placing===id?null:id;selId=null;renderTray();renderBar();});
 
-function renderPlanetTab(){renderLv();renderInfo();renderLab();renderSynth();renderTray();renderBar();if(pSub==='deco')fitMap();}
+function renderPlanetTab(){smTick();renderLv();renderInfo();renderLab();renderSynth();renderTray();renderBar();if(pSub==='deco')fitMap();}
 
 /* ── 그리기 반복 ── */
 if(window.ResizeObserver){new ResizeObserver(fitCanvas).observe(stage);new ResizeObserver(fitMap).observe(mapstage);}
@@ -3921,7 +4125,7 @@ function huntAttack(tn){if(!HT||HT.out)return;const now=tn||performance.now();if
     const dmg=Math.max(1,Math.round(base*(.8+Math.random()*.4)));m.hp-=dmg;m.hit=now;m.x+=HT.dir*(m.boss?0:m.big?2:5);huntFx(m.x,m.y-(m.boss?44:m.big?30:18),'-'+dmg,'#fff27a');
     if(m.hp<=0)huntKill(m,now);});}
 function huntKill(m,now){m.dead=now;m.hp=0;S.hunt.kills++;qEv('kill');if(m.big)qEv('big');const n=m.boss?hRand(10,14):m.big?hRand(3,5):hRand(1,2),got={};
-  const pk=hPk();if(m.boss){pk.bs=2;S.boxes=(S.boxes||0)+1;setTimeout(()=>toast(`👑 우두머리 ${josa(hPlace().mon[2],'을를')} 잡았어요!<br><small>아이템 고르기 상자 1개 + 원소 ${n}개 · 가방에서 상자를 열어요</small>`,3400),300);}
+  const pk=hPk();if(m.boss){pk.bs=2;S.boxes=(S.boxes||0)+1;bgLater(()=>toast(`👑 우두머리 ${josa(hPlace().mon[2],'을를')} 잡았어요!<br><small>아이템 고르기 상자 1개 + 원소 ${n}개 · 가방에서 상자를 열어요</small>`,3400),300);}
   else{pk.n++;if(pk.n>=HBOSS_N&&!pk.bs){pk.bs=1;setTimeout(()=>{if(HT&&!HT.out&&!HT.mons.some(q=>q.boss&&!q.dead))huntSpawnBoss();},800);}}
   const pool=hPlace().pool.filter(k=>ELEM[k]);for(let i=0;i<n;i++){const k=pool[Math.floor(Math.random()*pool.length)];S.inv[k]=(S.inv[k]||0)+1;got[k]=(got[k]||0)+1;}
   huntFx(m.x,m.y-(m.boss?50:m.big?40:26),Object.keys(got).map(k=>`+${k}${got[k]>1?'×'+got[k]:''}`).join(' '),'#9affc0');sfx('make');
@@ -4566,10 +4770,10 @@ const TINTED={rock:1,soil:1,redsoil:1,sand:1};
 function baseCol(type){const c=rgb(TT[type]||TT.rock),t=S.ptint;return t&&TINTED[type]?c.map((q,i)=>Math.min(255,Math.round(q*t[i]))):c;}
 /* ═════════ 여러 행성: 이주 ═════════ */
 /* 행성마다 따로: 땅·조건·창고·도감·채굴장·테라포밍 레벨 · 함께 씀: 캐릭터·옷장·펫·곡괭이 단계·선물 대기열 */
-const PKEYS=['inv','board','bOrder','subs','found','items','synFound','sb','pl','paint','nid','mapSeed','mine','mapMin','tf','ptint','migAsked','pickMax','fos','my','preL','wb','home'];
+const PKEYS=['inv','board','bOrder','subs','found','items','synFound','sb','pl','paint','nid','mapSeed','mine','mapMin','tf','ptint','migAsked','pickMax','fos','my','preL','wb','home','sm'];
 /* 세로 48칸 시절 행성: 아이템·바닥 칠을 MAPY0칸 아래로 (지형은 같은 자리에 그대로 이어짐) */
 function shiftRows(o){if(!o||o.my===3)return o;(o.pl||[]).forEach(p=>{p.y+=MAPY0;});const np={};Object.keys(o.paint||{}).forEach(k=>{const [x,y]=k.split(',').map(Number);np[x+','+(y+MAPY0)]=o.paint[k];});o.paint=np;o.my=3;return o;}
-function pdef(k){return k==='pickMax'?0:k==='tf'?{lv:1,xp:0}:['paint','found','inv','subs','items','synFound','board','fos','wb'].includes(k)?{}:['pl','bOrder'].includes(k)?[]:k==='sb'?{s:{},e:{},o:[]}:k==='nid'?1:null;}
+function pdef(k){return k==='pickMax'?0:k==='tf'?{lv:1,xp:0}:['paint','found','inv','subs','items','synFound','board','fos','wb'].includes(k)?{}:['pl','bOrder','sm'].includes(k)?[]:k==='sb'?{s:{},e:{},o:[]}:k==='nid'?1:null;}
 function snapPlanet(){const o={name:S.look.planet||''};PKEYS.forEach(k=>o[k]=S[k]===undefined?pdef(k):S[k]);return clone(o);}
 function loadPlanet(o){PKEYS.forEach(k=>S[k]=o[k]==null?pdef(k):o[k]);S.look.planet=o.name||'';
   /* 곡괭이 단계는 행성마다 (새 행성은 나무 곡괭이부터), 곡괭이 모양 등 캐릭터 요소는 그대로 */
@@ -5011,7 +5215,7 @@ const fsegB=[...document.querySelectorAll('#fseg button')];
 const FVN=150,fvCv=document.createElement('canvas');fvCv.width=fvCv.height=FVN;fvCv.className='fvsph';const fvCtx=fvCv.getContext('2d'),FVIMG=fvCtx.createImageData(FVN,FVN);
 function setFSub(s){fSub=s;fVisit=null;fsegB.forEach(b=>b.setAttribute('aria-selected',String(b.dataset.f===s)));
   $('#f-planets').hidden=s!=='planets';$('#f-tour').hidden=s!=='tour';$('#f-board').hidden=s!=='board';$('#f-inbox').hidden=s!=='inbox';$('#f-dm').hidden=s!=='dm';$('#f-visit').hidden=true;
-  if(s==='planets')loadFriends();else if(s==='dm')loadDmList();else if(s==='tour')loadTour();else if(s==='board')loadBoard();else loadInbox();}
+  if(s==='planets')loadFriends();else if(s==='dm')loadDmList();else if(s==='tour')loadTour();else if(s==='board'){bOpen=null;bWrite=false;loadBoard();}else loadInbox();}
 fsegB.forEach(b=>b.addEventListener('click',()=>setFSub(b.dataset.f)));
 function renderFriendTab(){$('#fNote').hidden=isOnline();setFSub(fSub);refreshInboxBadge();}
 
@@ -5115,41 +5319,58 @@ function renderVisit(){const v=fVisit,box=$('#f-visit');if(!v)return;if(!fvImg)f
 
 /* 게시판 */
 function myPlanetImg(){return sphereURL(96);}
-function boardForm(){const els=ORDER.map(k=>`<option value="${k}" ${k===bEl?'selected':''}>${ELEM[k].n} ${k}</option>`).join('');
+/* 게시판 글 = 첫 줄 제목 + 나머지 본문 (서버는 본문 하나로 저장) */
+const B_TL=30,bLim=k=>k==='notice'?3000:200;let bWrite=false,bOpen=null;
+const pTitle=p=>{const s=String(p.body||'').split('\n')[0].trim();return s||({req:'원소 요청',brag:'행성 자랑',notice:'공지'}[p.kind]||'글');};
+const pRest=p=>{const s=String(p.body||''),i=s.indexOf('\n');return i<0?'':s.slice(i+1).trim();};
+function boardForm(){if(!bWrite)return `<button class="btn primary bwrite" id="bWriteBtn" type="button">✏️ 글쓰기</button>`;
+  const els=ORDER.map(k=>`<option value="${k}" ${k===bEl?'selected':''}>${ELEM[k].n} ${k}</option>`).join('');
   if(bKind==='notice'&&!isTeacher())bKind='talk';
   const ph={talk:'친구들에게 하고 싶은 말을 적어요',req:'왜 필요한지 적어 주세요 (예: 산화 철을 만들고 싶어요)',brag:'내 행성을 자랑해 보세요',notice:'공지 내용 · 이름 앞에 GM이 붙고 게시판 맨 위에 고정돼요'}[bKind];
+  const tph={talk:'제목',req:'제목 (비우면 "원소 이름 ○개 필요해요")',brag:'제목 (비우면 "내 행성 자랑")',notice:'공지 제목'}[bKind];
   return `<form class="bform" id="bForm"><div class="kinds">${[['talk','글'],['req','원소 요청'],['brag','행성 자랑']].concat(isTeacher()?[['notice','공지']]:[]).map(([k,n])=>`<button type="button" data-kind="${k}" aria-pressed="${bKind===k}">${n}</button>`).join('')}</div>
-    <textarea id="bBody" maxlength="${bKind==='notice'?3000:200}" rows="${bKind==='notice'?6:2}" placeholder="${ph}"></textarea>
+    <input id="bTitle" class="btitle" maxlength="${B_TL}" placeholder="${tph}" autocomplete="off" aria-label="제목">
+    <textarea id="bBody" maxlength="${bLim(bKind)-B_TL-1}" rows="${bKind==='notice'?6:3}" placeholder="${ph}" aria-label="내용"></textarea>
     ${bKind==='req'?`<div class="reqrow"><select id="bEl" aria-label="필요한 원소">${els}</select><span class="step"><button type="button" id="bMinus" aria-label="하나 줄이기">−</button><b id="bNeedV">${bNeed}</b>개<button type="button" id="bPlus" aria-label="하나 늘리기">+</button></span></div>`:''}
     ${bKind==='brag'?`<div class="bragprev"><img src="${myPlanetImg()}" alt="내 행성"><small>지금 내 행성 그림이 함께 올라가요</small></div>`:''}
-    <button class="btn primary">올리기</button></form>`;}
-function bindBoardForm(){const f=$('#bForm');
-  f.querySelectorAll('[data-kind]').forEach(b=>b.onclick=()=>{const t=$('#bBody').value;bKind=b.dataset.kind;f.outerHTML=boardForm();bindBoardForm();$('#bBody').value=t;});
+    <div class="brow"><button class="btn primary">올리기</button><button type="button" class="btn" id="bClose">닫기</button></div></form>`;}
+function bindBoardForm(){const wb=$('#bWriteBtn');if(wb){wb.onclick=()=>{bWrite=true;wb.outerHTML=boardForm();bindBoardForm();$('#bTitle').focus();};return;}
+  const f=$('#bForm');if(!f)return;
+  $('#bClose').onclick=()=>{bWrite=false;f.outerHTML=boardForm();bindBoardForm();};
+  f.querySelectorAll('[data-kind]').forEach(b=>b.onclick=()=>{const t=$('#bBody').value,tt=$('#bTitle').value;bKind=b.dataset.kind;f.outerHTML=boardForm();bindBoardForm();$('#bBody').value=t;$('#bTitle').value=tt;});
   const el=$('#bEl');if(el)el.onchange=()=>bEl=el.value;
   const m=$('#bMinus'),p=$('#bPlus');if(m){m.onclick=()=>{bNeed=Math.max(1,bNeed-1);$('#bNeedV').textContent=bNeed;};p.onclick=()=>{bNeed=Math.min(10,bNeed+1);$('#bNeedV').textContent=bNeed;};}
-  f.onsubmit=async e=>{e.preventDefault();const body=$('#bBody').value.trim();if(!body&&bKind!=='brag'){toast('내용을 적어 주세요');return;}
-    const a={kind:bKind,body:body||'내 행성을 구경해 주세요!',el:bKind==='req'?bEl:null,need:bKind==='req'?bNeed:0,img:bKind==='brag'?myPlanetImg():null};
-    try{await api('pg_post_write',a);toast(bKind==='notice'?'공지를 올렸어요':'게시판에 올렸어요');bKind='talk';loadBoard();}catch(err){toast(/slow/.test(err.message)?'조금 뒤에 다시 올려 주세요':/bad kind/.test(err.message)?'공지는 서버 준비(update20 SQL)가 필요해요':'올리지 못했어요');}};}
+  f.onsubmit=async e=>{e.preventDefault();const body=$('#bBody').value.trim();let title=$('#bTitle').value.replace(/\s+/g,' ').trim();
+    if(!title){if(bKind==='req')title=`${ELEM[bEl].n} ${bNeed}개 필요해요`;else if(bKind==='brag')title='내 행성 자랑';else{toast('제목을 적어 주세요');$('#bTitle').focus();return;}}
+    const full=(title+(body?'\n'+body:(bKind==='brag'?'\n내 행성을 구경해 주세요!':''))).slice(0,bLim(bKind));
+    const a={kind:bKind,body:full,el:bKind==='req'?bEl:null,need:bKind==='req'?bNeed:0,img:bKind==='brag'?myPlanetImg():null};
+    try{await api('pg_post_write',a);toast(bKind==='notice'?'공지를 올렸어요':'게시판에 올렸어요');bKind='talk';bWrite=false;bOpen=null;loadBoard();}catch(err){toast(/slow/.test(err.message)?'조금 뒤에 다시 올려 주세요':/bad kind/.test(err.message)?'공지는 서버 준비(update20 SQL)가 필요해요':'올리지 못했어요');}};}
 async function loadBoard(){const box=$('#f-board');box.innerHTML=boardForm()+'<div id="bList"><p class="hint">불러오는 중…</p></div>';bindBoardForm();loadPosts();}
-async function loadPosts(){try{renderPosts(await api('pg_posts'));if(openCm)loadCm(openCm);}catch(e){const l=$('#bList');if(l)l.innerHTML='<p class="empty">게시판을 불러오지 못했어요</p>';}}
+async function loadPosts(){try{renderPosts(await api('pg_posts'));}catch(e){const l=$('#bList');if(l)l.innerHTML='<p class="empty">게시판을 불러오지 못했어요</p>';}}
 let postL=[];
 function renderPosts(L){const box=$('#bList');if(!box)return;if(!L||!L.length){box.innerHTML='<p class="empty">아직 글이 없어요. 첫 글을 올려 보세요</p>';return;}
   /* 공지는 늘 맨 위, 공지끼리는 최신이 위 */
   const tm=p=>new Date(p.at).getTime()||0;L=L.slice().sort((a,b)=>((b.kind==='notice')-(a.kind==='notice'))||tm(b)-tm(a));postL=L;
-  box.innerHTML=L.map(p=>{const tag={talk:'글',req:'원소 요청',brag:'행성 자랑',notice:'공지'}[p.kind]||'글',full=p.kind==='req'&&p.got>=p.need;
-    return `<article class="post k-${esc(p.kind)}"><header><span class="tag">${tag}</span><span class="pwho">${ttlHTML(p.title)}<b>${esc(p.name||'')}</b></span><small>${ago(p.at)}${p.edited?' · 고침':''}</small>${p.mine?`<button class="del" data-pedit="${p.id}">고치기</button>`:''}${p.mine||isTeacher()?`<button class="del" data-pdel="${p.id}">지우기</button>`:''}</header>
-      ${p.body?`<p class="pbody${p.kind==='notice'&&p.body.split('\n').length>6?' fold':''}" id="pb${p.id}">${esc(p.body)}</p>${p.kind==='notice'&&p.body.split('\n').length>6?`<button class="cmt" data-pfold="${p.id}">더 보기 ▾</button>`:''}`:''}
+  const TAG={talk:'글',req:'원소 요청',brag:'행성 자랑',notice:'공지'};
+  const op=bOpen!=null&&L.find(q=>q.id===bOpen);
+  if(!op){bOpen=null;openCm=null;
+    box.innerHTML=`<ul class="plist">${L.map(p=>`<li><button type="button" class="prow k-${esc(p.kind)}" data-open="${p.id}"><span class="tag">${TAG[p.kind]||'글'}</span><span class="ptl">${esc(pTitle(p))}</span>${p.kind==='req'?`<em class="pgot">${p.got}/${p.need}</em>`:''}<small class="pmeta">${ttlHTML(p.title)}${esc(p.name||'')} · ${ago(p.at)}${p.ncmt?` · 💬${p.ncmt}`:''}</small></button></li>`).join('')}</ul>`;return;}
+  box.innerHTML=[op].map(p=>{const tag=TAG[p.kind]||'글',full=p.kind==='req'&&p.got>=p.need,rest=pRest(p);
+    return `<button type="button" class="btn pback" data-back="1">← 목록</button><article class="post pview k-${esc(p.kind)}"><header><span class="tag">${tag}</span><span class="pwho">${ttlHTML(p.title)}<b>${esc(p.name||'')}</b></span><small>${ago(p.at)}${p.edited?' · 고침':''}</small>${p.mine?`<button class="del" data-pedit="${p.id}">고치기</button>`:''}${p.mine||isTeacher()?`<button class="del" data-pdel="${p.id}">지우기</button>`:''}</header>
+      <div id="pb${p.id}"><h3 class="ptitle">${esc(pTitle(p))}</h3>${rest?`<p class="pbody">${esc(rest)}</p>`:''}</div>
       ${p.kind==='req'&&ELEM[p.el]?`<div class="req">${elHTML(p.el,'sm')}<span>${ELEM[p.el].n} ${p.need}개 필요 · 받은 ${p.got}/${p.need}</span>${full?'<em>다 모았어요</em>':p.mine?'':`<button class="btn" data-send="${p.id}" data-el="${p.el}">1개 보내기</button>`}</div>`:''}
       ${p.kind==='brag'&&p.img&&/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(p.img)?`<img class="bragimg" src="${p.img}" alt="${esc(p.name||'')}의 행성">`:''}
-      <footer><button class="cmt" data-cm="${p.id}">댓글 ${p.ncmt||0}</button></footer><div class="cms" id="cm${p.id}" hidden></div></article>`;}).join('');}
+      <footer><button class="cmt" data-cm="${p.id}">댓글 ${p.ncmt||0}</button></footer><div class="cms" id="cm${p.id}" hidden></div></article>`;}).join('');openCm=op.id;loadCm(op.id);}
 $('#f-board').addEventListener('click',async e=>{const t=e.target;
-  const pf=t.closest('[data-pfold]');if(pf){const el=$('#pb'+pf.dataset.pfold);if(el){const o=el.classList.toggle('fold');pf.textContent=o?'더 보기 ▾':'접기 ▴';}return;}
+  const po=t.closest('[data-open]');if(po){bOpen=+po.dataset.open;renderPosts(postL);$('#f-board').scrollIntoView({block:'start'});return;}
+  if(t.closest('[data-back]')){bOpen=null;renderPosts(postL);return;}
   const pe=t.closest('[data-pedit]');if(pe){const id=+pe.dataset.pedit,p=postL.find(q=>q.id===id),el=$('#pb'+id);if(!p||!el||el.dataset.ed)return;el.dataset.ed=1;
-    const lim=p.kind==='notice'?3000:200;el.outerHTML=`<form class="pedit" id="pe${id}"><textarea maxlength="${lim}" rows="${p.kind==='notice'?8:3}" aria-label="글 고치기">${esc(p.body||'')}</textarea><div><button class="btn primary">저장</button><button type="button" class="btn" data-pecancel="1">취소</button></div></form>`;
-    const f=$('#pe'+id);f.onsubmit=async ev=>{ev.preventDefault();const b=f.querySelector('textarea').value.trim();if(!b){toast('내용을 적어 주세요');return;}
+    const lim=bLim(p.kind);el.outerHTML=`<form class="pedit" id="pe${id}"><input class="btitle" maxlength="${B_TL}" value="${esc(pTitle(p))}" aria-label="제목 고치기"><textarea maxlength="${lim-B_TL-1}" rows="${p.kind==='notice'?8:3}" aria-label="내용 고치기">${esc(pRest(p))}</textarea><div><button class="btn primary">저장</button><button type="button" class="btn" data-pecancel="1">취소</button></div></form>`;
+    const f=$('#pe'+id);f.onsubmit=async ev=>{ev.preventDefault();const tt=f.querySelector('input').value.replace(/\s+/g,' ').trim(),bb=f.querySelector('textarea').value.trim();if(!tt){toast('제목을 적어 주세요');return;}
+      const b=(tt+(bb?'\n'+bb:'')).slice(0,lim);
       try{await api('pg_post_edit',{id,body:b});toast('글을 고쳤어요');loadPosts();}catch(err){toast(/function|not find|404/i.test(err.message)?'글 고치기는 서버 준비(update20 SQL)가 필요해요':'고치지 못했어요');}};
     f.querySelector('[data-pecancel]').onclick=()=>loadPosts();return;}
-  const d=t.closest('[data-pdel]');if(d){try{await api('pg_post_del',{id:+d.dataset.pdel});toast('글을 지웠어요');loadPosts();}catch(err){toast('지우지 못했어요');}return;}
+  const d=t.closest('[data-pdel]');if(d){try{await api('pg_post_del',{id:+d.dataset.pdel});toast('글을 지웠어요');bOpen=null;loadPosts();}catch(err){toast('지우지 못했어요');}return;}
   const s=t.closest('[data-send]');if(s){const el=s.dataset.el;if(!(S.inv[el]>0)){toast(`가방에 ${josa(ELEM[el].n,'이가')} 없어요. 채굴장에서 캐 보세요`);return;}
     s.disabled=true;try{await api('pg_send',{id:+s.dataset.send,n:1});S.inv[el]--;save();sfx('put');toast(`${josa(ELEM[el].n,'을를')} 1개 보냈어요`);loadPosts();}
     catch(err){s.disabled=false;toast(/full/.test(err.message)?'이미 다 모은 요청이에요':'보내지 못했어요');}return;}
@@ -5475,7 +5696,7 @@ function qGive(rw,why){let card=null;
     if(g)card={img:g.img,name:g.t,sub:g.s};else{const got={};for(let i=0;i<10;i++){const e=ORDER[Math.floor(Math.random()*ORDER.length)];S.inv[e]=(S.inv[e]||0)+1;got[e]=(got[e]||0)+1;}card={img:elTilesURL(got),name:'원소 10개',sub:'이미 모두 가지고 있어서 원소로 받았어요'};}}
   save();sfx('make');if(card)fxWin({img:card.img,name:card.name,sub:`<b>${esc(why)}</b> 보상${card.sub?'<br><small>'+card.sub+'</small>':''}`});}
 function qTitleGet(id,quiet){if(!TTL[id]||S.titles.includes(id))return false;S.titles.push(id);S.ttlNew=S.ttlNew||[];S.ttlNew.push(id);
-  if(!quiet)setTimeout(()=>toast(`<b>새 칭호를 얻었어요!</b><br>${ttlHTML(id)}<small>캐릭터 → 내 칭호에서 달 수 있어요</small>`,3600),400);return true;}
+  if(!quiet)bgLater(()=>toast(`<b>새 칭호를 얻었어요!</b><br>${ttlHTML(id)}<small>캐릭터 → 내 칭호에서 달 수 있어요</small>`,3600),400);return true;}
 /* 진행 상황 */
 const qDayDef=id=>QDAY.find(z=>z[0]===id);
 const qDayV=id=>Math.min(qDayDef(id)[3],S.q.dp[id]||0);
