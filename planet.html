@@ -3608,7 +3608,7 @@ function smPlaceAt(t){const Lo=layersNow();
   if(!inArea(t.x,t.y)){toast(lockedMsg(),2000);return;}
   if(LOW(surf(t.x,t.y,Lo))){toast('눈사람은 땅 위에 세워 주세요',1600);sfx('no');return;}
   if(itemAt(t.x,t.y)||(S.sm||[]).some(o=>o.x===t.x&&o.y===t.y)){toast('이미 다른 것이 놓인 칸이에요',1600);sfx('no');return;}
-  S.sm=S.sm||[];S.sm.push(Object.assign({id:Date.now(),x:t.x,y:t.y,made:kstDay()},S.smPend));S.smPend=null;smPlacing=false;save();sfx('put');renderBar();renderWx();
+  S.sm=S.sm||[];S.sm.push(Object.assign({id:Date.now(),x:t.x,y:t.y,made:kstDay()},S.smPend));S.smPend=null;smPlacing=false;{const b=S.sm.length-1+(S.smAlb||[]).length;if(!qC('sm')&&b>0)qEv('sm',b);}qEv('sm');save();sfx('put');renderBar();renderWx();
   toast('⛄ 눈사람을 세웠어요!<br><small>눈밭이 녹으면 눈사람도 녹아요 · 앨범에 남아요</small>',2600);}
 function smAlbum(){const L=S.smAlb||[];$('#smAlb').innerHTML=L.length?L.map(o=>`<figure><img src="${scaledURL(smSprite(o.d,o.b,o.h,0),3)}" alt="눈사람"><figcaption>${o.made?`${+o.made.slice(5,7)}월 ${+o.made.slice(8,10)}일`:''}</figcaption></figure>`).join(''):'<p class="empty">아직 녹아서 남은 눈사람이 없어요</p>';$('#smAlbM').hidden=false;}
 $('#smAlbX').addEventListener('click',()=>$('#smAlbM').hidden=true);
@@ -5928,9 +5928,10 @@ const QSCI=[
  ['S17','화산 지형 꾸미기: 화산 + 간헐천 놓기',()=>qHas((I,id)=>/^volcano/.test(id))&&qHas((I,id)=>id==='geyser'),['e',10],'땅속 마그마의 열로 화산이 터지고 뜨거운 물이 솟는 간헐천이 생겨요'],
  ['S18','바다 생태계 꾸미기: 해조류 2가지 + 바다 동물 3가지 놓기',()=>qPlSet((I,b)=>SEAWEED.includes(b)).size>=2&&qPlSet(I=>I.cat==='animal'&&I.water).size>=3,['e',10],'해조류는 광합성을 하는 생산자, 바다 동물은 소비자예요'],
  ['S19','먹이 사슬 만들기: 식물(생산자) + 초식 동물(1차 소비자) + 육식 동물(2차 소비자) 놓기',()=>qHas(I=>I.cat==='plant')&&qPlSet((I,b)=>['rabbit','sheep','cow','deer','horse','pig','duck','chicken'].includes(b)).size>0&&qPlSet((I,b)=>['bear','cat','shark','seal','dolphin','penguin','octopus'].includes(b)).size>0,['e',10],'풀 → 토끼 → 곰처럼 먹고 먹히는 관계가 먹이 사슬이에요'],
- ['S20','귀금속 모으기: 은(Ag) 5개, 금(Au) 5개',()=>qInv('Ag')>=5&&qInv('Au')>=5,['b',1],'은과 금은 반응성이 아주 작아 오래도록 반짝여요']];
+ ['S20','귀금속 모으기: 은(Ag) 5개, 금(Au) 5개',()=>qInv('Ag')>=5&&qInv('Au')>=5,['b',1],'은과 금은 반응성이 아주 작아 오래도록 반짝여요'],
+ ['S21','상태 변화 관찰: 눈사람이 다 녹아 눈사람 앨범에 남기',()=>(S.smAlb||[]).length>=1,['e',10],'눈(고체)이 녹아 물(액체)이 되는 상태 변화를 융해라고 해요. 녹을 때 주변의 열을 흡수해요']];
 /* 칭호 [id, 아이콘, 이름, 등급(1 일반·2 희귀·3 영웅·4 전설), 얻는 조건 글, 확인] */
-const qC=k=>(S.q&&S.q.c[k])||0,qSD=L=>L.every(id=>S.q&&S.q.s[id]),qSN=()=>Object.keys((S.q&&S.q.s)||{}).length;
+const qC=k=>(S.q&&S.q.c[k])||0,qSmN=()=>Math.max(qC('sm'),(S.sm||[]).length+(S.smAlb||[]).length),qSD=L=>L.every(id=>S.q&&S.q.s[id]),qSN=()=>Object.keys((S.q&&S.q.s)||{}).length;
 const TITLES=[
  ['T1','🌱','새내기 개척자',1,'성장 퀘스트 1단계 깨기',()=>(S.q&&S.q.g)>=1],['T2','🏠','행성 주민',1,'집 짓기',()=>qHas((I,id)=>isHouse(id))],
  ['T3','🌍','행성 설계자',2,'테라포밍 Lv.10',()=>qLv()>=10],['T4','🪐','두 행성의 주인',2,'두 번째 행성 만들기',()=>(S.worlds||[]).length>=2],
@@ -5954,9 +5955,10 @@ const TITLES=[
  ['T36','🏅','주기율표 마스터',3,'과학 퀘스트 S3·S4·S11·S12 깨기',()=>qSD(['S3','S4','S11','S12'])],
  ['T37','🌏','지구 과학자',3,'과학 퀘스트 S5·S16·S17 깨기',()=>qSD(['S5','S16','S17'])],
  ['T38','🌿','생태학자',3,'과학 퀘스트 S1·S18·S19 깨기',()=>qSD(['S1','S18','S19'])],
- ['T39','👩‍🔬','노벨 과학자',4,'과학 퀘스트 20개 모두 깨기',()=>qSN()>=QSCI.length],
+ ['T39','👩‍🔬','노벨 과학자',4,'과학 퀘스트 S1~S20 모두 깨기',()=>qSD(QSCI.slice(0,20).map(s=>s[0]))],
  ['T40','📅','성실한 개척자',1,'일일 퀘스트 모두 깬 날 7일',()=>qC('dall')>=7],['T41','🔥','불타는 열정',2,'일일 퀘스트 모두 깬 날 30일',()=>qC('dall')>=30],
  ['T42','🏆','주간 챔피언',3,'주간 퀘스트 8개 모두 깬 주 4번',()=>qC('wall')>=4],['T43','⏰','개근상',4,'출석 100일',()=>qC('att')>=100],
+ ['T49','❄','첫 눈사람',1,'눈사람 1개 만들기',()=>qSmN()>=1],['T50','⛄','눈사람 장인',2,'눈사람 10개 만들기',()=>qSmN()>=10],['T51','☃','겨울왕',3,'눈사람 30개 만들기',()=>qSmN()>=30],
  ['T44','⭐','이달의 개척자',4,'선생님이 주는 칭호',null],['T45','🙋','수업 우수상',3,'선생님이 주는 칭호',null],
  ['T46','🧑‍🏫','도우미',2,'선생님이 주는 칭호',null],['T47','🎉','이벤트 우승',4,'선생님이 주는 칭호',null],
  ['T48','👑','GM',4,'선생님 계정 전용',()=>!!(ACC&&ACC.kind==='teacher')]];
