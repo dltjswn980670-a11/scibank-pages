@@ -3541,12 +3541,17 @@ function drawSM(ctx,e,hAtF,ISO){const o=e.sm,[tx,ty]=e.xy,h=hAtF(tx,ty),sp=smSpr
   const c=isoP((tx+.5)*TS,(ty+.5)*TS,h),foot=TS*(PV.b+PV.d)*PV.foot,px=Math.round(c.x-W/2),py=Math.round(c.y+foot-H);
   ISO();ctx.fillStyle='rgba(40,60,90,.18)';ctx.beginPath();ctx.ellipse(c.x,c.y+foot*.4,W*.3,W*.3*.45,0,0,Math.PI*2);ctx.fill();ctx.drawImage(sp,px,py,W,H);}
 /* 눈밭 덮개: 칸마다 하얀 점이 덮인 정도만큼 (작은 덩어리 무늬) */
-let snowC=null,snowK='';
-function snowMask(gx0,gy0,GW,GH,lv){const q=Math.round(lv*50)/50,k=[gx0,gy0,GW,GH,q].join();if(snowC&&snowK===k)return snowC;snowK=k;
-  const w=GW*TS,h=GH*TS;snowC=snowC||document.createElement('canvas');snowC.width=w;snowC.height=h;const g=snowC.getContext('2d'),im=g.createImageData(w,h),D=im.data,t=q*1.1-.05;
-  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const X=gx0*TS+x,Y=gy0*TS+y,v=.55*hash(X>>2,Y>>2,31)+.3*hash(X>>1,Y>>1,37)+.15*hash(X,Y,41);
-    if(v<t){const i=(y*w+x)*4,s=hash(X,Y,43)<.13;D[i]=s?220:246;D[i+1]=s?232:250;D[i+2]=255;D[i+3]=255;}}
-  g.putImageData(im,0,0);return snowC;}
+/* 무늬 값은 지도 전체(2픽셀 단위)를 한 번만 계산해 두고, 덮인 정도가 바뀔 때만 다시 칠함 → 화면을 움직일 때는 잘라 붙이기만 (예전엔 움직일 때마다 1초 넘게 걸림) */
+let snowC=null,snowK='',snowV=null,snowFull=null,snowFullQ=-1;const SNW=MAP*TS/2,SNH=MAPH*TS/2;
+function snowField(){if(snowV)return snowV;snowV=new Float32Array(SNW*SNH);
+  for(let y=0;y<SNH;y++)for(let x=0;x<SNW;x++){const X=x*2,Y=y*2;snowV[y*SNW+x]=.55*hash(X>>2,Y>>2,31)+.3*hash(X>>1,Y>>1,37)+.15*hash(x,y,41);}return snowV;}
+function snowMask(gx0,gy0,GW,GH,lv){const q=Math.round(lv*50)/50;
+  if(snowFullQ!==q){const V=snowField(),c=snowFull||document.createElement('canvas');c.width=SNW;c.height=SNH;const g=c.getContext('2d'),im=g.createImageData(SNW,SNH),D=im.data,t=q*1.1-.05;
+    for(let i=0;i<V.length;i++)if(V[i]<t){const j=i*4,s=((Math.imul(i,2654435761)>>>0)%100)<13;D[j]=s?220:246;D[j+1]=s?232:250;D[j+2]=255;D[j+3]=255;}
+    g.putImageData(im,0,0);snowFull=c;snowFullQ=q;snowK='';}
+  const k=[gx0,gy0,GW,GH,q].join();if(snowC&&snowK===k)return snowC;snowK=k;
+  snowC=snowC||document.createElement('canvas');snowC.width=GW*TS;snowC.height=GH*TS;const g=snowC.getContext('2d');g.imageSmoothingEnabled=false;g.clearRect(0,0,snowC.width,snowC.height);
+  g.drawImage(snowFull,gx0*TS/2,gy0*TS/2,GW*TS/2,GH*TS/2,0,0,GW*TS,GH*TS);return snowC;}
 
 /* ── 굴리기 미니게임 ── */
 const smCv=$('#smCv'),smG=smCv.getContext('2d'),SG=60,SC=4;let SMG=null;
@@ -3694,7 +3699,7 @@ function drawMap(now){
   /* 두 장에 똑같이 덮기 (그려진 칸 위에만) */
   const both=f=>{[gl,gh].forEach(g=>{g.globalCompositeOperation='source-atop';f(g);g.globalCompositeOperation='source-over';});};
   /* 눈밭: 높은 땅(물이 아닌 칸)에만 덮인 정도만큼 하얗게 */
-  {const lv=Lo.air?snowLv():0;if(lv>0){gh.globalCompositeOperation='source-atop';gh.drawImage(snowMask(gx0,gy0,GW,GH,lv),0,0);gh.globalCompositeOperation='source-over';}}
+  {const lv=Math.max(Lo.air?snowLv():0,S.polar?.82:0);if(lv>0){gh.globalCompositeOperation='source-atop';gh.drawImage(snowMask(gx0,gy0,GW,GH,lv),0,0);gh.globalCompositeOperation='source-over';}}
   /* 아직 안 열린 둘레는 어둡게 + 열린 땅 테두리 */
   both(g=>{const ax=(A.o-gx0)*TS,bx=(A.x1-gx0)*TS,ay=(A.oy-gy0)*TS,by=(A.y1-gy0)*TS;g.fillStyle='rgba(8,12,30,.45)';
     g.fillRect(0,0,nw,ay);g.fillRect(0,by,nw,nh-by);g.fillRect(0,ay,ax,by-ay);g.fillRect(bx,ay,nw-bx,by-ay);
@@ -4579,6 +4584,7 @@ async function enterAccount(acc,serverData){
     if(!S.wi)S.preL=[...new Set((S.preL||[]).concat(pre))];else if(S.worlds&&S.worlds[0])S.worlds[0].preL=[...new Set((S.worlds[0].preL||[]).concat(pre))];save();}
   /* 선생님: 처음 한 번, 모든 것을 얻고 꾸며 놓은 완성 행성 */
   if(acc.kind==='teacher'&&(!S.tchFull||(S.tchV||0)<TCH_V)){try{teacherFill();}catch(e){console.error(e);}save();}
+  if(acc.kind==='teacher'&&(S.tch3||0)<TCH3_V){try{teacher3();}catch(e){console.error(e);}save();}
   if(acc.token){setTimeout(noticeWatch,5000);if(acc.kind==='teacher')setTimeout(gmNotice,4000);}
   if(pick&&pick!==serverData&&acc.token){dirty=true;pushNow();}
   $('#gBeta').hidden=!acc.token;
@@ -4622,7 +4628,40 @@ function teacherFill(){
 /* 선생님 행성 채우기 판: 새 내용이 생기면 올림 → 이미 채운 선생님도 한 번 더 채움 */
 const TCH_V=44;
 /* 업데이트 공지: 선생님 계정이 로그인하면 한 번 게시판에 공지로 올림 (이름 앞 GM은 서버가 붙임) · 올린 뒤에는 게시판에서 고치기 */
-const GM_NOTICE={v:47,body:`[업데이트 안내 v47] 친구 DM, 자동 캐기·사냥이 더 편해졌어요!
+const GM_NOTICE={v:54,body:`📢 테라포밍 플래닛 업데이트 안내 (v52 ~ v54)
+
+안녕하세요! 이번 업데이트에서는 친구 행성에 직접 놀러 갈 수 있고, 눈 오는 날 눈사람을 만들 수 있어요.
+
+🏠 친구 행성 놀러가기
+- 친구 › 친구 목록에서 친구 이름 왼쪽의 🏠을 누르면 그 친구 행성에 놀러 가요.
+- 내 캐릭터가 친구가 꾸민 땅 위에 나타나요. 땅을 누르면 그쪽으로 걸어가요. (물은 돌아서 가요)
+- 친구도 같이 접속해서 그 행성에 있으면 서로 움직이는 모습이 실시간으로 보여요.
+- 말하기 칸에 30자까지 쓰면 머리 위에 말풍선이 떠요. 나쁜 말은 ***로 가려져요.
+- 👋 ❤️ 👏 😊 😮 ✨ 버튼으로 감정을 표현해요.
+- 인사하기 · 하트 · 선물 · 방명록도 놀러 간 화면에서 바로 할 수 있어요.
+- 친구가 내 행성에 놀러 오면 화면 위에 알림이 떠요. 누르면 내 행성으로 가서 같이 놀아요. ('내 친구' 옆 🏠 내 행성 버튼으로도 갈 수 있어요)
+
+⛄ 눈 오는 날, 눈사람 만들기
+- 바다가 생긴 행성에 눈이 오면 이틀 동안 이어서 와요. 사흘째부터는 천천히 녹아 나흘째에 다 녹아요.
+- 눈 오는 날에는 행성 땅이 점점 하얗게 덮여요. (행성 화면 날씨 칸에서 눈밭 % 확인)
+- 눈밭이 50% 넘게 쌓이면 '⛄ 눈사람 만들기' 버튼이 생겨요. 눈 한 번에 3개까지 만들어요.
+  1. 눈덩이를 끌어서 굴리면 점점 커져요. 큰 눈덩이로 몸통을 만들어요.
+  2. 몸통보다 작게 머리를 굴려 올려요. (머리가 더 크면 다시!)
+  3. 눈·코·팔·모자·목도리를 골라 꾸며요.
+- 기본 꾸미기: 단추 눈, 당근 코, 나뭇가지 팔, 빨간 목도리
+  나머지(돌·숯 눈, 장갑, 털모자, 양동이, 산타모자, 목도리 색)는 보석·금괴·은괴로 사요.
+- 다 만든 눈사람은 행성 땅에 세워요. 눈밭이 녹으면 눈사람도 조금씩 녹아요. (눈이 녹아 물이 돼요!)
+- 녹아서 사라진 눈사람은 '⛄ 눈사람 앨범'에 남아요.
+
+📋 게시판
+- 게시판 글이 제목 목록으로 보여요. 제목을 누르면 글과 댓글이 열려요.
+- 글을 쓸 때 제목 칸이 따로 생겼어요.
+
+🔔 알림 정리
+- 자동 캐기·자동 사냥을 켜 두고 다른 탭에 있을 때 화석·광석·우두머리 같은 알림이 뜨지 않아요. (화석과 원소는 그대로 모여요)
+
+친구 행성에 놀러 가서 인사하고, 눈 오는 날엔 멋진 눈사람도 만들어 보세요! ⛄`};
+const GM_NOTICE_OLD47={v:47,body:`[업데이트 안내 v47] 친구 DM, 자동 캐기·사냥이 더 편해졌어요!
 
 💬 친구
 • 친구 목록에 접속 상태가 보여요. 이름 옆 초록 동그라미 = 온라인, 빨간 동그라미 = 오프라인
@@ -4716,6 +4755,56 @@ function decoFull(){HC=null;const A=area(),r=rng(((S.mapSeed||1)^0x9e3779b9)>>>0
   Object.keys(ITEM).forEach(id=>{const it=ITEM[id];if(it.baby||it.direct||it.wh||it.hs||it.sz)return;
     if(['plant','animal','coral','paleo','rock','gem'].includes(it.cat))tries(id,it.cat==='plant'?2:1);});}
 
+/* ═════════ 선생님 행성 3개 (2026-12-05 사용자 요청): 1번 지질시대 · 2번 일반 행성 · 3번 극지방, 행성마다 테라포밍 Lv.50 ═════════
+   로그인할 때 한 번만 (TCH3_V를 올리면 다시) · 1번 행성의 예전 꾸미기는 S.tchBak3에 남겨 둠 */
+const TCH3_V=1,TCH3_NAMES=['','초록 행성','극지방 행성'],POLAR_TINT=[1.18,1.24,1.36];
+function teacher3(){if(!Array.isArray(S.worlds)||!S.worlds.length){S.worlds=[null];S.wi=0;}
+  if(S.wi!==0)gotoPlanet(0);
+  if(!S.tchBak3)S.tchBak3={pl:clone(S.pl||[]),paint:clone(S.paint||{}),at:Date.now()};
+  while(S.worlds.length<3){const o=freshPlanet(TCH3_NAMES[S.worlds.length]);S.worlds.push(o);}
+  ['geo','normal','polar'].forEach((th,j)=>{if(S.wi!==j)gotoPlanet(j);
+    S.polar=th==='polar'?1:0;
+    S.tf={lv:50,xp:0};S.pl=[];S.paint={};S.sm=[];HC=null;
+    teacherFill();S.tf={lv:50,xp:0};S.preL=LAYERS.map(l=>l.id);
+    decoTheme(th);});
+  gotoPlanet(0);S.tch3=TCH3_V;HC=null;cam.init=false;}
+function decoTheme(th){HC=null;S.pl=[];S.paint={};S.sm=[];const A=area(),r=rng(((S.mapSeed||1)^(th==='geo'?0x51ed27:th==='normal'?0x2c1b3c:0x6d2b79f5))>>>0),ri=n=>Math.floor(r()*n);
+  const put=(id,x,y,extra)=>{if(!ITEM[id]||placeWhy(id,{x,y}))return false;const it=ITEM[id];
+    if(it.paint)S.paint[x+','+y]=it.paint;else{S.pl.push(Object.assign({id:S.nid++,item:id,x,y},extra||{}));paintAround(id,x,y,extra&&extra.act);}return true;};
+  const full=[A.o,A.oy,A.x1,A.y1];
+  const tries=(id,n,extra,box)=>{box=box||full;let k=0,t=0;while(k<n&&t<n*160){t++;if(put(id,box[0]+ri(box[2]-box[0]),box[1]+ri(box[3]-box[1]),extra))k++;}
+    if(k<n&&box!==full)k+=tries(id,n-k,extra,full);return k;};
+  const river=(id,q)=>{for(let i=0;i<q;i++){let x=A.o+3+ri(A.N-6),y=A.oy+2+ri(6);for(let s=0;s<A.NY+10;s++){put(id,x,y);const d=ri(5);if(d===0)x--;else if(d===1)x++;else y++;
+    x=Math.max(A.o+1,Math.min(A.x1-2,x));if(y>=A.y1-1)break;}}};
+  const blobs=(id,q,sz)=>{for(let i=0;i<q;i++)for(let t=0;t<60;t++){const x=A.o+2+ri(A.N-sz-3),y=A.oy+2+ri(A.NY-sz-3);if(placeWhy(id,{x,y}))continue;
+    for(let dy=0;dy<sz;dy++)for(let dx=0;dx<sz;dx++)if(!((dx===0||dx===sz-1)&&(dy===0||dy===sz-1))||r()<.4)put(id,x+dx,y+dy);break;}};
+  const many=(L,n,box)=>L.forEach(id=>tries(id,n*2,null,box));/* 48×60 땅이라 두 배로 */
+  if(th==='geo'){/* 지질시대: 화산·간헐천·늪이 많은 원시 땅 + 위에서 아래로 선캄브리아대 → 고생대 → 중생대 → 신생대 생물 */
+    river('stream',2);blobs('lake',3,3);tries('swamp',8);
+    tries('volcano_4',1,{act:1});tries('volcano_3',1,{act:1});tries('volcano',4,{act:1});tries('volcano',2,{act:0});
+    tries('m_black_3',2);tries('m_red_3',1);many(['m_black','m_red','m_grey'],2);tries('geyser',4);tries('cave',2);tries('salt',2);
+    const eras=['pre','pal','mes','cen'],bh=A.NY/4;
+    eras.forEach((e,i)=>{const box=[A.o,Math.round(A.oy+i*bh),A.x1,Math.round(A.oy+(i+1)*bh)];
+      PALEO.filter(p=>p.era===e).forEach(p=>tries(p.id,e==='mes'?2:4,null,box));
+      if(e==='pal')tries('fern',8,null,box);if(e==='pre')tries('stroma',3,null,box);});
+    many(['moss','cattail','grass'],5);many(['r_dark','r_brown','r_ocher'],2);many(['g_white','g_topaz'],1);}
+  else if(th==='normal'){/* 일반 행성: 강·호수, 초록 산, 숲·꽃밭, 농장 동물, 바다 생물 */
+    river('river',2);blobs('lake',2,3);tries('swamp',2);
+    tries('m_green_4',1);tries('m_green_3',2);many(['m_green','m_grey','m_yellow'],2);tries('volcano',1,{act:0});
+    many(['tree','pine','apple','cherry'],5);many(['flower','tulip','rose','sunflower'],5);many(['grass'],10);many(['corn','grape','bamboo','palm'],2);
+    many(['lilypad','lotus','waterlily','cattail','seaweed','kelp'],2);
+    many(['rabbit','cat','sheep','chicken','cow','pig','horse','deer','duck','frog','butterfly','bear'],2);
+    many(['fish','turtle','whale','dolphin','octopus','crab','jelly','starfish','seahorse','clownfish','clam'],1);
+    many(['c_pink','c_orange','c_yellow','c_blue','c_purple'],1);many(['r_brown','r_ocher','r_red'],1);many(['g_sapphire','g_topaz','g_turq'],1);}
+  else{/* 극지방: 하얀 땅(색조) + 얼음 벌판, 빙산, 흰 산, 소나무 숲, 추운 곳 동물 */
+    blobs('ice',10,4);tries('ice',30);
+    tries('m_white_4',2);tries('m_white_3',3);tries('m_white_2',3);tries('m_white',6);many(['m_grey'],2);
+    tries('iceberg',16);tries('salt',3);tries('geyser',1);
+    many(['pine'],14);many(['moss'],6);many(['grass'],3);
+    many(['penguin'],8);many(['seal'],5);many(['bear'],3);many(['whale','fish'],3);many(['rabbit','deer','squid','shrimp','starfish'],2);many(['kelp','seaweed'],2);
+    many(['g_white','g_sapphire','g_kunz'],2);}
+  HC=null;}
+
 /* ═════════ 베타 진행 옮기기: 연습 모드 → 옮기기 코드(압축) → 로그인한 게임에 붙여 넣기 · 예전 승인 코드 계정 → 지금 계정 ═════════ */
 const b64of=u=>{let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s);};
 async function packProg(o){let bytes=new TextEncoder().encode(JSON.stringify(o)),tag='TP0';
@@ -4801,7 +4890,7 @@ const TINTED={rock:1,soil:1,redsoil:1,sand:1};
 function baseCol(type){const c=rgb(TT[type]||TT.rock),t=S.ptint;return t&&TINTED[type]?c.map((q,i)=>Math.min(255,Math.round(q*t[i]))):c;}
 /* ═════════ 여러 행성: 이주 ═════════ */
 /* 행성마다 따로: 땅·조건·창고·도감·채굴장·테라포밍 레벨 · 함께 씀: 캐릭터·옷장·펫·곡괭이 단계·선물 대기열 */
-const PKEYS=['inv','board','bOrder','subs','found','items','synFound','sb','pl','paint','nid','mapSeed','mine','mapMin','tf','ptint','migAsked','pickMax','fos','my','preL','wb','home','sm'];
+const PKEYS=['inv','board','bOrder','subs','found','items','synFound','sb','pl','paint','nid','mapSeed','mine','mapMin','tf','ptint','migAsked','pickMax','fos','my','preL','wb','home','sm','polar'];
 /* 세로 48칸 시절 행성: 아이템·바닥 칠을 MAPY0칸 아래로 (지형은 같은 자리에 그대로 이어짐) */
 function shiftRows(o){if(!o||o.my===3)return o;(o.pl||[]).forEach(p=>{p.y+=MAPY0;});const np={};Object.keys(o.paint||{}).forEach(k=>{const [x,y]=k.split(',').map(Number);np[x+','+(y+MAPY0)]=o.paint[k];});o.paint=np;o.my=3;return o;}
 function pdef(k){return k==='pickMax'?0:k==='tf'?{lv:1,xp:0}:['paint','found','inv','subs','items','synFound','board','fos','wb'].includes(k)?{}:['pl','bOrder','sm'].includes(k)?[]:k==='sb'?{s:{},e:{},o:[]}:k==='nid'?1:null;}
@@ -5325,6 +5414,9 @@ async function doMeet(){const v=fVisit,b=$('#fMeet');if(!v||!b||b.disabled)retur
     if(/today/.test(m)){b.disabled=true;b.textContent='오늘 인사함';}}}
 function mapImage(snap){return withPlanet(snap,()=>{HC=null;const A=area(),Lo=layersNow(),cv=document.createElement('canvas');cv.width=A.N*TS;cv.height=A.NY*TS;const g=cv.getContext('2d');g.imageSmoothingEnabled=false;
   for(let y=A.oy;y<A.y1;y++)for(let x=A.o;x<A.x1;x++){const t=surf(x,y,Lo);g.drawImage(tileSprite(t,Math.floor(hash(x,y,(S.mapSeed||0)%997)*3),0),(x-A.o)*TS,(y-A.oy)*TS);}
+  /* 극지방 행성: 땅에 늘 눈이 쌓여 있음 (물 칸은 빼고) */
+  if(S.polar){const sm=snowMask(A.o,A.oy,A.N,A.NY,.82),tc=document.createElement('canvas');tc.width=sm.width;tc.height=sm.height;const tg=tc.getContext('2d');tg.drawImage(sm,0,0);
+    for(let y=A.oy;y<A.y1;y++)for(let x=A.o;x<A.x1;x++)if(LOW(surf(x,y,Lo)))tg.clearRect((x-A.o)*TS,(y-A.oy)*TS,TS,TS);g.drawImage(tc,0,0);}
   (S.pl||[]).filter(p=>ITEM[p.item]).sort((a,b)=>(a.y+szOf(a))-(b.y+szOf(b))).forEach(p=>{const sp=itemSprite(p.item),s=szOf(p),W=sp.width*s,H=sp.height*s,F=TS*s;
     g.drawImage(sp,(p.x-A.o)*TS+Math.floor((F-W)/2),(p.y-A.oy)*TS+F-H-1,W,H);});
   const url=cv.toDataURL();HC=null;return url;});}
