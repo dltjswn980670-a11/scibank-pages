@@ -794,6 +794,25 @@ nav.tabs{display:flex;background:var(--card);border-top:1px solid var(--line);pa
 .trnote .go{flex:none;background:#f08a3c;color:#fff;border:0;border-radius:10px;padding:8px 10px;font:inherit;font-weight:700}.trnote .x{flex:none;background:none;border:0;font-size:20px;color:#9a8e80;padding:0 4px}
 #toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:96;background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;max-width:min(92vw,420px);text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.25);transition:opacity .2s;pointer-events:none}
 #toast.hide{opacity:0}
+/* 친구 행성 놀러가기 */
+.fhome{flex:none;display:grid;place-items:center;width:42px;height:42px;border:1.5px solid var(--line);background:#fff6e4;color:#6b3f1f;border-radius:12px;padding:0}
+.fhome svg{width:26px;height:26px}
+.fhome.mine{display:inline-flex;gap:4px;width:auto;height:32px;padding:0 10px;margin-left:auto;font-family:var(--display);font-size:13px;vertical-align:middle}
+.fhome.mine svg{width:18px;height:18px}
+.fh:has(.fhome.mine){display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.plm{position:fixed;inset:0;z-index:80;background:var(--paper);display:flex;flex-direction:column;gap:6px;padding:calc(8px + env(safe-area-inset-top,0px)) max(10px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(10px,env(safe-area-inset-left,0px))}
+.plm[hidden]{display:none}
+.plhead{display:flex;align-items:center;gap:10px}.plhead h2{margin:0;font-size:18px;font-family:var(--display);font-weight:400}.plhead small{color:var(--muted);font-size:12px}
+.plhead .fback{flex:none}
+.pllive{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px}
+#plCv{flex:1;min-height:0;width:100%;border-radius:14px;background:#1a2340;touch-action:manipulation;cursor:pointer}
+.plbar{display:flex;flex-direction:column;gap:6px}
+.pltalk{display:flex;gap:6px}.pltalk input{flex:1;min-width:0;border:1.5px solid var(--line);border-radius:12px;padding:9px 12px;font:inherit;font-size:15px;background:#fff}
+.plemos{display:flex;gap:6px;overflow-x:auto}.plemos button{flex:none;width:42px;height:38px;border:1.5px solid var(--line);background:#fff;border-radius:12px;font-size:20px;padding:0}
+.placts{display:flex;gap:6px;flex-wrap:wrap}.placts .btn{flex:1 1 auto;padding:8px 10px;font-size:14px}.placts [hidden]{display:none}
+.plgbp{max-height:34vh;overflow:auto;border-top:1px solid var(--line);padding-top:6px}
+.plinv{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:97;display:grid;gap:2px;background:#fff6e4;color:var(--ink);border:2px solid #e0703a;border-radius:14px;padding:10px 16px;box-shadow:0 6px 18px rgba(0,0,0,.25);font-size:14px;max-width:min(92vw,420px)}
+.plinv[hidden]{display:none}.plinv small{color:var(--muted)}
 /* 내 행성 크게 보기 */
 .bigview{display:grid;justify-items:center;gap:10px;padding:8px 0}
 .bigview h2{font-size:24px;text-align:center;overflow-wrap:anywhere}
@@ -1217,6 +1236,18 @@ nav.tabs{display:flex;background:var(--card);border-top:1px solid var(--line);pa
   <button class="later" id="smX" type="button">그만두기</button></div></div>
 <div id="smAlbM" class="modal" hidden><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="smAT"><h2 id="smAT">⛄ 눈사람 앨범</h2><p class="hint">눈밭과 함께 녹아 사라진 눈사람들이에요</p>
   <div id="smAlb" class="smalb"></div><button class="later" id="smAlbX" type="button">닫기</button></div></div>
+<div id="plM" class="plm" hidden role="dialog" aria-modal="true" aria-labelledby="plT">
+  <div class="plhead"><button class="fback" id="plX" type="button">← 나가기</button><div><h2 id="plT"></h2><small id="plSub"></small></div></div>
+  <div class="pllive" id="plLive"></div>
+  <canvas id="plCv" aria-label="행성 땅 · 누르면 그쪽으로 걸어가요"></canvas>
+  <div class="plbar">
+    <form class="pltalk" id="plTalk"><input id="plIn" maxlength="30" placeholder="말하기 (30자)" autocomplete="off" aria-label="말풍선으로 할 말"><button class="btn primary">말하기</button></form>
+    <div class="plemos" id="plEmos"><button type="button" data-emo="wave" aria-label="손 흔들기">👋</button><button type="button" data-emo="❤️" aria-label="하트">❤️</button><button type="button" data-emo="👏" aria-label="박수">👏</button><button type="button" data-emo="😊" aria-label="웃음">😊</button><button type="button" data-emo="😮" aria-label="놀람">😮</button><button type="button" data-emo="✨" aria-label="반짝">✨</button></div>
+    <div class="placts" id="plActs"><button type="button" class="btn" data-pa="meet">👋 인사하기</button><button type="button" class="btn" data-pa="like" aria-pressed="false">🤍 0</button><button type="button" class="btn" data-pa="gift">🎁 선물</button><button type="button" class="btn" data-pa="gb">📖 방명록</button></div>
+    <div class="plgbp" id="plGbP" hidden></div>
+  </div>
+</div>
+<button id="plInv" class="plinv" type="button" hidden></button>
 <div id="toast" class="hide" role="status"></div>
 
 <script>
@@ -5221,7 +5252,8 @@ function renderFriendTab(){$('#fNote').hidden=isOnline();setFSub(fSub);refreshIn
 
 /* 친구 = 친구 신청을 수락한 사람 (pg_frs). 친구 탭: 받은 신청 · 내 친구 · 친구 찾기 */
 const isGM=f=>/^t:/.test((f&&f.o)||'')?1:0,gmTag=f=>isGM(f)?'<i class="gmtag">GM</i>':'';
-const pcard=(f,btns)=>`<div class="fcard"><button class="fopen" data-o="${esc(f.o)}"><img src="${avatar(f.look)}" alt=""><span><b>${esc(f.planet||'이름 없는 행성')}</b>${ttlHTML(f.look)}<small>${f.on!=null?`<i class="odot ${f.on?'on':'off'}" aria-hidden="true"></i>`:''}${gmTag(f)}${esc(f.name||'')}${f.on!=null?` · <em class="ost ${f.on?'on':'off'}">${f.on?'온라인':'오프라인'}</em>`:''} · 테라포밍 Lv.${f.lv||1}${f.likes!=null?' · ♥ '+f.likes:''}${f.met?' · 오늘 인사함':''}</small></span></button>${btns||''}</div>`;
+const HOUSE_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.5 10v9.5h13V10" fill="#ffe9c2" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M10 19.5v-5h4v5" fill="#e0703a" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
+const pcard=(f,btns,home)=>`<div class="fcard">${home?`<button class="fhome" data-home="${esc(f.o)}" aria-label="${esc(f.name||'친구')} 행성에 놀러 가기" title="놀러 가기">${HOUSE_SVG}</button>`:''}<button class="fopen" data-o="${esc(f.o)}"><img src="${avatar(f.look)}" alt=""><span><b>${esc(f.planet||'이름 없는 행성')}</b>${ttlHTML(f.look)}<small>${f.on!=null?`<i class="odot ${f.on?'on':'off'}" aria-hidden="true"></i>`:''}${gmTag(f)}${esc(f.name||'')}${f.on!=null?` · <em class="ost ${f.on?'on':'off'}">${f.on?'온라인':'오프라인'}</em>`:''} · 테라포밍 Lv.${f.lv||1}${f.likes!=null?' · ♥ '+f.likes:''}${f.met?' · 오늘 인사함':''}</small></span></button>${btns||''}</div>`;
 const frBtn=f=>f.st==='friend'?'<button class="fgift" disabled>친구</button>':f.st==='out'?'<button class="fgift" disabled>신청함</button>':f.st==='in'?`<button class="fgift" data-acc="${esc(f.o)}">수락</button>`:`<button class="fgift" data-ask="${esc(f.o)}">친구 신청</button>`;
 async function loadFriends(){const box=$('#f-planets');box.innerHTML='<p class="hint">불러오는 중…</p>';
   await tradeSync();
@@ -5232,11 +5264,12 @@ async function loadFriends(){const box=$('#f-planets');box.innerHTML='<p class="
   L.sort((a,b)=>isGM(b)-isGM(a)||(b.on?1:0)-(a.on?1:0));const onN=L.filter(f=>f.on).length;
   const sent=L.filter(f=>f.gifted).length,full=sent>=GIFT_MAX;
   box.innerHTML=(Q.in.length?`<h3 class="fh">친구 신청이 왔어요</h3><div class="flist">${Q.in.map(f=>pcard(f,`<button class="fgift" data-acc="${esc(f.o)}">수락</button><button class="fgift" data-rej="${esc(f.o)}">거절</button>`)).join('')}</div>`:'')
-    +`<h3 class="fh">내 친구 ${L.length}명${L.length?` <small class="onn"><i class="odot on"></i>온라인 ${onN}명</small>`:''}</h3>`
+    +`<h3 class="fh">내 친구 ${L.length}명${L.length?` <small class="onn"><i class="odot on"></i>온라인 ${onN}명</small>`:''}<button class="fhome mine" data-home="${esc(myO())}" aria-label="내 행성에서 놀기">${HOUSE_SVG}<span>내 행성</span></button></h3>`
+    +(L.length?'<p class="hint">🏠을 누르면 친구 행성에 놀러 가서 내 캐릭터로 돌아다녀요</p>':'')
     +(L.length?`<p class="dgift">오늘 보낸 선물 <b>${sent}</b> / ${GIFT_MAX} · 친구마다 하루 1번, 무작위 원소 1~5개 (내 가방에서는 안 빠져요)</p><div class="flist">`+L.map(f=>pcard(f,
       `<button class="fgift" data-g="${esc(f.o)}" data-n="${esc(f.name||'친구')}" ${f.gifted||full?'disabled':''}>${f.gifted?'보냄':'선물'}</button>`
       +`<button class="fgift fdm" data-dm="${esc(f.o)}">메시지${f.un?`<span class="badge">${f.un}</span>`:''}</button>`
-      +`<button class="fgift ftrade ${tradeReq[f.o]?'req':''}" data-tr="${esc(f.o)}">교환${tradeReq[f.o]?'<i class="tdot2"></i>':''}</button>`)).join('')+'</div>'
+      +`<button class="fgift ftrade ${tradeReq[f.o]?'req':''}" data-tr="${esc(f.o)}">교환${tradeReq[f.o]?'<i class="tdot2"></i>':''}</button>`,true)).join('')+'</div>'
       :'<p class="empty">아직 친구가 없어요. 아래에서 찾거나 \'놀러 가기\'에서 친구 신청을 해 보세요</p>')
     +(Q.out.length?`<p class="hint">수락을 기다리는 신청: ${Q.out.map(f=>esc(f.name||'')).join(', ')}</p>`:'')
     +`<h3 class="fh">친구 찾기</h3><form class="gbform" id="frFind"><input id="frQ" maxlength="12" placeholder="캐릭터 이름이나 행성 이름" autocomplete="off"><button class="btn primary">찾기</button></form><div id="frRes"></div>`;
@@ -5285,7 +5318,7 @@ async function doMeet(){const v=fVisit,b=$('#fMeet');if(!v||!b||b.disabled)retur
   b.disabled=true;
   try{const r=await api('pg_meet',{o:v.o});const els=r.els||{};let n=0;Object.keys(els).forEach(k=>{if(!ELEM[k])return;S.inv[k]=(S.inv[k]||0)+els[k];n+=els[k];});save();
     v.met=true;fvHi=performance.now();sfx('make');
-    toast(`${esc(v.name||'친구')}와 인사했어요! 원소 ${n}개를 받았어요<br>${Object.keys(els).filter(k=>ELEM[k]).map(k=>elHTML(k)+'×'+els[k]).join(' ')}`,3200);
+    toast(`${josa(esc(v.name||'친구'),'와과')} 인사했어요! 원소 ${n}개를 받았어요<br>${Object.keys(els).filter(k=>ELEM[k]).map(k=>elHTML(k)+'×'+els[k]).join(' ')}`,3200);
     b.textContent='오늘 인사함';$('#fMeetS').textContent=r.kind==='f'?`오늘 친구 인사 ${r.cnt}/${MEET_F}`:`오늘 모르는 행성 인사 ${r.cnt}/${MEET_R}`;}
   catch(e){const m=e.message;b.disabled=false;sfx('no');
     toast(/today/.test(m)?'이 캐릭터와는 오늘 이미 인사했어요':/full f/.test(m)?`오늘은 친구와 ${MEET_F}번 다 인사했어요`:/full r/.test(m)?`오늘은 모르는 행성 캐릭터와 ${MEET_R}번 다 인사했어요`:/lv/.test(m)?'테라포밍 Lv.10부터 인사할 수 있어요':'인사하지 못했어요',2400);
@@ -5316,6 +5349,181 @@ function renderVisit(){const v=fVisit,box=$('#f-visit');if(!v)return;if(!fvImg)f
   $('#gbForm').onsubmit=async e=>{e.preventDefault();const b=$('#gbIn').value.trim();if(!b)return;
     try{await api('pg_gb_write',{o:v.o,body:b});await reVisit();toast('방명록을 남겼어요');}catch(err){toast(/slow/.test(err.message)?'조금 뒤에 다시 남겨 주세요':'방명록을 남기지 못했어요');}};
   box.querySelectorAll('[data-gb]').forEach(b=>b.onclick=async()=>{try{await api('pg_gb_del',{id:+b.dataset.gb,o:v.o});await reVisit();}catch(e){toast('지우지 못했어요');}});}
+
+/* ═════════ 친구 행성 놀러가기: 친구가 꾸민 땅 위를 내 캐릭터로 걸어 다님
+   같이 접속해 있으면 서로 움직임·말풍선·감정이 실시간(Supabase Realtime 방송 채널, 서버 표 변경 없음)
+   친구가 없으면 친구 캐릭터가 혼자 돌아다님 · 인사·하트·선물·방명록은 원래 쓰던 서버 함수 그대로 ═════════ */
+const BADW=['씨발','시발','씨바','씨팔','시팔','쓰발','ㅅㅂ','ㅆㅂ','ㅅㅍ','병신','븅신','빙신','ㅂㅅ','개새끼','개새','개색','ㅅㄲ','존나','졸라','ㅈㄴ','좆','지랄','ㅈㄹ','미친놈','미친년','미친','닥쳐','꺼져','엠창','느금','니애미','니미','등신','또라이','썅','염병','개같','개년','찐따','뒤져','뒤질','fuck','shit','bitch','섹스','sex','야동'];
+const BADR=BADW.map(w=>new RegExp([...w].map(c=>c.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('[\\s\\d_.,!?~^*\\-]*'),'gi'));
+function cleanTalk(s){s=String(s||'').replace(/\s+/g,' ').trim().slice(0,30);BADR.forEach(r=>{s=s.replace(r,'***');});return s;}
+const myO=()=>(ACC&&ACC.o)||'me';
+/* ── 실시간 채널 (Phoenix 프로토콜을 직접) ── */
+const RT={ws:null,ref:1,hb:0,ch:{},home:null};
+function rtSock(){if(RT.ws&&RT.ws.readyState<2)return RT.ws;
+  const w=new WebSocket(`${SB.url.replace(/^http/,'ws')}/realtime/v1/websocket?apikey=${encodeURIComponent(SB.key)}&vsn=1.0.0`);RT.ws=w;
+  w.onopen=()=>{Object.values(RT.ch).forEach(rtJoin);clearInterval(RT.hb);RT.hb=setInterval(()=>rtSend('phoenix','heartbeat',{}),25000);};
+  w.onmessage=e=>{let m;try{m=JSON.parse(e.data);}catch(_){return;}const c=RT.ch[m.topic];if(!c)return;
+    /* 지금 방에 누가 있는지 기억 (내 방에 친구가 먼저 와 있다가 내가 놀기 화면을 열 때 씀) */
+    c.pres=c.pres||{};if(m.event==='presence_state')c.pres=Object.assign({},m.payload);
+    else if(m.event==='presence_diff'){Object.keys(m.payload.leaves||{}).forEach(k=>delete c.pres[k]);Object.assign(c.pres,m.payload.joins||{});}
+    try{if(m.event==='broadcast')c.on('b',m.payload,c);else if(m.event==='presence_state')c.on('ps',m.payload,c);else if(m.event==='presence_diff')c.on('pd',m.payload,c);}catch(err){console.error(err);}};
+  w.onclose=()=>{clearInterval(RT.hb);setTimeout(()=>{if(Object.keys(RT.ch).length&&isOnline())rtSock();},3000);};
+  w.onerror=()=>{};return w;}
+function rtSend(topic,event,payload){const w=RT.ws;if(w&&w.readyState===1)w.send(JSON.stringify({topic,event,payload,ref:String(RT.ref++)}));}
+function rtJoin(c){rtSend(c.t,'phx_join',{config:{broadcast:{self:false},presence:{key:c.key}}});if(c.track)rtSend(c.t,'presence',{type:'presence',event:'track',payload:c.track});}
+function rtOpen(room,on,track){const t='realtime:pgpl-'+room,c={t,room,key:myO(),on,track};RT.ch[t]=c;const w=rtSock();if(w.readyState===1)rtJoin(c);return c;}
+function rtTrack(c,p){if(!c)return;c.track=p;rtSend(c.t,'presence',{type:'presence',event:'track',payload:p});}
+function rtBc(c,ev,p){if(c)rtSend(c.t,'broadcast',{type:'broadcast',event:ev,payload:p});}
+function rtClose(c){if(!c)return;rtSend(c.t,'phx_leave',{});delete RT.ch[c.t];}
+const plMeta=extra=>Object.assign({name:S.look.name||(ACC&&ACC.name)||'친구',look:S.look},extra);
+/* 접속해 있으면 내 행성 방에 늘 들어가 있음 → 친구가 놀러 오면 알림, 친구 화면엔 '집에 있음' */
+setInterval(()=>{if(!isOnline()||!S||!S.created){if(RT.home){rtClose(RT.home);RT.home=null;}return;}
+  if(!RT.home||RT.home.key!==myO())RT.home=rtOpen(myO(),plRecv,plMeta({home:1}));},4000);
+
+/* ── 놀이 상태 ── */
+const PL={on:false,v:null,own:false,img:null,A:null,grid:null,ents:{},me:null,ch:null,raf:0,last:0,cam:{x:0,y:0},act:null,wantMeet:false,iw:0,ih:0};
+const plCv=()=>$('#plCv');
+function plGridOf(snap){return withPlanet(snap,()=>{HC=null;const A=area(),Lo=layersNow(),g=new Uint8Array(A.N*A.NY);
+  for(let y=0;y<A.NY;y++)for(let x=0;x<A.N;x++)g[y*A.N+x]=LOW(surf(x+A.o,y+A.oy,Lo))?0:1;HC=null;return {A,g};});}
+const plOK=(x,y)=>x>=0&&y>=0&&x<PL.A.N&&y<PL.A.NY&&PL.grid[y*PL.A.N+x]===1;
+function plNear(x,y){x=Math.max(0,Math.min(PL.A.N-1,Math.round(x)));y=Math.max(0,Math.min(PL.A.NY-1,Math.round(y)));if(plOK(x,y))return [x,y];
+  for(let r=1;r<40;r++)for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){if(Math.max(Math.abs(dx),Math.abs(dy))!==r)continue;if(plOK(x+dx,y+dy))return [x+dx,y+dy];}return [x,y];}
+/* 칸 길찾기 (넓이 우선, 대각선 포함·벽 모서리는 못 지나감) */
+function plPath(fx,fy,tx,ty){const N=PL.A.N,NY=PL.A.NY,[sx,sy]=plNear(fx,fy),[ex,ey]=plNear(tx,ty);if(sx===ex&&sy===ey)return [[ex,ey]];
+  const prev=new Int32Array(N*NY).fill(-1),q=[sy*N+sx];prev[q[0]]=q[0];
+  const D=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
+  for(let h=0;h<q.length;h++){const c=q[h],cx=c%N,cy=(c/N)|0;if(cx===ex&&cy===ey)break;
+    for(const [dx,dy] of D){const nx=cx+dx,ny=cy+dy;if(!plOK(nx,ny))continue;if(dx&&dy&&(!plOK(cx+dx,cy)||!plOK(cx,cy+dy)))continue;const n=ny*N+nx;if(prev[n]>=0)continue;prev[n]=c;q.push(n);}}
+  const e=ey*N+ex;if(prev[e]<0)return [];const p=[];for(let c=e;c!==sy*N+sx;c=prev[c])p.push([c%N,(c/N)|0]);return p.reverse();}
+function plEnt(o,name,look,x,y,kind){return {o,name,L:lookOf(look),x,y,path:[],face:1,back:false,bub:'',bubT:0,emo:'',emoT:0,wave:0,kind,wanderT:0,online:false};}
+function plGo(e,tx,ty){e.path=plPath(e.x-.5,e.y-.5,tx,ty);}
+function plSay(e,t,ms){e.bub=t;e.bubT=performance.now()+(ms||4500);}
+function plEmo(e,k){if(k==='wave')e.wave=performance.now()+1600;else{e.emo=k;e.emoT=performance.now()+2200;}}
+
+async function openPlay(o){const me=myO(),own=o===me;let v;
+  if(own)v={o:me,name:S.look.name||'나',planet:S.look.planet,look:S.look,snap:snapPlanet(),fr:'me'};
+  else{try{v=await api('pg_visit',{o});}catch(e){toast('행성을 불러오지 못했어요');return;}}
+  PL.v=v;PL.own=own;PL.img=new Image();PL.img.src=mapImage(v.snap);const G=plGridOf(v.snap);PL.A=G.A;PL.grid=G.g;PL.ents={};
+  const [cx,cy]=plNear(PL.A.N/2,PL.A.NY*.6);PL.me=plEnt(me,S.look.name||'나',S.look,cx+.5,cy+.5,'me');
+  if(!own){const [ox,oy]=plNear(cx+2,cy-1);const ow=plEnt(v.o,v.name||'친구',v.look,ox+.5,oy+.5,'owner');ow.face=-1;PL.ents[v.o]=ow;}
+  PL.cam.x=PL.me.x;PL.cam.y=PL.me.y;PL.act=null;PL.wantMeet=false;
+  $('#plT').textContent=own?'내 행성에서 놀기':`${v.planet||'친구 행성'}에 놀러 왔어요`;
+  $('#plSub').textContent=own?'친구가 놀러 오면 여기서 같이 놀아요':`${v.name||'친구'}의 행성 · 땅을 누르면 걸어가요`;
+  document.querySelectorAll('#plActs [data-pa]').forEach(b=>{const k=b.dataset.pa;b.hidden=own&&k!=='gb';});
+  plActsUI();$('#plGbP').hidden=true;$('#plIn').value='';$('#plM').hidden=false;PL.on=true;sfx('put');
+  /* 실시간: 내 행성이면 늘 있는 내 방을 그대로, 친구 행성이면 친구 방에 들어감 */
+  const meta=plMeta({play:1,x:PL.me.x,y:PL.me.y});
+  if(isOnline()){if(own){if(!RT.home)RT.home=rtOpen(me,plRecv,meta);else rtTrack(RT.home,meta);PL.ch=RT.home;}else PL.ch=rtOpen(v.o,plRecv,meta);}
+  else PL.ch=null;
+  if(PL.ch&&PL.ch.pres)plRecv('ps',PL.ch.pres,PL.ch);
+  plLive();PL.last=performance.now();cancelAnimationFrame(PL.raf);PL.raf=requestAnimationFrame(plLoop);
+  if(!own&&!isOnline()&&mockOnO(v.o))setTimeout(()=>{const ow=PL.ents[v.o];if(PL.on&&ow){plEmo(ow,'wave');plSay(ow,'어서 와! 😊');}},900);}
+const mockOnO=o=>/^mock:[02]$/.test(o||'');
+function closePlay(){if(!PL.on)return;PL.on=false;cancelAnimationFrame(PL.raf);$('#plM').hidden=true;
+  if(PL.ch){if(PL.ch===RT.home)rtTrack(RT.home,plMeta({home:1}));else rtClose(PL.ch);}PL.ch=null;PL.ents={};
+  if(!PL.own&&fSub==='planets'&&!$('#v-friend').hidden)loadFriends();}
+/* 친구 캐릭터가 같이 놀고 있는지(실시간) 표시 */
+function plLive(){const v=PL.v;if(!v)return;const ow=PL.ents[v.o];const n=Object.values(PL.ents).filter(e=>e.kind==='live'||(e.kind==='owner'&&e.online==='play')).length;
+  $('#plLive').innerHTML=PL.ch?(n?`<i class="odot on"></i> 지금 ${n}명과 같이 있어요`:PL.own?'<i class="odot off"></i> 아직 놀러 온 친구가 없어요':ow&&ow.online==='home'?`<i class="odot on"></i> ${esc(v.name||'친구')}는 접속 중 · 아직 이 화면엔 없어요`:`<i class="odot off"></i> ${esc(v.name||'친구')}는 지금 접속해 있지 않아요`)
+    :PL.own?'<i class="odot off"></i> 연습 모드 · 로그인해서 접속하면 놀러 온 친구와 같이 놀아요':(mockOnO(v.o)?'<i class="odot on"></i> 연습 모드 · 친구 캐릭터와 놀아요':'<i class="odot off"></i> 연습 모드 · 친구 캐릭터가 혼자 놀고 있어요');}
+/* 실시간으로 받은 것 처리 (내 방 알림도 여기서) */
+function plRecv(kind,p,c){const me=myO(),here=PL.on&&PL.ch===c;
+  const up=(k,m)=>{if(!m||k===me)return;
+    if(c===RT.home&&!(PL.on&&PL.own)&&m.play&&!m.home)plInvite(m.name);
+    if(!here)return;
+    if(PL.v&&k===PL.v.o&&!PL.own){const ow=PL.ents[k];if(ow){ow.online=m.play?'play':'home';if(m.play&&m.x!=null&&ow.kind==='owner'&&!ow.synced){ow.x=m.x;ow.y=m.y;ow.path=[];ow.synced=1;}if(m.look)ow.L=lookOf(m.look);}plLive();return;}
+    if(m.home)return;let e=PL.ents[k];
+    if(!e){e=PL.ents[k]=plEnt(k,m.name||'친구',m.look,m.x!=null?m.x:PL.me.x+1,m.y!=null?m.y:PL.me.y,'live');plSay(e,'안녕! 👋',2500);plEmo(e,'wave');sfx('put');}
+    else if(m.x!=null&&!e.path.length){e.x=m.x;e.y=m.y;}plLive();};
+  const gone=k=>{if(!here)return;if(PL.v&&k===PL.v.o&&!PL.own){const ow=PL.ents[k];if(ow){ow.online=false;ow.synced=0;}plLive();return;}
+    const e=PL.ents[k];if(e&&e.kind==='live'){delete PL.ents[k];plLive();}};
+  if(kind==='ps'){Object.keys(p||{}).forEach(k=>up(k,(p[k].metas||[])[0]));return;}
+  if(kind==='pd'){Object.keys(p.joins||{}).forEach(k=>up(k,(p.joins[k].metas||[])[0]));Object.keys(p.leaves||{}).forEach(k=>{if(!(p.joins||{})[k])gone(k);});return;}
+  if(kind==='b'&&here){const d=p.payload||{},e=PL.ents[d.o];if(!e||d.o===me)return;
+    if(p.event==='mv'){e.x=d.x;e.y=d.y;plGo(e,d.tx,d.ty);if(e.kind==='owner')e.online='play';}
+    else if(p.event==='say')plSay(e,cleanTalk(d.t));
+    else if(p.event==='emo')plEmo(e,d.e);}}
+let plInvT=0;
+function plInvite(name){const b=$('#plInv');if(!b||performance.now()-plInvT<15000&&!b.hidden)return;plInvT=performance.now();
+  b.innerHTML=`<b>🏠 ${esc(name||'친구')}가 내 행성에 놀러 왔어요!</b><small>눌러서 같이 놀기</small>`;b.hidden=false;sfx('make');clearTimeout(b._t);b._t=setTimeout(()=>b.hidden=true,12000);}
+$('#plInv').addEventListener('click',()=>{$('#plInv').hidden=true;if(PL.on)closePlay();openPlay(myO());});
+
+/* ── 움직이고 그리기 ── */
+const PL_SP=3.2;
+function plStep(e,dt,now){if(e.path.length){const [tx,ty]=e.path[0],gx=tx+.5,gy=ty+.5,dx=gx-e.x,dy=gy-e.y,d=Math.hypot(dx,dy),st=PL_SP*dt;
+    if(Math.abs(dx)>.02)e.face=dx>0?1:-1;e.back=dy<-.05&&Math.abs(dy)>Math.abs(dx);
+    if(d<=st){e.x=gx;e.y=gy;e.path.shift();if(!e.path.length&&e===PL.me)plArrive();}else{e.x+=dx/d*st;e.y+=dy/d*st;}return true;}
+  /* 혼자 노는 친구 캐릭터: 가끔 근처로 걸어감 */
+  if(e.kind==='owner'&&e.online!=='play'&&now>e.wanderT){e.wanderT=now+2500+Math.random()*4000;const near=Math.hypot(e.x-PL.me.x,e.y-PL.me.y)<2.2;
+    if(!near&&Math.random()<.75){const [nx,ny]=plNear(e.x-.5+(Math.random()*6-3),e.y-.5+(Math.random()*6-3));plGo(e,nx,ny);}else e.face=PL.me.x>e.x?1:-1;}
+  return false;}
+function plArrive(){const me=PL.me;rtTrack(PL.ch,plMeta({play:1,x:me.x,y:me.y}));if(PL.wantMeet){PL.wantMeet=false;plMeetNow();}}
+function plLoop(now){if(!PL.on)return;const dt=Math.min(.1,(now-PL.last)/1000);PL.last=now;
+  const all=[PL.me,...Object.values(PL.ents)],mv=new Map();all.forEach(e=>mv.set(e,plStep(e,dt,now)));
+  const cv=plCv(),r=cv.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1),W=Math.max(1,Math.round(r.width*dpr)),H=Math.max(1,Math.round(r.height*dpr));
+  if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;}
+  const g=cv.getContext('2d');g.imageSmoothingEnabled=false;g.fillStyle='#1a2340';g.fillRect(0,0,W,H);
+  const Z=Math.max(1,Math.round(Math.min(3,r.width/170)))*dpr,MW=PL.A.N*TS,MH=PL.A.NY*TS;
+  PL.cam.x+=(PL.me.x-PL.cam.x)*Math.min(1,dt*6);PL.cam.y+=(PL.me.y-PL.cam.y)*Math.min(1,dt*6);
+  let cx=PL.cam.x*TS,cy=PL.cam.y*TS-12;const hw=W/2/Z,hh=H/2/Z;cx=MW<=hw*2?MW/2:Math.max(hw,Math.min(MW-hw,cx));cy=MH<=hh*2?MH/2:Math.max(hh,Math.min(MH-hh,cy));
+  PL.view={cx,cy,Z,W,H,dpr};const SX=wx=>Math.round((wx-cx)*Z+W/2),SY=wy=>Math.round((wy-cy)*Z+H/2);
+  if(PL.img.complete&&PL.img.naturalWidth)g.drawImage(PL.img,SX(0),SY(0),MW*Z,MH*Z);
+  all.sort((a,b)=>a.y-b.y).forEach(e=>{const moving=mv.get(e),wav=e.wave>now,fr=wav?(Math.floor(now/160)%2?5:0):moving?1+Math.floor(now/140)%4:0;
+    const sp=charSpr(e.L,fr,e.back&&!wav),fx=SX(e.x*TS),fy=SY(e.y*TS);
+    g.fillStyle='rgba(20,30,50,.25)';g.beginPath();g.ellipse(fx,fy,7*Z,2.5*Z,0,0,Math.PI*2);g.fill();
+    g.save();g.translate(fx,fy);if(e.face<0)g.scale(-1,1);g.drawImage(sp,-22*Z,-41*Z,CW*Z,CH*Z);g.restore();
+    /* 이름 */
+    const top=fy-40*Z,fs=Math.round(11*dpr);g.font=`bold ${fs}px sans-serif`;g.textAlign='center';g.textBaseline='bottom';
+    const nm=e===PL.me?'나':e.name;g.lineWidth=3*dpr;g.strokeStyle='rgba(20,20,40,.85)';g.strokeText(nm,fx,top);g.fillStyle=e===PL.me?'#ffe27a':e.kind==='owner'?'#bfe3ff':'#fff';g.fillText(nm,fx,top);
+    let by=top-fs-2*dpr;
+    if(e.emo&&e.emoT>now){const t=1-(e.emoT-now)/2200;g.font=`${Math.round(22*dpr)}px sans-serif`;g.globalAlpha=Math.min(1,(e.emoT-now)/400);g.fillText(e.emo,fx+10*dpr,by-t*18*dpr);g.globalAlpha=1;}
+    if(e.bub&&e.bubT>now)plBubble(g,e.bub,fx,by,dpr);});
+  PL.raf=requestAnimationFrame(plLoop);}
+function plBubble(g,t,x,y,dpr){const fs=Math.round(13*dpr);g.font=`bold ${fs}px sans-serif`;const maxW=150*dpr,lines=[];let cur='';
+  for(const ch of [...t]){if(g.measureText(cur+ch).width>maxW){lines.push(cur);cur=ch;}else cur+=ch;}if(cur)lines.push(cur);
+  const w=Math.max(...lines.map(l=>g.measureText(l).width))+14*dpr,lh=fs+3*dpr,h=lines.length*lh+8*dpr,bx=Math.round(x-w/2),byy=Math.round(y-h-6*dpr);
+  g.fillStyle='#fff';g.strokeStyle='#2a2440';g.lineWidth=1.5*dpr;g.beginPath();if(g.roundRect)g.roundRect(bx,byy,w,h,8*dpr);else g.rect(bx,byy,w,h);g.fill();g.stroke();
+  g.beginPath();g.moveTo(x-5*dpr,byy+h-1);g.lineTo(x,byy+h+6*dpr);g.lineTo(x+5*dpr,byy+h-1);g.fill();g.beginPath();g.moveTo(x-5*dpr,byy+h);g.lineTo(x,byy+h+6*dpr);g.lineTo(x+5*dpr,byy+h);g.stroke();
+  g.fillStyle='#2a2440';g.textAlign='center';g.textBaseline='top';lines.forEach((l,i)=>g.fillText(l,x,byy+4*dpr+i*lh));g.textBaseline='bottom';}
+/* 땅 누르기 → 걸어가기 */
+$('#plCv').addEventListener('click',e=>{if(!PL.on||!PL.view)return;const r=plCv().getBoundingClientRect(),V=PL.view;
+  const wx=((e.clientX-r.left)*V.dpr-V.W/2)/V.Z+V.cx,wy=((e.clientY-r.top)*V.dpr-V.H/2)/V.Z+V.cy+10;
+  const tx=Math.floor(wx/TS),ty=Math.floor(wy/TS);PL.wantMeet=false;plGo(PL.me,tx,ty);
+  if(!PL.me.path.length){toast('거기는 갈 수 없어요 (물)',1200);return;}const [ex,ey]=PL.me.path[PL.me.path.length-1];
+  rtBc(PL.ch,'mv',{o:myO(),x:PL.me.x,y:PL.me.y,tx:ex,ty:ey});});
+/* 말하기 */
+$('#plTalk').addEventListener('submit',e=>{e.preventDefault();const raw=$('#plIn').value,t=cleanTalk(raw);if(!t)return;$('#plIn').value='';
+  plSay(PL.me,t);rtBc(PL.ch,'say',{o:myO(),t});sfx('put');if(t!==raw.replace(/\s+/g,' ').trim().slice(0,30))toast('고운 말을 써요 · 나쁜 말은 ***로 가려져요',1800);
+  const ow=PL.v&&PL.ents[PL.v.o];if(!PL.own&&!isOnline()&&ow&&mockOnO(PL.v.o))setTimeout(()=>{if(PL.on)plSay(ow,MOCK_RE[Math.floor(Math.random()*MOCK_RE.length)]);},1400);});
+$('#plEmos').addEventListener('click',e=>{const b=e.target.closest('[data-emo]');if(!b)return;const k=b.dataset.emo;plEmo(PL.me,k);rtBc(PL.ch,'emo',{o:myO(),e:k});sfx('put');});
+/* 인사·하트·선물·방명록 */
+function plActsUI(){const v=PL.v;if(!v||PL.own)return;const m=$('[data-pa="meet"]'),l=$('[data-pa="like"]'),g=$('[data-pa="gift"]');
+  m.textContent=v.met?'👋 인사(오늘 함)':'👋 인사하기';l.textContent=`${v.liked?'❤️':'🤍'} ${v.likes||0}`;l.setAttribute('aria-pressed',String(!!v.liked));
+  g.hidden=v.fr!=='friend';g.disabled=!!v.gifted;g.textContent=v.gifted?'🎁 선물 보냄':'🎁 선물';}
+async function plMeetNow(){const v=PL.v,me=PL.me,ow=PL.ents[v.o];if(!ow)return;me.face=ow.x>me.x?1:-1;ow.face=-me.face;ow.path=[];
+  plEmo(me,'wave');rtBc(PL.ch,'emo',{o:myO(),e:'wave'});if(ow.online!=='play'){plEmo(ow,'wave');plSay(ow,'안녕! 반가워 😊',3000);}
+  if(v.met)return;const lv=(S.tf&&S.tf.lv)||1;if(lv<10){toast(`인사해서 원소 받기는 테라포밍 Lv.10부터예요 (지금 Lv.${lv})`,2400);return;}
+  try{const r=await api('pg_meet',{o:v.o});const els=r.els||{};let n=0;Object.keys(els).forEach(k=>{if(!ELEM[k])return;S.inv[k]=(S.inv[k]||0)+els[k];n+=els[k];});save();v.met=true;sfx('make');
+    toast(`${josa(esc(v.name||'친구'),'와과')} 인사했어요! 원소 ${n}개를 받았어요<br>${Object.keys(els).filter(k=>ELEM[k]).map(k=>elHTML(k)+'×'+els[k]).join(' ')}`,3200);}
+  catch(e){const m=e.message;if(/today/.test(m))v.met=true;toast(/today/.test(m)?'오늘은 이미 인사했어요':/full f/.test(m)?`오늘은 친구와 ${MEET_F}번 다 인사했어요`:/full r/.test(m)?`오늘은 모르는 행성 캐릭터와 ${MEET_R}번 다 인사했어요`:'인사하지 못했어요',2400);}
+  plActsUI();}
+$('#plActs').addEventListener('click',async e=>{const b=e.target.closest('[data-pa]');if(!b||b.disabled||!PL.on)return;const k=b.dataset.pa,v=PL.v;
+  if(k==='gb'){if(PL.own){openMyGb();return;}const P=$('#plGbP');P.hidden=!P.hidden;if(!P.hidden)plGbUI();return;}
+  const ow=PL.ents[v.o];
+  if(k==='meet'){if(ow&&Math.hypot(ow.x-PL.me.x,ow.y-PL.me.y)>2){PL.wantMeet=true;plGo(PL.me,Math.round(ow.x-.5+(ow.x<PL.me.x?1:-1)),Math.round(ow.y-.5));const L=PL.me.path;if(L.length)rtBc(PL.ch,'mv',{o:myO(),x:PL.me.x,y:PL.me.y,tx:L[L.length-1][0],ty:L[L.length-1][1]});else{PL.wantMeet=false;plMeetNow();}toast(`${esc(v.name||'친구')}에게 걸어가요`,1000);}else plMeetNow();return;}
+  if(k==='like'){try{const r=await api('pg_like',{o:v.o});v.likes=r.likes;v.liked=r.liked;sfx('put');if(r.liked){plEmo(PL.me,'❤️');rtBc(PL.ch,'emo',{o:myO(),e:'❤️'});}plActsUI();}catch(err){toast('하트를 누르지 못했어요');}return;}
+  if(k==='gift'){b.disabled=true;try{const r=await api('pg_daily_gift',{o:v.o});v.gifted=true;sfx('make');plEmo(PL.me,'🎁');rtBc(PL.ch,'emo',{o:myO(),e:'🎁'});
+      toast(`${esc(v.name||'친구')}에게 ${ELEM[r.el]?ELEM[r.el].n:esc(r.el)} ${r.n}개를 선물했어요!`,2600);}
+    catch(err){const m=err.message;if(/today/.test(m))v.gifted=true;toast(/today/.test(m)?'오늘은 이미 선물했어요':/sent full/.test(m)?`오늘은 선물을 ${GIFT_MAX}번 다 보냈어요`:/recv full/.test(m)?'친구가 오늘 받을 수 있는 선물이 가득 찼어요':'선물을 보내지 못했어요',2400);}
+    plActsUI();return;}});
+function plGbUI(){const v=PL.v,P=$('#plGbP');
+  P.innerHTML=`<form class="gbform" id="plGbF"><input id="plGbIn" maxlength="100" placeholder="${esc(v.name||'친구')}의 행성에 한마디 남겨요" autocomplete="off"><button class="btn primary">남기기</button></form>
+    <ul class="gblist">${(v.gb||[]).map(g=>`<li><b>${esc(g.name||'')}</b> <small>${ago(g.at)}</small><p>${esc(g.body||'')}</p></li>`).join('')||'<li class="empty">첫 방명록을 남겨 보세요</li>'}</ul>`;
+  $('#plGbF').onsubmit=async e=>{e.preventDefault();const b=cleanTalk2($('#plGbIn').value);if(!b)return;
+    try{await api('pg_gb_write',{o:v.o,body:b});const nv=await api('pg_visit',{o:v.o});v.gb=nv.gb;plGbUI();toast('방명록을 남겼어요');}catch(err){toast(/slow/.test(err.message)?'조금 뒤에 다시 남겨 주세요':'방명록을 남기지 못했어요');}};}
+const cleanTalk2=s=>{s=String(s||'').trim().slice(0,100);BADR.forEach(r=>{s=s.replace(r,'***');});return s;};
+$('#plX').addEventListener('click',closePlay);
+$('#f-planets').addEventListener('click',e=>{const h=e.target.closest('[data-home]');if(!h)return;e.stopPropagation();openPlay(h.dataset.home);},true);
 
 /* 게시판 */
 function myPlanetImg(){return sphereURL(96);}
