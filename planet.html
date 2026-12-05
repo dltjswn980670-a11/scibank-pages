@@ -628,7 +628,11 @@ nav.tabs{display:flex;background:var(--card);border-top:1px solid var(--line);pa
 .fdm{background:#fff;color:var(--accent);position:relative}
 .fcard{flex-wrap:wrap}.fcard .fopen{min-width:170px}
 .fdm .badge{position:absolute;top:-7px;right:-7px;margin:0}
-.dmlist{display:grid;gap:2px}
+.gmtag{font-style:normal;font-family:var(--body);font-size:10px;font-weight:800;color:#fff;background:#e0912f;border-radius:6px;padding:1px 5px;margin-right:4px;vertical-align:1px}
+#fseg button{flex:1 1 0;min-width:0;position:relative;padding:8px 2px;white-space:nowrap;font-size:clamp(12px,3.7vw,16px)}
+#fseg .badge{position:absolute;top:-5px;right:-2px;margin:0;z-index:1}
+#v-friend{min-width:0;max-width:100%;overflow-x:hidden}
+.dmlist{display:grid;gap:2px;min-width:0}.dmlist>*{min-width:0}
 .onn{font-family:var(--body);font-size:12px;color:#1f9a48;margin-left:6px}
 .dmstrip{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 8px}
 .dmpick{flex:none;display:grid;justify-items:center;gap:4px;border:0;background:none;width:64px;font:inherit;color:var(--ink)}
@@ -646,7 +650,17 @@ nav.tabs{display:flex;background:var(--card);border-top:1px solid var(--line);pa
 .dmrow.un .dmtx small{color:var(--ink);font-weight:700}
 .dmun{flex:none;width:10px;height:10px;border-radius:50%;background:#3d7bff}
 .dmc{position:fixed;inset:0;z-index:72;background:rgba(20,16,30,.55);display:grid;place-items:center}
-.dmbox{background:var(--card);width:min(100%,520px);height:100%;max-height:100dvh;display:grid;grid-template-rows:auto 1fr auto;overflow:hidden}
+.dmbox{background:var(--card);width:min(100%,520px);height:100%;max-height:100%;display:flex;flex-direction:column;overflow:hidden}
+.dmbox>*{flex:none}.dmbox>.dmmsgs{flex:1 1 auto;min-height:0}
+.dmc.kb .dmfr{display:none}
+.dmfr{display:flex;gap:6px;overflow-x:auto;padding:6px 10px;border-bottom:1px solid var(--line);scroll-snap-type:x proximity;scrollbar-width:none;min-width:0}
+.dmfr::-webkit-scrollbar{display:none}
+.dmfr:empty{display:none}
+.dmfr button{flex:none;display:grid;justify-items:center;gap:2px;border:0;background:none;width:56px;padding:2px 0;font:inherit;color:var(--ink);scroll-snap-align:start;position:relative;border-radius:12px}
+.dmfr button.on{background:#efe9ff}
+.dmfr .dmav{width:42px;height:42px}.dmfr .dmav img{width:38px;height:38px}.dmfr .dmav .odot{width:11px;height:11px}
+.dmfr small{font-size:11px;max-width:54px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dmfr .badge{position:absolute;top:0;right:4px;margin:0}
 @media (min-width:560px){.dmbox{height:min(86vh,760px);border-radius:18px}}
 .dmhead{display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top,0px)) 12px 8px;border-bottom:1px solid var(--line)}
 .dmhead .dmav{width:40px;height:40px}.dmhead .dmav img{width:36px;height:36px}.dmhead .dmav .odot{width:11px;height:11px}
@@ -889,7 +903,7 @@ nav.tabs{display:flex;background:var(--card);border-top:1px solid var(--line);pa
 
   <!-- 친구 창 -->
   <section class="view" id="v-friend" aria-label="친구" hidden>
-    <div class="seg" id="fseg"><button data-f="planets" aria-selected="true">친구</button><button data-f="dm" aria-selected="false">DM<span class="badge" id="dmN" hidden></span></button><button data-f="tour" aria-selected="false">놀러 가기</button><button data-f="board" aria-selected="false">게시판</button><button data-f="inbox" aria-selected="false">받은 선물<span class="badge" id="inboxN" hidden></span></button></div>
+    <div class="seg" id="fseg"><button data-f="planets" aria-selected="true">친구</button><button data-f="dm" aria-selected="false">메시지<span class="badge" id="dmN" hidden></span></button><button data-f="tour" aria-selected="false">놀러 가기</button><button data-f="board" aria-selected="false">게시판</button><button data-f="inbox" aria-selected="false">받은 선물<span class="badge" id="inboxN" hidden></span></button></div>
     <p class="fnote" id="fNote" hidden>연습 모드에서는 가짜 친구와 글로 화면을 미리 볼 수 있어요. 실제 친구 기능은 학생 사이트에서 로그인하면 쓸 수 있어요.</p>
     <div id="f-planets"></div>
     <div id="f-tour" hidden></div>
@@ -1021,6 +1035,7 @@ nav.tabs{display:flex;background:var(--card);border-top:1px solid var(--line);pa
   <div class="row qbtns"><button class="btn" data-q="no">취소</button><button class="btn primary" data-q="ok">만들기</button></div></div></div>
 <div id="dmC" class="dmc" hidden role="dialog" aria-modal="true" aria-labelledby="dmName"><div class="dmbox">
   <div class="dmhead"><button class="dmback" id="dmBack" aria-label="대화 목록으로">‹</button><span class="dmav"><img id="dmAv" alt=""><i class="odot" id="dmOn"></i></span><span class="dmwho"><b id="dmName"></b><small id="dmState"></small></span></div>
+  <div class="dmfr" id="dmFr" aria-label="친구 바꾸기"></div>
   <div class="dmmsgs" id="dmMsgs" aria-live="polite"></div>
   <form class="dmform" id="dmForm"><input id="dmIn" maxlength="200" placeholder="메시지 보내기…" autocomplete="off" aria-label="메시지"><button class="dmsend" id="dmSend" disabled>보내기</button></form>
 </div></div>
@@ -1058,7 +1073,7 @@ nav.tabs{display:flex;background:var(--card);border-top:1px solid var(--line);pa
     <ul><li>원소 1개 채굴: 1</li><li>새 물질 만들기: 10</li><li>새 합성 아이템 만들기: 20</li><li>창고에서 아이템 놓기: 2</li></ul>
     <p>Lv.1→2는 경험치 50, 그 뒤로는 레벨마다 10씩 더 필요해요. 레벨이 오르면 선물 상자가 나오고, 상자를 누르면 캐릭터 꾸미기 요소를 하나 얻어요. 5레벨마다 펫, 펫이 생긴 뒤 3레벨마다 펫 옷, 돌 곡괭이를 얻은 뒤에는 레벨마다 곡괭이 모양도 함께 받아요.</p></section>
   <section data-mp="level"><h3>다른 행성으로 이주</h3><p>테라포밍 Lv.20이 되면 다른 행성을 테라포밍하러 갈 수 있어요. 새 행성은 이름을 새로 짓고 땅 색이 달라요. 땅·생명체 조건·창고·도감·채굴장·레벨은 처음부터 시작하고 곡괭이도 나무 곡괭이로 돌아가요. 캐릭터 꾸미기 요소는 그대로예요. '행성 더 꾸미기'를 고르면 내 행성 탭 아래 '다른 행성 테라포밍' 버튼으로 나중에 떠날 수 있어요. 예전 행성은 내 행성 탭 아래 그림을 누르면 다시 갈 수 있어요.</p></section>
-  <section data-mp="friend"><h3>친구</h3><p>친구 탭에서 친구 행성을 구경하고 좋아요와 방명록을 남겨요. 친구 목록의 '선물'을 누르면 무작위 원소 1~5개가 친구에게 가요(내 가방에서는 빠지지 않아요). 친구마다 하루 1번, 하루에 보내기 15번·받기 15번까지예요. 게시판에는 글, 원소 요청, 행성 자랑을 올리고 댓글을 달 수 있어요. 원소 요청 글에 '1개 보내기'를 누르면 내 가방의 원소가 친구에게 가요. 친구가 보내 준 원소와 선생님 선물(원소·물질·아이템·옷·펫 등)은 '받은 선물'에서 받아요. 친구 목록에서 이름 옆 초록 동그라미는 지금 접속 중, 빨간 동그라미는 접속하지 않은 친구예요. 'DM'에서 친구와 1:1로 대화하고(내가 보낸 글을 누르면 지울 수 있어요), 친구들이 내 행성에 남긴 방명록은 캐릭터 화면의 '내 행성 방명록'에서 봐요. 행성 이름과 캐릭터 이름은 다른 친구와 겹칠 수 없고, 내 행성끼리도 이름이 달라야 해요.</p></section>
+  <section data-mp="friend"><h3>친구</h3><p>친구 탭에서 친구 행성을 구경하고 좋아요와 방명록을 남겨요. 친구 목록의 '선물'을 누르면 무작위 원소 1~5개가 친구에게 가요(내 가방에서는 빠지지 않아요). 친구마다 하루 1번, 하루에 보내기 15번·받기 15번까지예요. 게시판에는 글, 원소 요청, 행성 자랑을 올리고 댓글을 달 수 있어요. 원소 요청 글에 '1개 보내기'를 누르면 내 가방의 원소가 친구에게 가요. 친구가 보내 준 원소와 선생님 선물(원소·물질·아이템·옷·펫 등)은 '받은 선물'에서 받아요. 친구 목록에서 이름 옆 초록 동그라미는 지금 접속 중, 빨간 동그라미는 접속하지 않은 친구예요. '메시지'에서 친구와 1:1로 대화하고(내가 보낸 글을 누르면 지울 수 있어요), 친구들이 내 행성에 남긴 방명록은 캐릭터 화면의 '내 행성 방명록'에서 봐요. 행성 이름과 캐릭터 이름은 다른 친구와 겹칠 수 없고, 내 행성끼리도 이름이 달라야 해요.</p></section>
   <section data-mp="deco"><h3>꾸밀 땅 넓히기</h3><p>처음에는 가로 24칸 × 세로 36칸을 꾸밀 수 있어요. 테라포밍 Lv.5가 되면 32×48칸, Lv.12가 되면 48×60칸으로 넓어져요. 아직 열리지 않은 땅은 어둡게 보여요.</p></section>
   <section data-mp="deco"><h3>꾸미기 지도</h3><p>꾸미기 지도는 비스듬히 내려다보는 네모 칸이에요. 땅은 물보다 조금 높게 솟아 있고, 꾸밀 수 있는 땅 바깥은 우주 쪽으로 흐려져요. 손가락으로 끌어 움직이고, 두 손가락이나 +·− 버튼으로 크게·작게 봐요. 놓인 아이템은 그림을 눌러 고를 수 있어요.</p></section>
   <section data-mp="deco"><h3>6. 강 만들기</h3><p>물 H<sub>2</sub>O을 만든 개수만큼 땅 위에 강을 1칸씩 놓을 수 있어요. 물고기와 연꽃은 바다와 강 모두에 놓을 수 있어요.</p></section>
@@ -4843,7 +4858,8 @@ fsegB.forEach(b=>b.addEventListener('click',()=>setFSub(b.dataset.f)));
 function renderFriendTab(){$('#fNote').hidden=isOnline();setFSub(fSub);refreshInboxBadge();}
 
 /* 친구 = 친구 신청을 수락한 사람 (pg_frs). 친구 탭: 받은 신청 · 내 친구 · 친구 찾기 */
-const pcard=(f,btns)=>`<div class="fcard"><button class="fopen" data-o="${esc(f.o)}"><img src="${avatar(f.look)}" alt=""><span><b>${esc(f.planet||'이름 없는 행성')}</b><small>${f.on!=null?`<i class="odot ${f.on?'on':'off'}" aria-hidden="true"></i>`:''}${esc(f.name||'')}${f.on!=null?` · <em class="ost ${f.on?'on':'off'}">${f.on?'온라인':'오프라인'}</em>`:''} · 테라포밍 Lv.${f.lv||1}${f.likes!=null?' · ♥ '+f.likes:''}${f.met?' · 오늘 인사함':''}</small></span></button>${btns||''}</div>`;
+const isGM=f=>/^t:/.test((f&&f.o)||'')?1:0,gmTag=f=>isGM(f)?'<i class="gmtag">GM</i>':'';
+const pcard=(f,btns)=>`<div class="fcard"><button class="fopen" data-o="${esc(f.o)}"><img src="${avatar(f.look)}" alt=""><span><b>${esc(f.planet||'이름 없는 행성')}</b><small>${f.on!=null?`<i class="odot ${f.on?'on':'off'}" aria-hidden="true"></i>`:''}${gmTag(f)}${esc(f.name||'')}${f.on!=null?` · <em class="ost ${f.on?'on':'off'}">${f.on?'온라인':'오프라인'}</em>`:''} · 테라포밍 Lv.${f.lv||1}${f.likes!=null?' · ♥ '+f.likes:''}${f.met?' · 오늘 인사함':''}</small></span></button>${btns||''}</div>`;
 const frBtn=f=>f.st==='friend'?'<button class="fgift" disabled>친구</button>':f.st==='out'?'<button class="fgift" disabled>신청함</button>':f.st==='in'?`<button class="fgift" data-acc="${esc(f.o)}">수락</button>`:`<button class="fgift" data-ask="${esc(f.o)}">친구 신청</button>`;
 async function loadFriends(){const box=$('#f-planets');box.innerHTML='<p class="hint">불러오는 중…</p>';
   await tradeSync();
@@ -4851,13 +4867,13 @@ async function loadFriends(){const box=$('#f-planets');box.innerHTML='<p class="
   try{L=await api('pg_friends')||[];}catch(e){box.innerHTML='<p class="empty">친구 목록을 불러오지 못했어요</p>';return;}
   try{Q=Object.assign(Q,await api('pg_fr_reqs')||{});}catch(e){}
   if(L.length>(S.qFr||0)){S.qFr=L.length;save();}
-  L.sort((a,b)=>(b.on?1:0)-(a.on?1:0));const onN=L.filter(f=>f.on).length;
+  L.sort((a,b)=>isGM(b)-isGM(a)||(b.on?1:0)-(a.on?1:0));const onN=L.filter(f=>f.on).length;
   const sent=L.filter(f=>f.gifted).length,full=sent>=GIFT_MAX;
   box.innerHTML=(Q.in.length?`<h3 class="fh">친구 신청이 왔어요</h3><div class="flist">${Q.in.map(f=>pcard(f,`<button class="fgift" data-acc="${esc(f.o)}">수락</button><button class="fgift" data-rej="${esc(f.o)}">거절</button>`)).join('')}</div>`:'')
     +`<h3 class="fh">내 친구 ${L.length}명${L.length?` <small class="onn"><i class="odot on"></i>온라인 ${onN}명</small>`:''}</h3>`
     +(L.length?`<p class="dgift">오늘 보낸 선물 <b>${sent}</b> / ${GIFT_MAX} · 친구마다 하루 1번, 무작위 원소 1~5개 (내 가방에서는 안 빠져요)</p><div class="flist">`+L.map(f=>pcard(f,
       `<button class="fgift" data-g="${esc(f.o)}" data-n="${esc(f.name||'친구')}" ${f.gifted||full?'disabled':''}>${f.gifted?'보냄':'선물'}</button>`
-      +`<button class="fgift fdm" data-dm="${esc(f.o)}">DM${f.un?`<span class="badge">${f.un}</span>`:''}</button>`
+      +`<button class="fgift fdm" data-dm="${esc(f.o)}">메시지${f.un?`<span class="badge">${f.un}</span>`:''}</button>`
       +`<button class="fgift ftrade ${tradeReq[f.o]?'req':''}" data-tr="${esc(f.o)}">교환${tradeReq[f.o]?'<i class="tdot2"></i>':''}</button>`)).join('')+'</div>'
       :'<p class="empty">아직 친구가 없어요. 아래에서 찾거나 \'놀러 가기\'에서 친구 신청을 해 보세요</p>')
     +(Q.out.length?`<p class="hint">수락을 기다리는 신청: ${Q.out.map(f=>esc(f.name||'')).join(', ')}</p>`:'')
@@ -5083,26 +5099,37 @@ setTimeout(dmPing,3000);setInterval(dmPing,30000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){dmPing();if(DMC)dmPoll();}});
 const seenText=(on,at)=>on?'지금 온라인':at?`${ago(at)} 접속`:'오프라인';
 async function loadDmList(){const box=$('#f-dm');box.innerHTML='<p class="hint">불러오는 중…</p>';let L,F=[];
-  try{L=await api('pg_dm_list')||[];}catch(e){box.innerHTML=`<p class="empty">${noFn(e)?'DM 기능은 아직 서버에 준비 중이에요':'대화 목록을 불러오지 못했어요'}</p>`;return;}
+  try{L=await api('pg_dm_list')||[];}catch(e){box.innerHTML=`<p class="empty">${noFn(e)?'메시지 기능은 아직 서버에 준비 중이에요':'대화 목록을 불러오지 못했어요'}</p>`;return;}
   try{F=await api('pg_friends')||[];}catch(e){}
-  const has=new Set(L.map(c=>c.o)),rest=F.filter(f=>!has.has(f.o)).sort((a,b)=>(b.on?1:0)-(a.on?1:0));dmBadge(L.reduce((s,c)=>s+(+c.un||0),0));
+  const has=new Set(L.map(c=>c.o)),rest=F.filter(f=>!has.has(f.o)).sort((a,b)=>isGM(b)-isGM(a)||(b.on?1:0)-(a.on?1:0));dmBadge(L.reduce((s,c)=>s+(+c.un||0),0));
   const av=c=>`<span class="dmav"><img src="${avatar(c.look)}" alt=""><i class="odot ${c.on?'on':''}" aria-label="${c.on?'온라인':'오프라인'}"></i></span>`;
   box.innerHTML=(F.length?`<div class="dmnew">${rest.length?`<h3 class="fh">새 대화</h3><div class="dmstrip">${rest.map(f=>`<button class="dmpick" data-dmo="${esc(f.o)}">${av(f)}<small>${esc(f.name||'친구')}</small></button>`).join('')}</div>`:''}</div>`:'')
     +`<h3 class="fh">메시지</h3>`
-    +(L.length?`<div class="dmlist">${L.map(c=>`<button class="dmrow ${c.un?'un':''}" data-dmo="${esc(c.o)}">${av(c)}<span class="dmtx"><b>${esc(c.name||'친구')}</b><small>${c.mine?'나: ':''}${esc(c.last||'')} · ${ago(c.at)}</small></span>${c.un?'<i class="dmun" aria-label="안 읽음"></i>':''}</button>`).join('')}</div>`
-      :`<p class="empty">${F.length?'아직 대화가 없어요. 위에서 친구를 골라 첫 메시지를 보내 보세요':'친구가 생기면 DM을 보낼 수 있어요'}</p>`);}
+    +(L.length?`<div class="dmlist">${L.map(c=>`<button class="dmrow ${c.un?'un':''}" data-dmo="${esc(c.o)}">${av(c)}<span class="dmtx"><b>${gmTag(c)}${esc(c.name||'친구')}</b><small>${c.mine?'나: ':''}${esc(c.last||'')} · ${ago(c.at)}</small></span>${c.un?'<i class="dmun" aria-label="안 읽음"></i>':''}</button>`).join('')}</div>`
+      :`<p class="empty">${F.length?'아직 대화가 없어요. 위에서 친구를 골라 첫 메시지를 보내 보세요':'친구가 생기면 메시지를 보낼 수 있어요'}</p>`);}
 $('#f-dm').addEventListener('click',e=>{const b=e.target.closest('[data-dmo]');if(b)openDm(b.dataset.dmo);});
-async function openDm(o){let F=[];try{F=await api('pg_friends')||[];}catch(e){}const f=F.find(x=>x.o===o)||{o,name:'친구',look:{}};
+/* 대화 창 위 친구 띠: 밀어서 다른 친구와 대화 바꾸기 (온라인·안 읽은 메시지 먼저) */
+function dmFrStrip(F,o){const L=[...F].sort((a,b)=>(b.o===o)-(a.o===o)||(+b.un||0)-(+a.un||0)||(b.on?1:0)-(a.on?1:0));
+  $('#dmFr').innerHTML=L.length>1?L.map(f=>`<button data-dmf="${esc(f.o)}" class="${f.o===o?'on':''}"><span class="dmav"><img src="${avatar(f.look)}" alt=""><i class="odot ${f.on?'on':''}"></i></span><small>${esc(f.name||'친구')}</small>${f.un&&f.o!==o?`<span class="badge">${f.un}</span>`:''}</button>`).join(''):'';$('#dmFr').scrollLeft=0;}
+$('#dmFr').addEventListener('click',e=>{const b=e.target.closest('[data-dmf]');if(b&&DMC&&b.dataset.dmf!==DMC.o)openDm(b.dataset.dmf,true);});
+/* 휴대폰 키패드: 보이는 화면(visualViewport)에 대화 창을 맞추고 맨 아래(마지막 대화)를 보이게 */
+function dmFit(){const c=$('#dmC');if(c.hidden)return;const vv=window.visualViewport,box=$('#dmMsgs');
+  if(vv){c.style.top=vv.offsetTop+'px';c.style.height=vv.height+'px';c.style.bottom='auto';c.classList.toggle('kb',innerHeight-vv.height>120);}
+  box.scrollTop=box.scrollHeight;}
+if(window.visualViewport){visualViewport.addEventListener('resize',dmFit);visualViewport.addEventListener('scroll',dmFit);}
+$('#dmIn').addEventListener('focus',()=>{[60,250,500].forEach(t=>setTimeout(dmFit,t));});
+async function openDm(o,keepKb){if(DMC)clearInterval(DMC.t);let F=[];try{F=await api('pg_friends')||[];}catch(e){}const f=F.find(x=>x.o===o)||{o,name:'친구',look:{}};
+  dmFrStrip(F,o);
   DMC={o,f,msgs:[],last:0,rdTo:0,busy:false,sel:null};$('#dmName').textContent=f.name||'친구';$('#dmAv').src=avatar(f.look);
-  $('#dmMsgs').innerHTML='<p class="hint">불러오는 중…</p>';$('#dmIn').value='';$('#dmSend').disabled=true;$('#dmC').hidden=false;sfx('put');
-  dmHead(f.on,f.seen);await dmPoll(true);clearInterval(DMC&&DMC.t);if(DMC)DMC.t=setInterval(()=>{if(!document.hidden)dmPoll();},3000);setTimeout(()=>$('#dmIn').focus(),60);}
+  $('#dmMsgs').innerHTML='<p class="hint">불러오는 중…</p>';$('#dmIn').value='';$('#dmSend').disabled=true;$('#dmC').hidden=false;sfx('put');dmFit();
+  const c=DMC;dmHead(f.on,f.seen);await dmPoll(true);if(DMC!==c)return;c.t=setInterval(()=>{if(!document.hidden)dmPoll();},3000);dmFit();if(!matchMedia('(pointer:coarse)').matches)setTimeout(()=>$('#dmIn').focus(),60);}
 function dmHead(on,seen){$('#dmOn').className='odot'+(on?' on':'');$('#dmState').textContent=seenText(on,seen);}
-function closeDm(){if(!DMC)return;clearInterval(DMC.t);DMC=null;$('#dmC').hidden=true;dmPing();if(!$('#v-friend').hidden){if(fSub==='dm')loadDmList();else if(fSub==='planets')loadFriends();}}
+function closeDm(){if(!DMC)return;clearInterval(DMC.t);DMC=null;const dc=$('#dmC');dc.hidden=true;dc.style.top=dc.style.height=dc.style.bottom='';dc.classList.remove('kb');$('#dmIn').blur();dmPing();if(!$('#v-friend').hidden){if(fSub==='dm')loadDmList();else if(fSub==='planets')loadFriends();}}
 async function dmPoll(first){if(!DMC||DMC.busy)return;const c=DMC;
   try{const r=await api('pg_dm_get',{o:c.o,after:c.last});if(DMC!==c)return;
     const add=(r.msgs||[]).filter(m=>m.id>c.last);if(add.length){c.msgs=c.msgs.concat(add);c.last=add[add.length-1].id;}
     const rd=+r.rdTo||0,ch=add.length||rd!==c.rdTo||first;c.rdTo=rd;dmHead(r.on,r.seen);if(ch)dmRender(add.length&&!first&&add.some(m=>!m.mine));}
-  catch(e){if(first)$('#dmMsgs').innerHTML=`<p class="empty">${noFn(e)?'DM 기능은 아직 서버에 준비 중이에요':/not friend/.test(e.message||'')?'친구에게만 DM을 보낼 수 있어요':'대화를 불러오지 못했어요'}</p>`;}}
+  catch(e){if(first)$('#dmMsgs').innerHTML=`<p class="empty">${noFn(e)?'메시지 기능은 아직 서버에 준비 중이에요':/not friend/.test(e.message||'')?'친구에게만 메시지를 보낼 수 있어요':'대화를 불러오지 못했어요'}</p>`;}}
 const dmDay=t=>{const d=new Date(t);return `${d.getMonth()+1}월 ${d.getDate()}일 ${d.getHours()<12?'오전':'오후'} ${(d.getHours()%12)||12}:${String(d.getMinutes()).padStart(2,'0')}`;};
 function dmRender(ding){const c=DMC,box=$('#dmMsgs'),near=box.scrollHeight-box.scrollTop-box.clientHeight<80;
   if(!c.msgs.length){box.innerHTML=`<div class="dmhello"><span class="dmav"><img src="${avatar(c.f.look)}" alt=""></span><b>${esc(c.f.name||'친구')}</b><small>첫 메시지를 보내 보세요 👋</small></div>`;return;}
@@ -5116,7 +5143,7 @@ function dmRender(ding){const c=DMC,box=$('#dmMsgs'),near=box.scrollHeight-box.s
 $('#dmIn').addEventListener('input',()=>{$('#dmSend').disabled=!$('#dmIn').value.trim();});
 $('#dmForm').addEventListener('submit',async e=>{e.preventDefault();if(!DMC)return;const body=$('#dmIn').value.trim();if(!body)return;const c=DMC;c.busy=true;$('#dmSend').disabled=true;
   try{await api('pg_dm_send',{o:c.o,body});$('#dmIn').value='';c.busy=false;await dmPoll();dmRender(false);}
-  catch(err){c.busy=false;$('#dmSend').disabled=false;const m=err.message||'';toast(/too fast/.test(m)?'너무 빨리 보내고 있어요. 잠시 뒤에 보내 주세요':/not friend/.test(m)?'친구에게만 DM을 보낼 수 있어요':noFn(err)?'DM 기능은 아직 서버에 준비 중이에요':'메시지를 보내지 못했어요',2200);}});
+  catch(err){c.busy=false;$('#dmSend').disabled=false;const m=err.message||'';toast(/too fast/.test(m)?'너무 빨리 보내고 있어요. 잠시 뒤에 보내 주세요':/not friend/.test(m)?'친구에게만 메시지를 보낼 수 있어요':noFn(err)?'메시지 기능은 아직 서버에 준비 중이에요':'메시지를 보내지 못했어요',2200);}});
 $('#dmMsgs').addEventListener('click',async e=>{if(!DMC)return;const d=e.target.closest('[data-del]');
   if(d){const id=+d.dataset.del;try{await api('pg_dm_del',{mid:id});DMC.msgs=DMC.msgs.filter(m=>m.id!==id);DMC.sel=null;dmRender();toast('메시지를 지웠어요',1400);}catch(err){toast('지우지 못했어요');}return;}
   const b=e.target.closest('[data-mid]');if(b){const id=+b.dataset.mid;DMC.sel=DMC.sel===id?null:id;dmRender();}});
