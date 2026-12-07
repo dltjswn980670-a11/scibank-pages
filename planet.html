@@ -3511,7 +3511,9 @@ const smOwned=(k,v)=>{const o=SM_PARTS[k].o.find(q=>q[0]===v);return !!o&&(!o[2]
 const GEM_IDS=()=>Object.keys(ITEM).filter(id=>/^g_/.test(id)&&ITEM[id].cat==='gem');
 const priceTxt=p=>Object.entries(p).map(([k,n])=>`${k==='gem'?'💎 보석':ITEM[k].n} ${n}`).join(' + ');
 function canPay(p){return Object.entries(p).every(([k,n])=>k==='gem'?GEM_IDS().reduce((s,id)=>s+(S.items[id]||0),0)>=n:avail(k)>=n);}
-function pay(p){Object.entries(p).forEach(([k,n])=>{if(k==='gem'){for(let i=0;i<n;i++){const id=GEM_IDS().sort((a,b)=>(S.items[b]||0)-(S.items[a]||0))[0];S.items[id]--;}}else useItem(k,-n);});}
+/* 은괴·금괴는 합성이 아니라 은·금 5개로 바로 만들어져서 synFound에 안 남음 → 따로 기록(은·금 5개 모음 / 놓음 / 값으로 씀) */
+function barMade(){if(!S.barMade&&(['Ag','Au'].some(e=>(S.subs[e]||0)>=5)||(S.pl||[]).some(p=>p.item==='silverbar'||p.item==='goldbar')))S.barMade=1;return !!S.barMade;}
+function pay(p){Object.entries(p).forEach(([k,n])=>{if(k==='silverbar'||k==='goldbar')S.barMade=1;if(k==='gem'){for(let i=0;i<n;i++){const id=GEM_IDS().sort((a,b)=>(S.items[b]||0)-(S.items[a]||0))[0];S.items[id]--;}}else useItem(k,-n);});}
 const smEv=()=>{const ph=snowPhase();if(ph!==1&&ph!==2)return null;const st=wxDayIdx()-(ph-1);if(!S.snowEv||S.snowEv.s!==st)S.snowEv={s:st,n:0};return S.snowEv;};
 /* 녹은 정도: 눈 오는 날은 0, 녹는 날은 눈밭이 줄어든 만큼 */
 const smMelt=()=>snowPhase()>=3?Math.min(1,1-snowLv()):0;
@@ -5988,7 +5990,7 @@ const QGROW=[
  ['지하 3층까지 내려가기',()=>qMax()>=3,['e',8]],['포도당(C₆H₁₂O₆) 만들기',()=>qFd('C6H12O6'),['e',8]],
  ['작업대 놓기',()=>qHas(I=>!!I.wbn),['e',8]],['집 짓기',()=>qHas((I,id)=>isHouse(id)),['b',1]],
  ['친구 3명 사귀기',()=>(S.qFr||0)>=3,['e',10]],['지하 6층까지 내려가기',()=>qMax()>=6,['e',10]],
- ['은괴 또는 금괴 만들기',()=>!!(S.synFound.silverbar||S.synFound.goldbar),['b',1]],['테라포밍 Lv.10 되기',()=>qLv()>=10,['w']],
+ ['은괴 또는 금괴 만들기',()=>barMade(),['b',1]],['테라포밍 Lv.10 되기',()=>qLv()>=10,['w']],
  ['도감 절반 채우기',()=>{const [a,t]=qDex();return a*2>=t;},['p']],['집에 가구 5개 놓기',()=>((S.home&&S.home.f)||[]).length>=5,['e',12]],
  ['산호초 3가지 키우기',()=>qSyn(I=>I.cat==='coral')>=3,['e',12]],['공룡(중생대 고생물) 1마리 놓기',()=>qHas(I=>I.cat==='paleo'&&I.era==='mes'),['e',12]],
  ['보석 5가지 모으기',()=>qSyn(I=>I.cat==='gem')>=5,['b',1]],['강 놓기 (시냇물·청록 강·붉은 강·강)',()=>qPaintV().some(v=>/river|stream/.test(v))||qHas(I=>I.cat==='river'),['e',12]],
