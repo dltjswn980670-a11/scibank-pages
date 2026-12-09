@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>테라포밍 플래닛</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css">
+<link rel="stylesheet" href="css/dot-planet.css">
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="loading">테라포밍 플래닛 불러오는 중…</div>
+<div id="hud">
+  <div class="chip pbox" id="coinsChip">🪙 <span id="coins">0</span></div>
+  <div class="chip pbox" id="lvChip">🌍 Lv.<span id="plv">1</span></div><button class="chip pbox" id="arcChip" title="아르케 복원도">🌟<span id="arcP">0</span>%</button>
+  <button class="chip pbox" id="clockB" title="시간·날씨 설정">☀️ 08:00 맑음</button>
+  <div class="chip pbox" id="hpChip" hidden>❤ <div id="hpBar"><i></i></div><b id="hpN" style="font-size:11px;min-width:22px">100</b></div><canvas id="hMini" width="230" height="64" hidden></canvas>
+  <div class="sp"></div>
+  <button class="chip pbox" id="photoB" aria-label="사진 찍기">📷</button><button class="chip pbox" id="termB" aria-label="단말기">📱</button>
+  <button class="chip pbox" id="bagB">🎒<span class="bl"> 가방</span></button>
+</div>
+<div class="seg" id="pSeg" hidden>
+  <button class="pbtn mini on" data-s="walk">내 행성</button><button class="pbtn mini" data-s="deco">꾸미기</button>
+</div>
+<div class="side" id="exitSide" hidden><button class="pbtn" id="exitB" aria-label="나가기">🚪<small>나가기</small></button></div><div class="side" id="rotSide"><button class="pbtn" id="rotL" aria-label="왼쪽으로 돌기">⟲</button><button class="pbtn" id="rotR" aria-label="오른쪽으로 돌기">⟳</button><button class="pbtn" id="zIn" aria-label="가까이">＋</button><button class="pbtn" id="zOut" aria-label="멀리">－</button></div>
+<div id="joy"><i></i></div><button class="pbtn" id="runB" aria-label="달리기">🚶<small>걷기</small></button>
+<div id="actW" hidden></div>
+<div id="dex" class="pbox" hidden></div>
+<div id="labFx" hidden></div>
+<div id="idc" hidden></div><div class="panel pbox" id="panel" hidden></div><div id="wardTop" class="pbox"></div><div id="wpick" hidden></div>
+<div id="toast" class="pbox hide"></div>
+<div id="gate" hidden>
+  <div class="logo">테라포밍 플래닛<small id="gPlanet">나만의 행성을 가꾸는 모험</small></div>
+  <form class="pbox" id="gLogin"><b>로그인</b><input id="gId" placeholder="아이디" autocomplete="username"><input id="gPw" type="password" placeholder="비밀번호" autocomplete="current-password"><p class="err" id="gErr"></p><p class="sbh">Sci-Bank에 로그인해 두면 이 화면 없이 바로 시작해요</p>
+    <button class="pbtn on" type="submit">로그인</button><div class="row" style="justify-content:space-between"><button class="lnk" type="button" id="gToNew">처음이에요 (계정 만들기)</button><button class="lnk" type="button" id="gLocal">연습 모드</button></div></form>
+  <form class="pbox" id="gNew" hidden><b>계정 만들기</b><input id="nId" placeholder="아이디 (영문·숫자 4자 이상)" autocomplete="username"><input id="nPw" type="password" placeholder="비밀번호 (4자 이상)" autocomplete="new-password"><input id="nPw2" type="password" placeholder="비밀번호 확인" autocomplete="new-password"><p class="err" id="nErr"></p>
+    <button class="pbtn on" type="submit">만들기</button><button class="lnk" type="button" id="gToLogin">로그인으로 돌아가기</button></form>
+</div>
+<div id="meteorFx"></div><div id="stickL"></div><div id="photoUI" hidden><div class="pst"></div><div class="pbar"><button class="pbtn" id="phX">닫기</button><button class="pbtn on" id="phShot">📸 찰칵</button></div><small class="phh">화면을 누르면 스티커가 붙어요</small></div><div id="photoRes" hidden><div class="pbox"><img alt="찍은 사진"><div class="row"><a class="pbtn" id="phSave" download="planet-photo.jpg">💾 저장</a><button class="pbtn on" id="phPost">📋 게시판에 올리기</button><button class="pbtn" id="phAgain">다시 찍기</button></div></div></div><div id="endGlow"></div><div id="holo" hidden><div class="say" id="hSay"></div><div class="proj"><div class="cone"></div><div class="bot" id="hBot"><div class="an"></div><div class="hd"><div class="ey l"></div><div class="ey r"></div></div></div></div><div class="dev"></div></div>
+<div id="fade"></div>
+<div id="loadUI" hidden><div id="loadT">행성에 접속하는 중…</div><div class="lb"><i id="loadI"></i></div><div id="loadW" hidden>⚠ 게임을 끄기 전에 <b>저장은 필수</b>예요<br><small>⚙ 설정 › 💾 지금 저장</small></div></div>
+<div id="term" hidden><div class="ph"><div class="scr" id="tScr"></div><div class="apps" id="tApps"><button data-ap="quest"><b>📋</b>퀘스트</button><button data-ap="ship"><b>🚀</b>우주선</button><button data-ap="log"><b>💬</b>도우미</button><button data-ap="friend"><b>👥</b>친구</button><button data-ap="planet"><b>🪐</b>행성</button><button data-ap="story"><b>📖</b>이야기</button><button data-ap="exp"><b>🧪</b>실험</button><button data-ap="ach"><b>🏆</b>업적</button><button data-ap="map"><b>🗺</b>지도</button><button data-ap="help"><b>📘</b>도움말</button></div><button class="x" id="tX" aria-label="단말기 닫기"></button></div></div>
+<nav id="tabs">
+  <button data-t="mine" aria-selected="false"><b>⛏</b>채굴</button>
+  <button data-t="hunt" aria-selected="false"><b>🧭</b>탐험</button>
+  <button data-t="planet" aria-selected="true"><b>🌍</b>행성</button>
+  <button data-t="friend" aria-selected="false"><b>♥</b>친구</button>
+  <button data-t="char" aria-selected="false"><b>☺</b>캐릭터</button>
+  <button data-t="set" aria-selected="false"><b>⚙</b>설정</button>
+</nav>
+<script type="module" src="js/load.js"></script>
+<script type="module" src="js/pc-fx.js"></script>
+</body>
+</html>
