@@ -1079,6 +1079,11 @@ function gmToolsHTML(){const c=S.cfg,inf=c.gmInf!==false;
     <div class="row"><button class="pbtn mini ${inf?'on':''}" data-a="gmInf">♾ 원소 줄지 않기 ${inf?'켜짐':'꺼짐'}</button></div><p class="hint">선물 보내기는 선생님 페이지 › 게임 › 테라포밍 플래닛2에서 해요</p>`;}
 /* GM은 원소가 줄지 않음 (플래닛1과 같음) */
 function gmInfTick(){if(!(CUR&&CUR.gm)||S.cfg.gmInf===false||VISIT)return;let ch=0;Object.keys(EL).forEach(k=>{if((S.el[k]||0)<999){S.el[k]=999;ch=1;}});if(ch)updHud&&updHud();}
+/* GM: 행성마다 나뉘어 있던 흙·과일·광물·보석·해양생물을 모두 한 번 넣어 줌 (부족하면 다시 채움) */
+function gmAllGive(){if(!(CUR&&CUR.gm)||VISIT||!S||S.onb!=='done')return;const v=2;if((S.gmAll||0)>=v)return;S.mat=S.mat||{};S.sea=S.sea||{};
+  [...SOIL_POOL,...FRUIT_POOL,...MIN_POOL,...GEMS].forEach(q=>{if((S.mat[q.k]||0)<99)S.mat[q.k]=99;});SEA_POOL.forEach(q=>{if((S.sea[q.k]||0)<20)S.sea[q.k]=20;});
+  S.gmAll=v;save();updHud&&updHud();toast('👑 GM: 모든 흙·과일·광물·해양생물을 가방에 넣었어요',2600);}
+setInterval(gmAllGive,4000);
 setInterval(gmInfTick,3000);
 /* 완료 상태 만들기: 지금 GM 행성(씨앗·땅 모양·우주선 자리)을 바탕으로 */
 function gmBuildDone(){const D=JSON.parse(JSON.stringify(S)),day=kday(),now=Date.now(),up=new THREE.Vector3();
@@ -1090,7 +1095,7 @@ function gmBuildDone(){const D=JSON.parse(JSON.stringify(S)),day=kday(),now=Date
   D.mat={};MAT_ALL().forEach(q=>{if(!['arcShard','fossil','bell','ribbon'].includes(q.k))D.mat[q.k]=99;});D.mat.bossKey=20;D.mat.ribbon=1;
   D.sub={};RECIPES.forEach(r=>D.sub[r.k]=20);D.items={};Object.keys(ITEMS).forEach(k=>D.items[k]=20);
   D.dex={};SYN.forEach(i=>D.dex[i.id]=1);try{STARTER_DEX.forEach(id=>D.dex[id]=1);}catch(e){}
-  D.sea={};planetSea().forEach(q=>D.sea[q.k]=3);
+  D.sea={};SEA_POOL.forEach(q=>D.sea[q.k]=20);
   D.museum={};FOSSILS.forEach(q=>D.museum[q.k]=now);D.musNpc=1;
   D.ship=Object.assign({},keep.ship||{},{lv:10});
   D.mq={i:MAINQ.length,c:0};D.mqv=1;
