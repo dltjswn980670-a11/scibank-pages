@@ -1074,9 +1074,16 @@ requestAnimationFrame(loop);
 function gmToolsHTML(){const c=S.cfg,inf=c.gmInf!==false;
   return `<small>👑 GM 도구</small><div class="qc" style="margin:4px 0"><b>🏁 완료 계정 만들기</b><br><small>엔딩, 잠긴섬, 아르케 내핵(심장의 방)까지 모두 끝난 계정을 1개 만들어요. 다시 만들면 같은 계정을 새로 덮어써요.</small>
     <div class="row" style="flex-wrap:wrap;gap:4px;margin-top:4px"><input id="gmDl" class="pin" maxlength="16" placeholder="아이디 (2~16자)" style="width:120px"><input id="gmDp" class="pin" maxlength="30" type="password" placeholder="비밀번호 (4자 이상)" style="width:120px"><button class="pbtn mini on" data-a="gmDone">만들기</button></div><p class="hint" id="gmDmsg">${gmToolsHTML.msg||'학생 공개 전에도 이 계정은 들어갈 수 있어요 · 선생님 페이지 › 게임 › 테라포밍 플래닛2에서 지울 수 있어요'}</p></div>
+    <div class="qc" style="margin:4px 0"><b>👑 내 계정을 완료 상태로</b><br><small>지금 이 GM 계정의 플래닛2 기록을 엔딩·잠긴섬·내핵까지 다 끝난 상태로 바꿔요. 캐릭터 모습·행성 이름·설정은 그대로예요. 되돌릴 수 없어요.</small>
+    <div class="row" style="margin-top:4px"><button class="pbtn mini ${gmMeDone.arm?'on':''}" data-a="gmMe">${gmMeDone.arm?'정말 바꿀까요? 한 번 더 누르기':'완료 상태로 바꾸기'}</button></div><p class="hint" id="gmMmsg">${gmMeDone.msg||''}</p></div>
     <div class="row"><button class="pbtn mini ${inf?'on':''}" data-a="gmInf">♾ 원소 줄지 않기 ${inf?'켜짐':'꺼짐'}</button></div><p class="hint">선물 보내기는 선생님 페이지 › 게임 › 테라포밍 플래닛2에서 해요</p>`;}
 /* GM은 원소가 줄지 않음 (플래닛1과 같음) */
 function gmInfTick(){if(!(CUR&&CUR.gm)||S.cfg.gmInf===false||VISIT)return;let ch=0;Object.keys(EL).forEach(k=>{if((S.el[k]||0)<999){S.el[k]=999;ch=1;}});if(ch)updHud&&updHud();}
+/* GM: 행성마다 나뉘어 있던 흙·과일·광물·보석·해양생물을 모두 한 번 넣어 줌 (부족하면 다시 채움) */
+function gmAllGive(){if(!(CUR&&CUR.gm)||VISIT||!S||S.onb!=='done')return;const v=2;if((S.gmAll||0)>=v)return;S.mat=S.mat||{};S.sea=S.sea||{};
+  [...SOIL_POOL,...FRUIT_POOL,...MIN_POOL,...GEMS].forEach(q=>{if((S.mat[q.k]||0)<99)S.mat[q.k]=99;});SEA_POOL.forEach(q=>{if((S.sea[q.k]||0)<20)S.sea[q.k]=20;});
+  S.gmAll=v;save();updHud&&updHud();toast('👑 GM: 모든 흙·과일·광물·해양생물을 가방에 넣었어요',2600);}
+setInterval(gmAllGive,4000);
 setInterval(gmInfTick,3000);
 /* 완료 상태 만들기: 지금 GM 행성(씨앗·땅 모양·우주선 자리)을 바탕으로 */
 function gmBuildDone(){const D=JSON.parse(JSON.stringify(S)),day=kday(),now=Date.now(),up=new THREE.Vector3();
@@ -1088,7 +1095,7 @@ function gmBuildDone(){const D=JSON.parse(JSON.stringify(S)),day=kday(),now=Date
   D.mat={};MAT_ALL().forEach(q=>{if(!['arcShard','fossil','bell','ribbon'].includes(q.k))D.mat[q.k]=99;});D.mat.bossKey=20;D.mat.ribbon=1;
   D.sub={};RECIPES.forEach(r=>D.sub[r.k]=20);D.items={};Object.keys(ITEMS).forEach(k=>D.items[k]=20);
   D.dex={};SYN.forEach(i=>D.dex[i.id]=1);try{STARTER_DEX.forEach(id=>D.dex[id]=1);}catch(e){}
-  D.sea={};planetSea().forEach(q=>D.sea[q.k]=3);
+  D.sea={};SEA_POOL.forEach(q=>D.sea[q.k]=20);
   D.museum={};FOSSILS.forEach(q=>D.museum[q.k]=now);D.musNpc=1;
   D.ship=Object.assign({},keep.ship||{},{lv:10});
   D.mq={i:MAINQ.length,c:0};D.mqv=1;
@@ -1127,6 +1134,16 @@ function gmBuildDone(){const D=JSON.parse(JSON.stringify(S)),day=kday(),now=Date
   const sc=D.deco.reduce((a,q)=>a+(!q.w&&ITEMS[q.t]?ITEMS[q.t].v:0),0);
   return {D,score:sc,lv:planetLv()};
   }finally{S=keep;}}
+/* GM 자기 계정을 완료 상태로 (두 번 눌러 확인) */
+async function gmMeDone(){const msg=t=>{gmMeDone.msg=t;const m=$('#gmMmsg');if(m)m.innerHTML=t;};
+  if(!(CUR&&CUR.gm))return msg('GM 계정에서만 쓸 수 있어요');if(VISIT)return msg('우리 행성에서 눌러 주세요');
+  if(PL.lv==null||!PL.scene)return msg('행성 화면을 한 번 연 뒤에 다시 눌러 주세요');
+  if(!gmMeDone.arm){gmMeDone.arm=1;clearTimeout(gmMeDone.t);gmMeDone.t=setTimeout(()=>{gmMeDone.arm=0;renderPanel();},6000);renderPanel();return;}
+  gmMeDone.arm=0;clearTimeout(gmMeDone.t);msg('바꾸는 중…');let r;try{r=gmBuildDone();}catch(e){console.error(e);return msg('기록을 만들지 못했어요: '+esc(String(e.message||e)));}
+  const D=r.D;D.look=JSON.parse(JSON.stringify(S.look||D.look));D.planetName=S.planetName||D.planetName;D.cfg=Object.assign({},S.cfg);
+  S=D;try{save();saveFlush&&saveFlush();}catch(e){}
+  if(CUR.sv){svDirty=1;const ok=await svPush(false);if(!ok)return msg('서버에 저장하지 못했어요 · 잠시 뒤 다시 눌러 주세요');}
+  toast('👑 완료 상태로 바꿨어요 · 다시 불러와요',2000);setTimeout(()=>location.reload(),1200);}
 async function gmMakeDone(){const lid=($('#gmDl')||{}).value,pw=($('#gmDp')||{}).value,msg=t=>{gmToolsHTML.msg=t;const m=$('#gmDmsg');if(m)m.innerHTML=t;};
   if(!(CUR&&CUR.gm&&CUR.sv))return msg('서버에 연결된 GM 계정에서만 만들 수 있어요');
   if(!lid||lid.trim().length<2)return msg('아이디를 2자 이상 적어 주세요');if(!pw||pw.length<4)return msg('비밀번호를 4자 이상 적어 주세요');

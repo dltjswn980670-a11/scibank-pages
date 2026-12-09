@@ -383,7 +383,7 @@ panel.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b
   else if(a==='ghost'){PL.tool='item';setGhost(PL.ghostT===k?null:k);PL.ghostR=0;}
   else if(/^(sh|tr|mk)[A-Z]/.test(a)){shopAct(a,b);return;}
   else if(a==='oldImp'){offerMigrate(true);return;}
-  else if(a==='gmDone'){gmMakeDone();return;}else if(a==='gmInf'){S.cfg.gmInf=S.cfg.gmInf===false;save();gmInfTick();renderPanel();return;}
+  else if(a==='gmDone'){gmMakeDone();return;}else if(a==='gmMe'){gmMeDone();return;}else if(a==='gmInf'){S.cfg.gmInf=S.cfg.gmInf===false;save();gmInfTick();renderPanel();return;}
   else if(a==='place')placeGhost();
   else if(a==='bMove'){const m=PL.selB;if(m){PL.mvB={m,d0:m.userData.dir.clone(),f0:m.userData.face.clone(),d:m.userData.dir.clone(),f:m.userData.face.clone(),err:null};PL.mvB.d=PL.mvB.d0;}}
   else if(a==='bHere'){bPlace();return;}else if(a==='bRot'){const B=PL.mvB;if(B){B.f=B.f.clone().applyAxisAngle(B.d,Math.PI/4);setBld(B.m,B.d,B.f);B.err=moveOk(B.m,B.d);}}else if(a==='bStop'){bCancel();}
