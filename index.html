@@ -3650,10 +3650,13 @@ async function sbpMenu() {
   const R = sbR(); R.className = 'sbp';
   R.innerHTML = sbpTop() + `<div class="sbp-grid"><button data-k="acad" style="--c:var(--c-make)"><span class="sbp-gi">이</span>이륙학원</button><button data-k="teach" style="--c:var(--c-stu)"><span class="sbp-gi">선</span>이선주과학강사</button>
     <button data-k="cls" style="--c:var(--c-cls)"><span class="sbp-gi">수</span>수업</button><button data-k="game" style="--c:var(--c-game)"><span class="sbp-gi">${SBP_PLANET}</span>테라포밍 플래닛</button>
+    <button data-k="game2" id="sbp-g2" style="--c:var(--c-game)" hidden><span class="sbp-gi">${SBP_PLANET}</span>테라포밍 플래닛2</button>
     <p class="sbp-addr" id="sbp-addr"></p></div>`;
   sbpBind(); $('sbp-sb').onclick = sbpDraw;
   R.querySelectorAll('.sbp-grid [data-k]').forEach(b => b.onclick = () => { const k = b.dataset.k;
-    if (k === 'cls') sbpDraw(); else if (k === 'game') location.href = 'planet.html'; else sbpIntro(k); });
+    if (k === 'cls') sbpDraw(); else if (k === 'game') location.href = 'planet.html'; else if (k === 'game2') location.href = 'dot-planet.html'; else sbpIntro(k); });
+  /* 테라포밍 플래닛2: 선생님이 공개했을 때만 보임 */
+  sbCall('p2_open_get', {}).then(on => { const g = $('sbp-g2'); if (g && on === true) g.hidden = false; }).catch(() => {});
   if (!sbpSite) { try { sbpSite = await sbCall('pg_site_get', {}) || {}; } catch(e) { sbpSite = {}; } }
   const a = $('sbp-addr'); if (a) a.textContent = sbpSite.site_addr || '';
 }
@@ -3747,10 +3750,14 @@ const gmT = () => stuDB.pin;
 const gmJ = s => esc(String(s ?? '').replace(/\\/g, '\\\\').replace(/'/g, "\\'"));
 const gmDate = t => t ? new Date(t).toLocaleString('ko-KR', {month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit'}) : '-';
 function gmFail(e) { const m = String(e && e.message || ''); return `<p class="gm-err">불러오지 못했습니다. ${/function|schema|find|PGRST202/i.test(m) ? 'Supabase에서 supabase-update16-planet-v35.sql을 실행했는지 확인하세요.' : /bad pin/.test(m) ? '선생님 로그인이 만료되었습니다. 다시 로그인하세요.' : '인터넷 연결을 확인하세요.'}</p>`; }
+let gmGame = (() => { try { return localStorage.getItem('gm_game') === '2' ? 2 : 1; } catch(e) { return 1; } })();
+function gmPick(n) { gmGame = n; try { localStorage.setItem('gm_game', String(n)); } catch(e) {} renderGame(); }
+const gmGameSeg = () => `<div class="gm-seg gm-games"><button class="${gmGame === 1 ? 'on' : ''}" onclick="gmPick(1)">테라포밍 플래닛1</button><button class="${gmGame === 2 ? 'on' : ''}" onclick="gmPick(2)">테라포밍 플래닛2 <small>(선생님만)</small></button></div>`;
 function renderGame() {
   const b = $('game-body'); if (!b) return;
   if (!sbOn() || !gmT()) { b.innerHTML = '<p class="text-center text-gray-500 py-10">서버에 연결된 선생님 계정으로 로그인하면 사용할 수 있습니다.</p>'; return; }
-  b.innerHTML = `<div class="gm-head"><div><h2 class="text-xl font-semibold">테라포밍 플래닛 관리</h2><p class="gm-note" style="margin:2px 0 0">학생 게임 진행, 추천 가입자, 선물 보내기(원소·물질·아이템·옷), 게시판, 학생 화면 안내 글을 관리합니다.</p></div>
+  if (gmGame === 2) { renderGame2(); return; }
+  b.innerHTML = gmGameSeg() + `<div class="gm-head"><div><h2 class="text-xl font-semibold">테라포밍 플래닛 관리</h2><p class="gm-note" style="margin:2px 0 0">학생 게임 진행, 추천 가입자, 선물 보내기(원소·물질·아이템·옷), 게시판, 학생 화면 안내 글을 관리합니다.</p></div>
     <button class="gm-btn" onclick="gmOpenGame()">게임 열기</button></div>
     <div class="gm-seg">${GM_SUBS.map(([k, n]) => `<button class="${k === gmSub ? 'on' : ''}" onclick="gmGo('${k}')">${n}</button>`).join('')}</div><div id="gm-box"><p class="text-gray-400 py-6 text-center">불러오는 중…</p></div>`;
   gmLoad();
@@ -3892,6 +3899,88 @@ async function gmAlertPoll() {
 }
 let gmNew = 0;
 setInterval(gmAlertPoll, 30000); setTimeout(gmAlertPoll, 4000);
+
+/* ===== 선생님: 테라포밍 플래닛2 관리 (supabase-update24-planet2.sql) =====
+ * 게임: dot-planet.html (+ css/, js/) · 서버 함수 p2_* · 학생 공개 전에는 학생 화면에 안 보이고, 선생님·테스트 계정·완료 계정만 들어갈 수 있음 */
+const G2_SUBS = [['prog', '학생 진행'], ['gift', '선물 보내기'], ['open', '공개·테스트 계정'], ['done', '완료 계정']];
+const G2_KIND = [['coin', '코인'], ['el', '원소'], ['mat', '재료'], ['sub', '물질'], ['sea', '해양 생물'], ['items', '꾸미기·씨앗'], ['furn', '가구·소품'], ['cloth', '옷·패션 소품'], ['book', '레시피북']];
+let g2Sub = 'prog', g2List = null, g2Cat = null, g2Q = '';
+function g2Fail(e) { const m = String(e && e.message || ''); return `<p class="gm-err">불러오지 못했습니다. ${/function|schema|find|PGRST202/i.test(m) ? 'Supabase에서 supabase-update24-planet2.sql을 실행했는지 확인하세요.' : /bad pin/.test(m) ? '선생님 로그인이 만료되었습니다. 다시 로그인하세요.' : '인터넷 연결을 확인하세요.'}</p>`; }
+function renderGame2() {
+  const b = $('game-body'); if (!b) return;
+  b.innerHTML = gmGameSeg() + `<div class="gm-head"><div><h2 class="text-xl font-semibold">테라포밍 플래닛2 관리</h2><p class="gm-note" style="margin:2px 0 0">새 3D 게임입니다. 학생 공개 전에는 학생 화면에 보이지 않고, 선생님 계정(GM)·테스트 계정·완료 계정만 들어갈 수 있습니다.</p></div>
+    <button class="gm-btn" onclick="gmOpenGame2()">게임 열기 (GM)</button></div>
+    <div class="gm-seg">${G2_SUBS.map(([k, n]) => `<button class="${k === g2Sub ? 'on' : ''}" onclick="g2Go('${k}')">${n}</button>`).join('')}</div><div id="g2-box"><p class="text-gray-400 py-6 text-center">불러오는 중…</p></div>`;
+  g2Load();
+}
+function g2Go(k) { g2Sub = k; renderGame2(); }
+function gmOpenGame2() {
+  const t = gmT(), base = (/\.github\.io$/.test(location.hostname) ? location.href : SB_CONFIG.pageUrl).split('#')[0].split('?')[0].replace(/[^/]*$/, '');
+  try { if (/^t_/.test(t)) localStorage.setItem('my-planet-token', t); } catch(e) {}
+  window.open(base + 'dot-planet.html', '_blank');
+}
+async function g2Load() {
+  const box = $('g2-box'); if (!box) return;
+  try {
+    if (g2Sub === 'prog') { g2List = await sbCall('p2_admin_list', {t: gmT()}) || []; g2Prog(); }
+    else if (g2Sub === 'gift') {
+      if (!g2List) g2List = await sbCall('p2_admin_list', {t: gmT()}) || [];
+      if (!g2Cat) { try { g2Cat = await (await fetch('js/gift-list.json', {cache: 'no-store'})).json(); } catch(e) { g2Cat = {}; } }
+      box.innerHTML = `<p class="gm-note">보낸 선물은 학생 게임의 단말기 📱 › 👥 친구 › 🎁 선물함에 👑 표시와 함께 들어갑니다. 받기를 눌러야 가방에 들어가요.</p>
+        <div class="gm-f"><label>받는 사람</label><select id="g2-to"><option value="">플래닛2를 시작한 모든 학생 (선생님 계정 제외)</option>${g2List.filter(r => !/^t:/.test(r.o)).map(r => `<option value="${esc(r.o)}">${esc(r.name)}${r.grade ? ' (' + esc(r.grade) + ')' : ''} · ${esc(r.cname || '-')}</option>`).join('')}</select>
+          <label>무엇을</label><select id="g2-kind">${G2_KIND.map(([k, n]) => `<option value="${k}">${n}</option>`).join('')}</select>
+          <label id="g2-it-l">고르기</label><select id="g2-it"></select>
+          <label>개수</label><input id="g2-n" type="number" min="1" max="99999" value="5" style="max-width:140px">
+          <label>함께 보낼 말 (선택, 60자)</label><input id="g2-note" maxlength="60" placeholder="예: 겨울방학 선물이에요!">
+          <div><button class="gm-btn" id="g2-send">선물 보내기</button></div></div>`;
+      const fill = () => { const kd = $('g2-kind').value, L = kd === 'coin' ? [['coin', '🪙 코인']] : (g2Cat[kd] || []);
+        $('g2-it').innerHTML = L.length ? L.map(([k, n]) => `<option value="${esc(k)}">${esc(n)}</option>`).join('') : '<option value="">목록을 불러오지 못했습니다 (js/gift-list.json)</option>';
+        $('g2-it').hidden = $('g2-it-l').hidden = kd === 'coin'; $('g2-n').value = kd === 'coin' ? 500 : 5; };
+      $('g2-kind').onchange = fill; fill();
+      $('g2-send').onclick = async () => {
+        const o = $('g2-to').value || null, c = $('g2-kind').value, sel = $('g2-it'), k = c === 'coin' ? 'coin' : sel.value, n = Math.round(+$('g2-n').value), note = $('g2-note').value.trim();
+        const nm = c === 'coin' ? '코인' : (sel.options[sel.selectedIndex] || {}).text || k;
+        if (!k) { toast('보낼 것을 골라 주세요.'); return; }
+        if (!(n >= 1 && n <= (c === 'coin' ? 99999 : 999))) { toast(c === 'coin' ? '코인은 1~99999로 적어 주세요.' : '개수는 1~999로 적어 주세요.'); return; }
+        if (!o && !confirm(`플래닛2를 시작한 모든 학생에게 ${nm} ${n}개를 보낼까요?`)) return;
+        const bt = $('g2-send'); bt.disabled = true;
+        try { const cnt = await sbCall('p2_admin_gift', {t: gmT(), o, c, k, n, note: note || null}); toast(`${cnt}명에게 ${nm} ${n}개를 보냈습니다.`); }
+        catch(e) { toast(/function|schema|PGRST202/i.test(e.message || '') ? '서버 업데이트(update24)를 먼저 실행해 주세요.' : '보내지 못했습니다.'); }
+        bt.disabled = false;
+      };
+    }
+    else if (g2Sub === 'open') {
+      const r = await sbCall('p2_admin_get', {t: gmT()}) || {}, T = r.testers || [];
+      box.innerHTML = `<label class="gm-row"><input type="checkbox" id="g2-open" ${r.open ? 'checked' : ''}> <b>학생에게 공개</b> <span class="gm-note" style="margin:0">(켜면 학생 Sb 메뉴에 '테라포밍 플래닛2'가 생기고 모든 학생이 들어올 수 있습니다)</span></label>
+        <p class="gm-note">지금: <b>${r.open ? '공개 중' : '선생님만 (학생 화면에 안 보임)'}</b></p>
+        <h3 class="font-semibold mt-4 mb-2">테스트 계정</h3><p class="gm-note">공개 전에도 들어갈 수 있는 학생 계정입니다. 학생 계정으로 이야기를 직접 진행해 볼 때 여기에 아이디를 넣으세요.</p>
+        <div class="gm-row"><input id="g2-tid" placeholder="학생 아이디 (Sci-Bank 로그인 아이디)"><button class="gm-btn sm" id="g2-tadd">더하기</button></div>
+        ${T.length ? `<div class="gm-wrap"><table class="gm-tbl"><thead><tr><th>이름</th><th>아이디</th><th>학년</th><th></th></tr></thead><tbody>${T.map(x => `<tr><td>${esc(x.name)}</td><td>${esc(x.lid || '-')}</td><td>${esc(x.grade || '-')}</td><td><button class="gm-btn sm red" onclick="g2TesterDel('${gmJ(x.o)}')">빼기</button></td></tr>`).join('')}</tbody></table></div>` : '<p class="text-gray-400 py-4">테스트 계정이 없습니다.</p>'}`;
+      $('g2-open').onchange = async e => { const on = e.target.checked;
+        if (on && !confirm('모든 학생에게 테라포밍 플래닛2를 공개할까요? 학생 Sb 메뉴에 바로 보입니다.')) { e.target.checked = false; return; }
+        try { await sbCall('p2_admin_open', {t: gmT(), b: on}); toast(on ? '학생에게 공개했습니다.' : '다시 선생님만 볼 수 있게 했습니다.'); g2Load(); } catch(x) { toast('바꾸지 못했습니다.'); e.target.checked = !on; } };
+      $('g2-tadd').onclick = async () => { const id = $('g2-tid').value.trim(); if (!id) return;
+        try { await sbCall('p2_admin_tester', {t: gmT(), lid: id, del: null}); toast('테스트 계정을 더했습니다.'); g2Load(); } catch(x) { toast(/none/.test(x.message || '') ? '그 아이디의 학생을 찾지 못했습니다.' : '더하지 못했습니다.'); } };
+    }
+    else if (g2Sub === 'done') {
+      const r = await sbCall('p2_admin_get', {t: gmT()}) || {}, d = r.done;
+      box.innerHTML = `<p class="gm-note">엔딩, 잠긴섬, 아르케 내핵(심장의 방)까지 모두 끝난 계정 1개입니다. 공개 전에도 들어갈 수 있습니다.</p>
+        ${d ? `<div class="gm-card"><b>아이디: ${esc(d.lid)}</b> <small>만든 때 ${gmDate(d.at)}</small><p class="gm-note" style="margin:6px 0 0">게임 첫 화면에서 이 아이디와 만들 때 정한 비밀번호로 로그인합니다. 다시 만들면 같은 계정을 새로 덮어씁니다.</p>
+          <div class="gm-row" style="margin-top:8px"><button class="gm-btn sm red" onclick="g2DoneDel()">완료 계정 지우기</button></div></div>` : '<p class="text-gray-400 py-2">아직 만든 완료 계정이 없습니다.</p>'}
+        <h3 class="font-semibold mt-4 mb-2">만드는 방법</h3><ol class="gm-note" style="padding-left:18px;list-style:decimal"><li>위의 '게임 열기 (GM)'로 선생님 계정으로 게임에 들어갑니다 (처음이면 시작 이야기를 마칩니다).</li><li>⚙ 설정 › 👑 GM 도구 › 🏁 완료 계정 만들기에 아이디·비밀번호를 적고 '만들기'를 누릅니다.</li><li>로그아웃한 뒤 그 아이디로 로그인하면 됩니다.</li></ol>`;
+    }
+  } catch(e) { box.innerHTML = g2Fail(e); }
+}
+function g2Prog() {
+  const box = $('g2-box'), q = g2Q.trim(), L = (g2List || []).filter(r => !q || [r.name, r.cname, r.planet, r.grade].some(v => v && String(v).includes(q)));
+  box.innerHTML = `<div class="gm-row"><input id="g2-q" placeholder="이름·캐릭터·행성으로 찾기" value="${esc(g2Q)}"><span class="gm-note" style="margin:0">모두 ${(g2List || []).length}명</span><button class="gm-btn sm ghost" onclick="g2List=null;g2Load()">새로고침</button></div>
+    ${L.length ? `<div class="gm-wrap"><table class="gm-tbl"><thead><tr><th>이름</th><th>구분</th><th>캐릭터</th><th>행성</th><th>행성 Lv</th><th>우주선</th><th>주민</th><th>코인</th><th>엔딩</th><th>내핵</th><th>친구</th><th>안 받은 선물</th><th>마지막 저장</th><th></th></tr></thead><tbody>${L.map(r => `<tr><td>${esc(r.name)}${r.grade ? ` <small class="text-gray-400">${esc(r.grade)}</small>` : ''}</td><td>${esc(r.kind)}</td><td>${esc(r.cname || '-')}</td><td>${esc(r.planet || '-')}</td><td class="n">${r.lv}</td><td class="n">${r.ship}/10</td><td class="n">${r.crew}</td><td class="n">${r.coins}</td><td>${r.end ? '✔' : '-'}</td><td>${r.heart ? '❤' : '-'}</td><td class="n">${r.friends}</td><td class="n">${r.gifts}</td><td>${gmDate(r.u)}</td>
+      <td><button class="gm-btn sm red" onclick="g2Reset('${gmJ(r.o)}', '${gmJ(r.name)}')">처음부터</button></td></tr>`).join('')}</tbody></table></div>` : '<p class="text-gray-400 py-6 text-center">아직 플래닛2를 시작한 사람이 없습니다.</p>'}`;
+  const i = $('g2-q'); i.oninput = () => { g2Q = i.value; const p = i.selectionStart; g2Prog(); const j = $('g2-q'); j.focus(); j.setSelectionRange(p, p); };
+}
+async function g2TesterDel(o) { try { await sbCall('p2_admin_tester', {t: gmT(), lid: null, del: o}); g2Load(); } catch(e) { toast('빼지 못했습니다.'); } }
+async function g2DoneDel() { if (!confirm('완료 계정과 그 게임 기록을 지울까요? 되돌릴 수 없습니다.')) return; try { await sbCall('p2_admin_done_del', {t: gmT()}); toast('지웠습니다.'); g2Load(); } catch(e) { toast('지우지 못했습니다.'); } }
+async function g2Reset(o, nm) { if (!confirm(`'${nm}'의 플래닛2 기록을 지우고 처음부터 시작하게 할까요? 되돌릴 수 없습니다. (플래닛1 기록은 그대로)`)) return; try { await sbCall('p2_admin_reset', {t: gmT(), o}); toast('지웠습니다. 다음에 게임을 열면 처음부터 시작합니다.'); g2List = null; g2Load(); } catch(e) { toast('지우지 못했습니다.'); } }
 
 /* ===== 출제 문제 목록 ===== */
 function renderEx() {
