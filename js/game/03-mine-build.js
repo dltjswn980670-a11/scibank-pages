@@ -118,6 +118,8 @@ function stepWB(dt){for(let i=WB.puffs.length-1;i>=0;i--){const f=WB.puffs[i];f.
 async function wbDec(k){if(WB.busy)return;const q=MIN_POOL.find(x=>x.k===k);if(!q||matN(k)<1)return;await wbHammer();S.mat[k]--;const bm=hasPerk('bot')?2:1;q.el.forEach(e=>S.el[e]=(S.el[e]||0)+bm);save();popIcon('⚛');toast(`🔨 ${q.n}을(를) 분해했어요<br><small>${q.el.map(e=>'+'+e+(bm>1?'×2':'')).join(' ')}</small>`,2000);qEv('decomp');renderPanel();}
 /* ═════ 재봉틀: 계절 재료 → 옷 ═════ */
 const SEWP={open:false};
+/* 12-11 옷 얻는 법: 기본 옷은 그대로 · 계절 재료(벌목 계절 재료)가 드는 옷은 재봉틀로만 · 나머지는 상점(로비)에서만 */
+const sewSeas=q=>!!q.s||Object.keys(q.c||{}).some(m=>Object.values(CHOP_S).some(L=>L.includes(m)));
 const SEASON_KO={spring:'🌸 봄',summer:'☀️ 여름',autumn:'🍁 가을',winter:'❄️ 겨울'};
 function clBag(){if(!S.cloth){S.cloth={};Object.keys(S.sew||{}).forEach(k=>S.cloth[k]=1);}return S.cloth;}
 const clN=k=>clBag()[k]||0;
@@ -125,9 +127,9 @@ const elOk=e=>Object.entries(e||{}).every(([k,n])=>(S.el[k]||0)>=n),elTxt=e=>Obj
 const sewWorn=q=>S.look[q.g]===q.k;
 function lookFix(){let ch=0;SEW.forEach(q=>{if(S.look[q.g]===q.k&&clN(q.k)<1){S.look[q.g]=q.g==='fit'?'overall':'none';ch=1;}});if(ch){save();rebuildChar();}}
 function sewHTML(){const cur=seasonNow(),tab=SEWP.tab||'fit',tb=(k,[i,n])=>`<button class="pbtn mini ${tab===k?'on':''}" data-a="sewTab" data-k="${k}">${i} ${n}</button>`;
-  const b=SEW.filter(q=>q.g===tab).map(q=>{const own=clN(q.k),lk=q.u&&!q.u(),ok=!lk&&costOk(q.c)&&elOk(q.e),worn=sewWorn(q);if(lk&&!own)return `<div class="card off"><b>🔒 ${q.n}</b><small>${q.uh}</small></div>`;
+  const b=SEW.filter(q=>q.g===tab&&sewSeas(q)).map(q=>{const own=clN(q.k),lk=q.u&&!q.u(),ok=!lk&&costOk(q.c)&&elOk(q.e),worn=sewWorn(q);if(lk&&!own)return `<div class="card off"><b>🔒 ${q.n}</b><small>${q.uh}</small></div>`;
     return `<div class="card ${own||ok?'':'off'}"><b>${SEW_G[q.g][0]} ${q.n}</b><small>${q.s?SEASON_KO[q.s]+' 재료'+(q.s===cur?' · 지금 계절':''):'언제나'} · 가진 것 ${own}</small><small>${costTxt(q.c)}${q.e?' · '+elTxt(q.e):''}</small><div class="row"><button class="pbtn mini" data-a="sewMake" data-k="${q.k}" ${ok&&!sewBusy?'':'disabled'}>🧵 만들기</button>${own?`<button class="pbtn mini ${worn?'on':''}" data-a="sewWear" data-k="${q.k}">${worn?'벗기':'입기'}</button>`:''}</div></div>`;}).join('');
-  return `<div class="row" style="justify-content:space-between"><h3 style="margin:0">🧵 재봉틀</h3><button class="pbtn mini" data-a="sewX">닫기</button></div><div class="row" style="margin:6px 0">${Object.entries(SEW_G).map(([k,v])=>tb(k,v)).join('')}</div><p class="hint" style="margin:0 0 6px">계절 옷은 벌목 계절 재료로, 평소 옷은 통나무 실과 원소 물감(불꽃 반응 색)으로 지어요 · 여러 벌 만들어 거래소에 팔 수도 있어요</p><div class="grid">${b}</div>`;}
+  return `<div class="row" style="justify-content:space-between"><h3 style="margin:0">🧵 재봉틀</h3><button class="pbtn mini" data-a="sewX">닫기</button></div><div class="row" style="margin:6px 0">${Object.entries(SEW_G).map(([k,v])=>tb(k,v)).join('')}</div><p class="hint" style="margin:0 0 6px">계절 재료(벌목할 때 나오는 계절 재료)가 드는 옷만 여기서 지어요 · 다른 옷은 🏪 상점 로비에게서 사요 · 여러 벌 만들어 거래소에 팔 수도 있어요</p><div class="grid">${b}</div>`;}
 let sewBusy=0;
 /* ── 🍳 요리 (조리대) ── 효과: hp 회복 / spd 5분 이동 ×1.2 / luck 5분 채광·벌목 30% 한 개 더 */
 var COOK=[{k:'jam',n:'과일잼',i:'🍯',c:{fruit:3},f:{hp:40}},{k:'pie',n:'과일 파이',i:'🥧',c:{fruit:2,log:1},f:{hp:60}},
@@ -155,7 +157,7 @@ function eatFood(k){const q=COOK.find(x=>x.k===k),F=foodBag();if(!q||!(F[k]>0))r
   if(q.f.hp){/* PIXELFX-PC */try{const sc=curTab==='hunt'?HT:curTab==='planet'?PL:null;if(window.__pcfx&&sc&&sc.scene){const at=curTab==='hunt'?HT.pos.clone().add(new THREE.Vector3(0,1.5,0)):PL.me.g.position.clone().addScaledVector(PL.pos.clone().normalize(),1.5);__pcfx.heal(sc.scene,bendP(at));}}catch(e){}if(S.mhp!=null)S.mhp=Math.min(100,S.mhp+q.f.hp);if(typeof HT!=='undefined'&&HT&&HT.hp!=null)HT.hp=Math.min(hpMax(),HT.hp+q.f.hp);try{heatHud();}catch(e){}}
   else{S.buff=S.buff||{};const key=q.f.spd?'spd':'luck';S.buff[key]=Math.max(Date.now(),S.buff[key]||0)+5*60000;}
   save();popIcon(q.i);sfx('pick');toast(`${q.i} <b>${q.n}</b>을(를) 먹었어요! 냠냠<br><small>${cookFx(q)}</small>`,2000);renderPanel();}
-async function sewMake(k){if(sewBusy)return;const q=SEW.find(x=>x.k===k);if(!q||(q.u&&!q.u())||!costOk(q.c)||!elOk(q.e))return;sewBusy=1;renderPanel();
+async function sewMake(k){if(sewBusy)return;const q=SEW.find(x=>x.k===k);if(!q||!sewSeas(q)||(q.u&&!q.u())||!costOk(q.c)||!elOk(q.e))return;sewBusy=1;renderPanel();
   for(let i=0;i<3;i++){sfx('ui');await wait(180);}
   Object.entries(q.c).forEach(([m,n])=>S.mat[m]-=n);Object.entries(q.e||{}).forEach(([m,n])=>S.el[m]-=n);clBag()[k]=clN(k)+1;sewBusy=0;save();popIcon('🧵');toast(`🧵 <b>${q.n}</b>을(를) 지었어요!<br><small>옷장에도 들어갔어요 · 거래소에 올려 팔 수도 있어요</small>`,2200);qEv('sew');renderPanel();}
 function sewWear(k){const q=SEW.find(x=>x.k===k);if(!q||clN(k)<1)return;const f=q.g;S.look[f]=S.look[f]===k?(f==='fit'?'overall':'none'):k;save();rebuildChar();renderPanel();}
@@ -290,8 +292,8 @@ function gotBook(id){const it=ITEMS[id];S.dex=S.dex||{};if(!S.dex[id]){S.dex[id]
     toast(`📜 레시피북을 펼쳤어요!<br><b>${it.n}</b> 레시피가 도감에 등록됐어요`,2600);if(!(S.tut&&S.tut.book)){S.tut=S.tut||{};S.tut.book=1;save();setTimeout(()=>{if($('#holo').hidden&&!cineOn)holoTip('레시피북을 주웠어요! 펼친 레시피는 <b>가방 › 📖 도감</b>에 모여요. 실험실 합성판에서 만들 수 있어요. 같은 책을 또 얻으면 가방에 쌓여서 나중에 친구와 바꿀 수 있어요.<br><br>…어? 책 뒷면에 작은 글씨가 있어요. <i>"길을 잃은 이에게 — 길잡이가"</i>. 누가 쓴 걸까요? 왠지 낯익은 글씨예요.');storyLog('📜 레시피북 뒷면: "길을 잃은 이에게 — 길잡이가"');},900);}}
   else{S.bookDup=S.bookDup||{};S.bookDup[id]=(S.bookDup[id]||0)+1;save();toast(`📜 이미 있는 <b>${it.n}</b> 레시피북이에요<br><small>가방에 쌓아 둘게요 · 친구와 교환할 수 있어요(서버 연결 후)</small>`,2200);}
   if(bagOpen||RM.work)renderPanel();if(!$('#dex').hidden)renderDex();}
-function dropScroll(g,from,dist){const P=PL,m=scrollMesh();P.scene.add(m);const ang=rnd()*6.28,side=new THREE.Vector3().crossVectors(from,new THREE.Vector3(0,1,0)).normalize();if(side.lengthSq()<.1)side.set(1,0,0);side.applyAxisAngle(from,ang);
-  const to=from.clone().applyAxisAngle(new THREE.Vector3().crossVectors(from,side).normalize(),(dist+.8)/PR).normalize();P.drops=P.drops||[];P.drops.push({m,g,from:from.clone(),to,t:0});}
+function dropScroll(g,from,dist){const P=PL,m=scrollMesh();P.scene.add(m);
+  const to=dropSpot(from,dist+.2);P.drops=P.drops||[];P.drops.push({m,g,from:from.clone(),to,t:0});}
 /* ═════ 실험실: 조합(원자 개수 맞추기 → 물질) · 합성(기본 물질 + 원소 → 아이템, 도감에 등록된 것만) ═════ */
 const LAB={mode:'mix',mix:{},base:null,baseN:0,els:[],fos:0};
 const labHave=k=>(S.el[k]||0)-(LAB.mix[k]||0);
@@ -340,11 +342,16 @@ document.addEventListener('click',e=>{const t=e.target.closest('#dex [data-dt]')
 function gotSea(g){popIcon(g.i);S.sea=S.sea||{};if(hasPerk('fin')&&rnd()<.25&&!g._x){setTimeout(()=>{gotSea(Object.assign({},g,{_x:1}));toast(`🐚 어부 친구 덕분에 ${g.n} 한 마리 더!`,1800);},900);}const first=!S.sea[g.k];S.sea[g.k]=(S.sea[g.k]||0)+1;save();floatText(`${g.i} ${g.n}`,PL.me.g.position.clone().addScaledVector(PL.pos,3),PL.cam,'#8ff7ff');toast(`${g.i} <b>${g.n}</b>을(를) 잡았어요!<br><small>${SEA_CAT[g.c]}${first?' · 도감에 새로 등록':''}</small>`,2400);}
 document.addEventListener('click',e=>{const b=e.target.closest('#actW button');if(b&&b.dataset.act&&b.dataset.act!=='atk'&&!b.disabled){vib(15);sfx('ui');doAct(b.dataset.act);}});
 document.addEventListener('pointerdown',e=>{const r=e.target.closest('#actW [data-act=roll]');if(r){e.preventDefault();snowGrab(true);}});['pointerup','pointercancel'].forEach(t=>document.addEventListener(t,()=>{if(SNW.held)snowGrab(false);}));
-addEventListener('keydown',e=>{if(curTab==='planet'&&(e.key===' '||e.key==='f'||e.key==='e')){const b=$('#actW [data-act=roll]');if(b&&!$('#actW').hidden){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)snowGrab(true);}}},true);addEventListener('keyup',e=>{if((e.key===' '||e.key==='f'||e.key==='e')&&SNW.held)snowGrab(false);});
+addEventListener('keydown',e=>{if(typingIn(e))return;if(curTab==='planet'&&(e.key===' '||e.key==='f'||e.key==='e')){const b=$('#actW [data-act=roll]');if(b&&!$('#actW').hidden){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)snowGrab(true);}}},true);addEventListener('keyup',e=>{if((e.key===' '||e.key==='f'||e.key==='e')&&SNW.held)snowGrab(false);});
 document.addEventListener('pointerdown',e=>{const b=e.target.closest('#actW [data-act=atk]');if(b){e.preventDefault();HT.held=true;HT.auto&&(HT.auto=false,renderPanel());}});
 ['pointerup','pointercancel','pointerleave'].forEach(t=>document.addEventListener(t,e=>{if(HT.held&&(t!=='pointerleave'||e.target.closest&&e.target.closest('#actW')))HT.held=false;}));
-addEventListener('keydown',e=>{if(curTab==='hunt'&&(e.key===' '||e.key==='f')){e.preventDefault();e.stopImmediatePropagation();HT.held=true;}},true);addEventListener('keyup',e=>{if(e.key===' '||e.key==='f')HT.held=false;});
-addEventListener('keydown',e=>{if(e.key===' '||e.key==='f'||e.key==='e'){const b=$('#actW .abtn:not(.off)');if(b&&!$('#actW').hidden){e.preventDefault();doAct(b.dataset.act);}}});
+addEventListener('keydown',e=>{if(typingIn(e))return;if(curTab==='hunt'&&(e.key===' '||e.key==='f')){e.preventDefault();e.stopImmediatePropagation();HT.held=true;}},true);addEventListener('keyup',e=>{if(e.key===' '||e.key==='f')HT.held=false;});
+addEventListener('keydown',e=>{if(typingIn(e))return;if(e.key===' '||e.key==='f'||e.key==='e'){const b=$('#actW .abtn:not(.off)');if(b&&!$('#actW').hidden){e.preventDefault();doAct(b.dataset.act);}}});
+/* 12-11 스페이스바 = 꾸미기에서 고른 도구(파기·쌓기·메우기·비탈길·다리·길·샘)를 캐릭터 앞 칸에 쓰기 · 물건을 고른 중이면 지금 보이는 자리에 놓기
+   · 꾸미기 화면 + 삽 도구일 때만 · 피피 말풍선(다음▼)·단말기·도감이 열려 있으면 그쪽이 먼저 · 꾹 눌러도 한 번만 */
+addEventListener('keydown',e=>{if(e.key!==' '&&e.code!=='Space')return;if(typingIn(e))return;if(curTab!=='planet'||pSub!=='deco'||cineOn||VISIT||!PL.scene||!(SHOVEL[PL.tool]||PL.ghost))return;
+  const H=$('#holo');if(H&&!H.hidden&&[...H.querySelectorAll('.hb')].some(b=>b.offsetParent))return;if(!$('#term').hidden||($('#dex')&&!$('#dex').hidden)||bagOpen)return;
+  e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)spaceShovel();},true);
 function say(o,txt){if(bubbleEl)bubbleEl.remove();bubbleEl=document.createElement('div');bubbleEl.className='bubble pbox';bubbleEl.innerHTML=`<b>${o.v.n}</b><br>${txt}`;document.body.appendChild(bubbleEl);bubbleOn=o;bubbleT=2.6;}
 function tapPlanet(cx,cy){const P=PL,r=rayAt(cx,cy,P.cam);if(P.ship&&pSub!=='deco'&&!VISIT&&r.intersectObject(P.ship,false)[0]){openTerm('ship');return;}
   const vh=r.intersectObjects(P.vill.map(o=>o.c.g),true)[0];if(vh&&pSub!=='deco'){const o=P.vill.find(q=>{let m=vh.object;while(m){if(m===q.c.g)return true;m=m.parent;}return false;});if(o){if(VISIT&&o.v.sp){adoptTalk(o);return;}const f=S.fr[o.v.id]||{h:0};say(o,f.h>=6&&rnd()<.4?'우리 친한 친구지?':pickOf(vSay(o.v)));return;}}
@@ -378,12 +385,23 @@ function snapTile(d){let best=null,bd=3.4;PL.decoM.forEach(m=>{if(m.userData.off
   if(v.length()<.5)return null;let A=ax[0],sg=Math.sign(v.dot(ax[0]))||1;if(Math.abs(v.dot(ax[1]))>Math.abs(v.dot(ax[0]))){A=ax[1];sg=Math.sign(v.dot(ax[1]))||1;}
   return {d:best.position.clone().addScaledVector(A,sg*TILE_W).normalize(),r:best.userData.deco.r||0};}
 const dDir=m=>m.position.clone().normalize();function plTable(d){return PL.decoM.find(m=>!m.userData.off&&m.userData.deco&&m.userData.deco.t==='table'&&dDir(m).angleTo(d)*PR<2.6&&!PL.decoM.some(o=>o.userData.deco&&o.userData.deco.t==='sewing'&&dDir(o).angleTo(dDir(m))*PR<.3));}
-function placeGhost(){const P=PL;if(P.ghostT==='sewing'&&P.ghost&&!P.ghost.userData.ok){toast('🧵 재봉틀은 <b>둥근 탁자</b> 위에만 올릴 수 있어요<br><small>탁자 가까이에서 놓아 보세요</small>',2200);return;}if(P.ghostT&&!lifeOk(P.ghostT)){const it=ITEMS[P.ghostT];toast(it.cat==='coral'||it.water?'🌊 바다가 생겨야 놓을 수 있어요 (행성 Lv.3)':'🌱 풀이 자라는 행성이 돼야 살 수 있어요 (행성 Lv.4)',2400);return;}if(!P.ghost||!P.ghost.userData.ok){const gd=P.ghost&&P.ghost.userData.d;toast(HAB[P.ghostT]&&gd&&!habOk(gd,P.ghostT)?habMsg(P.ghostT):'여기에는 놓을 수 없어요<br><small>물 위나 다른 것과 너무 가까운 곳</small>',2600);return;}
+function placeGhost(){const P=PL;if(P.mvD)return moveDecoDone();if(P.ghostT==='sewing'&&P.ghost&&!P.ghost.userData.ok){toast('🧵 재봉틀은 <b>둥근 탁자</b> 위에만 올릴 수 있어요<br><small>탁자 가까이에서 놓아 보세요</small>',2200);return;}if(P.ghostT&&!lifeOk(P.ghostT)){const it=ITEMS[P.ghostT];toast(it.cat==='coral'||it.water?'🌊 바다가 생겨야 놓을 수 있어요 (행성 Lv.3)':'🌱 풀이 자라는 행성이 돼야 살 수 있어요 (행성 Lv.4)',2400);return;}if(!P.ghost||!P.ghost.userData.ok){const gd=P.ghost&&P.ghost.userData.d;toast(HAB[P.ghostT]&&gd&&!habOk(gd,P.ghostT)?habMsg(P.ghostT):'여기에는 놓을 수 없어요<br><small>물 위나 다른 것과 너무 가까운 곳</small>',2600);return;}
   const t=P.ghostT;if(!(S.items[t]>0))return;
   if(ITEMS[t]&&ITEMS[t].cat==='animal'&&['fresh','frog'].includes(HAB[t])&&freshW(P.ghost.userData.d)){const L=lakeInfo(P.ghost.userData.d);if(L.n>=L.cap){(async()=>{await holoSay(`이 호수에는 벌써 ${L.n}마리가 살아요. 더 풀어 주면 너무 붐벼요!<br><small>호수를 더 넓혀야 해요 · 삽으로 옆을 파서 물을 넓혀 보세요 (물 칸 6개마다 1마리)</small>`,['알겠어요']);holoHide();})();return;}}
   S.items[t]--;const d={t,p:P.ghost.userData.d.toArray(),r:P.ghostR||0,vr:Math.floor(rnd()*4)};S.deco.push(d);addDecoMesh(d);
   burst(P.scene,P.ghost.position,0xffffff,6);if(ITEMS[t]&&ITEMS[t].cat==='animal')toast(`🐾 <b>${ITEMS[t].n}</b>을(를) 풀어 줬어요<br><small>이제 혼자 돌아다녀요</small>`,1800);save();qEv('place');refreshPlanetLv();if(!(S.items[t]>0))setGhost(null);renderPanel();}
-function setGhost(t){const P=PL;P.ghostAt=null;if(P.ghost){P.scene.remove(P.ghost);P.ghost=null;}P.ghostT=t;if(t){P.ghost=new THREE.Mesh(model(t,0),GHOST_OK);P.scene.add(P.ghost);}}
+/* 12-11: 꾸미기 물건 끌기 · 놓인 물건 옮기기 (P.mvD = 옮기는 중인 물건 · 원래 것은 잠깐 숨기고 유령 모형으로 자리 고름) */
+function decoGrab(x,y){const P=PL;if(curTab!=='planet'||pSub!=='deco'||VISIT||!P.scene||SHOVEL[P.tool])return false;
+  if(P.ghost){const s=toScreen(P.ghost.position,P.cam);if(s.ok&&Math.hypot(s.x-x,s.y-y)<80)return true;return !!rayAt(x,y,P.cam).intersectObject(P.ghost,false)[0];}
+  if(P.sel&&!P.sel.userData.deco.w&&P.sel.userData.deco.t!=='sewing'){const up=P.sel.position.clone().normalize(),s=toScreen(P.sel.position,P.cam),s2=toScreen(P.sel.position.clone().addScaledVector(up,modelR(P.sel.userData.deco.t)*2+1),P.cam),vx=s2.x-s.x,vy=s2.y-s.y,t=clamp(((x-s.x)*vx+(y-s.y)*vy)/((vx*vx+vy*vy)||1),0,1),hit=(s.ok&&Math.hypot(s.x+vx*t-x,s.y+vy*t-y)<60)||!!rayAt(x,y,P.cam).intersectObject(P.sel,true)[0];if(hit){moveDecoStart();return !!P.ghost;}}return false;}
+function decoDrag(x,y){const P=PL;if(!P.ghost)return;const gh=rayAt(x,y,P.cam).intersectObject(P.ground,false)[0];if(gh)P.ghostAt=gh.point.clone().normalize();}
+function moveDecoStart(){const P=PL,m=P.sel;if(!m)return;const d=m.userData.deco;if(d.w||d.t==='sewing'){toast('이 물건은 옮길 수 없어요',1400);return;}
+  selectDeco(null);setGhost(d.t);P.mvD={m,d};m.userData.off=true;m.visible=false;P.ghostR=d.r||0;P.ghostAt=new THREE.Vector3(...d.p).normalize();renderPanel();}
+function moveDecoCancel(){const P=PL,M=P.mvD;if(!M)return;P.mvD=null;M.m.userData.off=false;M.m.visible=true;}
+function moveDecoDone(){const P=PL,M=P.mvD;if(!M||!P.ghost)return;if(!P.ghost.userData.ok){const gd=P.ghost.userData.d;toast(HAB[M.d.t]&&gd&&!habOk(gd,M.d.t)?habMsg(M.d.t):'여기에는 놓을 수 없어요<br><small>물 위나 다른 것과 너무 가까운 곳</small>',2200);return;}
+  const dir=P.ghost.userData.d.clone(),m=M.m,d=M.d;d.p=dir.toArray().map(x=>+x.toFixed(5));d.r=P.ghostR||0;placeOnSphere(m,dir,d.r,decoLift(d.t,dir));m.userData.dir=dir.clone();delete m.userData.cw;
+  P.mvD=null;m.userData.off=false;m.visible=true;setGhost(null);burst(P.scene,m.position,0xffffff,6);save();renderPanel();toast('📦 옮겼어요',1000);}
+function setGhost(t){const P=PL;if(P.mvD&&t!==P.mvD.d.t)moveDecoCancel();P.ghostAt=null;if(P.ghost){P.scene.remove(P.ghost);P.ghost=null;}P.ghostT=t;if(t){P.ghost=new THREE.Mesh(model(t,0),GHOST_OK);P.scene.add(P.ghost);}}
 function removeSel(){const m=PL.sel;if(!m)return;const d=m.userData.deco;S.deco.splice(S.deco.indexOf(d),1);PL.scene.remove(m);PL.decoM.splice(PL.decoM.indexOf(m),1);
   if(d.gn)fgnPush(d.t,d.gn);if(d.w){const g=d.t==='rock'?['Si',2]:['C',2];addEl(...g);floatText(`+${g[0]}×2`,m.position,PL.cam);}else S.items[d.t]=(S.items[d.t]||0)+1;PL.sel=null;burst(PL.scene,m.position,0xb8b0a0,8);save();refreshPlanetLv();renderPanel();}
 

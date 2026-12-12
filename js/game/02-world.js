@@ -130,6 +130,11 @@ function vnoise(x,y,z){const xi=Math.floor(x),yi=Math.floor(y),zi=Math.floor(z),
 const hgt0=d=>(vnoise(d.x*3+9,d.y*3,d.z*3)*.62+vnoise(d.x*6.5,d.y*6.5+4,d.z*6.5)*.28+vnoise(d.x*14,d.y*14,d.z*14+2)*.1-.44)*10;
 /* 삽으로 바꾼 땅: 편집 점마다 부드러운 언덕/구덩이(코사인 모양)를 더함 */
 const TR=4.2,TCOS=Math.cos(4.9/PR);let TERRA=[];
+/* 12-11 빠르게: 땅 바꾼 칸(TERRA)을 자리별 바구니에 나눠 둠 → 높이 물어볼 때 근처 칸만 봄 (예전엔 매번 전부 훑었음) */
+let TV=0,TIDX=null;const TG=.046,TEMPTY=[];const tKey=(x,y,z)=>((Math.floor(x/TG)+40)*96+(Math.floor(y/TG)+40))*96+(Math.floor(z/TG)+40);
+function tNear(d){if(TERRA.length<12)return TERRA;if(!TIDX||TIDX.a!==TERRA||TIDX.v!==TV||TIDX.n!==TERRA.length){const m=new Map();for(const e of TERRA){const ix=Math.floor(e.d.x/TG),iy=Math.floor(e.d.y/TG),iz=Math.floor(e.d.z/TG);
+  for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)for(let c=-1;c<=1;c++){const k=((ix+a+40)*96+(iy+b+40))*96+(iz+c+40);let L=m.get(k);if(!L)m.set(k,L=[]);L.push(e);}}TIDX={a:TERRA,v:TV,n:TERRA.length,m};}
+  return TIDX.m.get(tKey(d.x,d.y,d.z))||TEMPTY;}
 /* 쌓기(p) = 동숲처럼 평평한 단(층) + 가파른 비탈 · 같은 높이 단끼리는 합쳐지고(최대값), 단 위에 또 쌓으면 한 층 더
    파기·메우기 = 예전처럼 둥근 구덩이(합) · 예전 저장의 양수 언덕은 단으로 바뀜 */
 /* ── 격자: 정육면체를 부풀린 모양(각 면을 같은 각도로 나눔) · 작은 칸 GC=2(물건·타일) · 큰 칸 2×2=4(땅 꾸미기) ── */
@@ -142,7 +147,7 @@ const cellKey=c=>c.f+':'+c.i+':'+c.j+':'+c.k;
 function cellFrame(c){const d=cellDir(c),F=GF[c.f],t=F.u.clone().projectOnPlane(d).normalize(),b=F.v.clone().projectOnPlane(d).normalize(),s2=GCA*c.k;
   const hu=cellUV(c.f,(c.i+1)*s2,(c.j+.5)*s2).angleTo(cellUV(c.f,c.i*s2,(c.j+.5)*s2))*PR/2,hv=cellUV(c.f,(c.i+.5)*s2,(c.j+1)*s2).angleTo(cellUV(c.f,(c.i+.5)*s2,c.j*s2))*PR/2;return {d,t,b,hu,hv};}
 const snapCell=(d,k=1)=>cellDir(cellOf(d,k));
-function loadTerra(){TERRA=(S.terra||[]).map(q=>{const e={d:new THREE.Vector3(q[0],q[1],q[2]).normalize(),h:q[3],p:q[4]==null?(q[3]>0?1:0):q[4]};if(q.length>5){e.c={f:q[5],i:q[6],j:q[7],k:2};Object.assign(e,cellFrame(e.c));if(q[8]!=null){e.rd=q[8];e.lo=q[9];}}return e;});}
+function loadTerra(){TV++;TERRA=(S.terra||[]).map(q=>{const e={d:new THREE.Vector3(q[0],q[1],q[2]).normalize(),h:q[3],p:q[4]==null?(q[3]>0?1:0):q[4]};if(q.length>5){e.c={f:q[5],i:q[6],j:q[7],k:2};Object.assign(e,cellFrame(e.c));if(q[8]!=null){e.rd=q[8];e.lo=q[9];}}return e;});}
 /* 칸 안 좌표: du·dv (단위 거리) */
 const cellUVd=(e,d)=>{const k=1/Math.max(.2,d.dot(e.d));return [d.dot(e.t)*PR*k,d.dot(e.b)*PR*k];};
 const T_LV=1.5,PLAT=(a)=>a<.6?1:a<.88?.5+.5*Math.cos(Math.PI*(a-.6)/.28):0;
@@ -152,8 +157,8 @@ const sqDig=(au,av,hu,hv)=>{const f=(a,h)=>{const w=.7,x=a-(h-w);return x<=0?1:x
 function entV(e,d,a){if(!e.c)return e.p?e.h*PLAT(a):e.h*(.5+.5*Math.cos(Math.PI*a));const [du,dv]=cellUVd(e,d),au=Math.abs(du),av=Math.abs(dv);
   if(e.rd!=null){/* 비탈길: rd 0..3 = +t,-t,+b,-b 쪽이 높은 쪽 */const al=e.rd<2?du*(e.rd?-1:1):dv*(e.rd===3?-1:1),hl=e.rd<2?e.hu:e.hv,s2=clamp((al+hl)/(2*hl),0,1),side=e.rd<2?Math.max(av-e.hv,0):Math.max(au-e.hu,0),lim=e.rd<2?au:av;if(lim>hl+.6)return 0;const k=side<=0?1:side<SQW?.5+.5*Math.cos(Math.PI*side/SQW):0;return (e.lo+(e.h-e.lo)*s2)*k;}
   return e.p?e.h*sqPile(au,av,e.hu,e.hv):e.h*sqDig(au,av,e.hu,e.hv);}
-function pileH(d){let m=0;for(let i=0;i<TERRA.length;i++){const e=TERRA[i];if(!e.p)continue;const c=e.d.x*d.x+e.d.y*d.y+e.d.z*d.z;if(c>TCOS){const v=entV(e,d,Math.acos(Math.min(1,c))*PR/TR);if(v>m)m=v;}}return m;}
-function terraOff(d){let o=0,m=0;for(let i=0;i<TERRA.length;i++){const e=TERRA[i],c=e.d.x*d.x+e.d.y*d.y+e.d.z*d.z;if(c>TCOS){const v=entV(e,d,Math.acos(Math.min(1,c))*PR/TR);if(e.p){if(v>m)m=v;}else o+=v;}}return o+m;}
+function pileH(d){let m=0;const TA=tNear(d);for(let i=0;i<TA.length;i++){const e=TA[i];if(!e.p)continue;const c=e.d.x*d.x+e.d.y*d.y+e.d.z*d.z;if(c>TCOS){const v=entV(e,d,Math.acos(Math.min(1,c))*PR/TR);if(v>m)m=v;}}return m;}
+function terraOff(d){let o=0,m=0;const TA=tNear(d);for(let i=0;i<TA.length;i++){const e=TA[i],c=e.d.x*d.x+e.d.y*d.y+e.d.z*d.z;if(c>TCOS){const v=entV(e,d,Math.acos(Math.min(1,c))*PR/TR);if(e.p){if(v>m)m=v;}else o+=v;}}return o+m;}
 /* 다리: 물 위를 건너는 나무다리 · 칸 가운데, 축(ax 0=t,1=b) 방향으로 길이 9 */
 const BR_L=4.6,BR_W=1.4,BR_COST=4;let BRS=[];
 function loadBridges(){BRS=(S.bridges||[]).map(q=>{const c={f:q[0],i:q[1],j:q[2],k:2},F=cellFrame(c);return Object.assign(F,{c,ax:q[3],off:q[4]||0,hl:q[5]||BR_L});});}
@@ -213,24 +218,38 @@ function planetGeo(){loadTerra();loadBridges();const G=new THREE.IcosahedronGeom
   const n=G.attributes.normal,acc=new Map();for(let i=0;i<p.count;i++){const a=acc.get(keys[i])||[0,0,0];a[0]+=n.getX(i);a[1]+=n.getY(i);a[2]+=n.getZ(i);acc.set(keys[i],a);}
   for(let i=0;i<p.count;i++){const a=acc.get(keys[i]),l=Math.hypot(a[0],a[1],a[2])||1;n.setXYZ(i,a[0]/l,a[1]/l,a[2]/l);}
   G.userData.h=hs;G.userData.k=keys;G.userData.u=U;return G;}
-function paintPlanet(G){const hs=G.userData.h,n=hs.length,c=new Float32Array(n*3),gr=clamp(.5+(planetLv()-1)/8,0,1),stg=pStage();
+/* 12-11: 행성 꼭짓점도 자리별 바구니에 나눠 둠 → 바꾼 자리 둘레 꼭짓점만 빨리 찾음 */
+const VG=.09;function vertsNear(G,at,cs){let B=G.userData.vb;const U=G.userData.u,n=U.length/3;if(!B){B=new Map();const tmp=new Map();for(let i=0;i<n;i++){const k=((Math.floor(U[i*3]/VG)+20)*48+(Math.floor(U[i*3+1]/VG)+20))*48+(Math.floor(U[i*3+2]/VG)+20);let L=tmp.get(k);if(!L)tmp.set(k,L=[]);L.push(i);}tmp.forEach((L,k)=>B.set(k,Int32Array.from(L)));G.userData.vb=B;}
+  const out=[],ix=Math.floor(at.x/VG),iy=Math.floor(at.y/VG),iz=Math.floor(at.z/VG);for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)for(let c=-1;c<=1;c++){const L=B.get(((ix+a+20)*48+(iy+b+20))*48+(iz+c+20));if(!L)continue;for(let q=0;q<L.length;q++){const i=L[q];if(U[i*3]*at.x+U[i*3+1]*at.y+U[i*3+2]*at.z>cs)out.push(i);}}return out;}
+function paintPlanet(G,at){const hs=G.userData.h,n=hs.length,gr=clamp(.5+(planetLv()-1)/8,0,1),stg=pStage();
+  /* 12-11: at(바꾼 자리)을 주면 그 둘레 꼭짓점만 다시 칠함 · 없으면 행성 전체 */
+  const loc=!!(at&&G.attributes.color&&G.userData.pst===stg),c=loc?G.attributes.color.array:new Float32Array(n*3);let IDX=null;
+  if(loc)IDX=vertsNear(G,at,Math.cos((TR+PATH_R+3)/PR));
+  G.userData.pst=stg;const NI=loc?IDX.length:n;
+  const done=()=>{paintPaths(G,c,IDX);if(loc)G.attributes.color.needsUpdate=true;else G.setAttribute('color',new THREE.BufferAttribute(c,3));};
   if(stg===0){/* 달 같은 맨땅: 회색 표토 · 낮은 곳은 어두운 평원 · 크레이터 */
-    const p=G.attributes.position,v=new THREE.Vector3(),ks=G.userData.k;for(let i=0;i<n;i++){v.fromBufferAttribute(p,i).normalize();const h=hs[i],cr=cratAt(v),nz=hash(i*7%9973,3,S.seed)*.05;
+    const p=G.attributes.position,v=new THREE.Vector3(),ks=G.userData.k;for(let q=0;q<NI;q++){const i=loc?IDX[q]:q;v.fromBufferAttribute(p,i).normalize();const h=hs[i],cr=cratAt(v),nz=hash(i*7%9973,3,S.seed)*.05;
       let g=h<0?.36:h<2?.5+h*.03:h<4.5?.58:.64;g+=cr<0?cr*.09:cr*.1;g+=nz-.025;const warm=.012;c[i*3]=g+warm;c[i*3+1]=g;c[i*3+2]=g-warm;}
-    paintPaths(G,c);G.setAttribute('color',new THREE.BufferAttribute(c,3));return;}
+    done();return;}
   const wet=stg===1;
   const GP=GROUND_PAL[seasonNow()]||GROUND_PAL.summer,sc=planetSoil().c,soil=col3(sc),soilD=col3(shade(sc,-18)),barren=soil,green=wet?soil:col3(GP[0]),dry=soilD,lush=wet?soilD:col3(GP[1]);
   const ks=G.userData.k,hk=s=>{let h=0;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);return (h>>>0)/4294967296;};
   const U=G.userData.u,NR=G.attributes.normal,cliff=col3(shade(sc,-28)).map((x,j)=>lerp(x,col3('#7a5638')[j],.55)),cliffL=col3(shade(sc,-6)).map((x,j)=>lerp(x,col3('#a07a52')[j],.55)),hasPile=TERRA.some(e=>e.p),vv=new THREE.Vector3();
-  for(let i=0;i<n;i++){let h=hs[i];const r=hk(ks[i]),q=r*.025;let col;
+  for(let q0=0;q0<NI;q0++){const i=loc?IDX[q0]:q0;let h=hs[i];const r=hk(ks[i]),q=r*.025;let col;
     /* 쌓은 단: 윗면은 풀(원래 땅색), 깎인 비탈은 흙벽 줄무늬 */
     if(hasPile&&h>.6){vv.set(U[i*3],U[i*3+1],U[i*3+2]);const ph=pileH(vv);if(ph>.05){const sl=NR.getX(i)*vv.x+NR.getY(i)*vv.y+NR.getZ(i)*vv.z;if(sl<.95){const band=Math.floor((h-hgt0(vv))/.5)%2;col=band?cliff:cliffL;c[i*3]=col[0]*(1-q);c[i*3+1]=col[1]*(1-q);c[i*3+2]=col[2]*(1-q);continue;}h=Math.min(h-ph,3.4);if(h<.7)h=.7;}}
     if(h<0)col=[.78,.7,.5];else if(h<.6)col=col3('#f0d898');else if(h<3.6){const w=clamp((h-.6)/3,0,1)*.6;col=[lerp(lerp(barren[0],green[0],gr),lerp(dry[0],lush[0],gr),w),lerp(lerp(barren[1],green[1],gr),lerp(dry[1],lush[1],gr),w),lerp(lerp(barren[2],green[2],gr),lerp(dry[2],lush[2],gr),w)];}
     else if(h<4.8)col=col3('#9a948c');else col=col3('#f4f6fa');
     c[i*3]=col[0]*(1-q+.03);c[i*3+1]=col[1]*(1-q+.03);c[i*3+2]=col[2]*(1-q+.03);}
-  paintPaths(G,c);G.setAttribute('color',new THREE.BufferAttribute(c,3));}
+  done();}
 /* 땅 높이를 위도·경도 그림으로 구워 둠 → 물 셰이더가 물가(얕은 곳)를 알아서 거품을 그림 */
-function heightTex(){const W=512,H=256,a=new Uint8Array(W*H*4),d=new THREE.Vector3();for(let y=0;y<H;y++){const la=((y+.5)/H-.5)*Math.PI;for(let x=0;x<W;x++){const lo=((x+.5)/W-.5)*Math.PI*2;
+function heightTex(tex,at){const W=512,H=256,d=new THREE.Vector3();
+  /* 12-11: 이미 있는 그림(tex)의 at 둘레만 다시 구움 */
+  if(tex&&at&&tex.image&&tex.image.width===W){const a=tex.image.data,r=(TR+2)/PR,la0=Math.asin(clamp(at.y,-1,1)),lo0=Math.atan2(at.z,at.x),y0=Math.max(0,Math.floor((la0-r)/Math.PI*H+H/2-1)),y1=Math.min(H-1,Math.ceil((la0+r)/Math.PI*H+H/2));
+    for(let y=y0;y<=y1;y++){const la=((y+.5)/H-.5)*Math.PI,cl=Math.cos(la),hw=cl<r*1.5?Math.PI:Math.min(Math.PI,r/cl*1.2),xc=(lo0/(Math.PI*2)+.5)*W-.5,xr=Math.ceil(hw/(Math.PI*2)*W)+1;
+      for(let xx=Math.floor(xc-xr);xx<=Math.ceil(xc+xr);xx++){const x=((xx%W)+W)%W,lo=((x+.5)/W-.5)*Math.PI*2;d.set(cl*Math.cos(lo),Math.sin(la),cl*Math.sin(lo));const v=clamp((hgt(d)+5)/12,0,1)*255,i=(y*W+x)*4;a[i]=a[i+1]=a[i+2]=v;}}
+    tex.needsUpdate=true;return tex;}
+  const a=new Uint8Array(W*H*4);for(let y=0;y<H;y++){const la=((y+.5)/H-.5)*Math.PI;for(let x=0;x<W;x++){const lo=((x+.5)/W-.5)*Math.PI*2;
   d.set(Math.cos(la)*Math.cos(lo),Math.sin(la),Math.cos(la)*Math.sin(lo));const v=clamp((hgt(d)+5)/12,0,1)*255,i=(y*W+x)*4;a[i]=a[i+1]=a[i+2]=v;a[i+3]=255;}}
   const t=new THREE.DataTexture(a,W,H);t.wrapS=THREE.RepeatWrapping;t.magFilter=t.minFilter=THREE.LinearFilter;t.generateMipmaps=false;t.needsUpdate=true;return t;}
 /* 물: 물결(꼭짓점 출렁임) + 깊이별 색 + 물가로 밀려오는 거품 줄 + 반짝이는 물비늘 (도트 칸 단위) */
@@ -287,7 +306,7 @@ function applyStage(announce){const P=PL,st=pStage(),prev=STG;STG=st;P.airless=s
   if(announce&&st>prev){holoSay(st===1?'우와! 행성에 <b>공기가 생기고 바다</b>가 차올랐어요. 이제 하늘도 파랗고 비도 와요!<br>…들리세요? 심장 소리가 조금 편안해졌어요.':'땅에 <b>풀과 나무</b>가 자라기 시작했어요. 이 별이 숨을 쉬기 시작했어요. 진짜 살아 있는 행성이 됐어요!',['좋아!']).then(holoHide);if(st===1)setTimeout(()=>comm('레오','뭐, 바다 생겼다고? …내 바다가 더 넓을걸.'),15000);}}
 /* ═════ 삽으로 땅 꾸미기 (4단계) ═════ */
 const T_STEP=.95,T_MAXE=900;
-function terraAdd(c,dh,pile,ramp){c=c.clone().normalize();const cl=cellOf(c,2),key=cellKey(cl),mk=o=>Object.assign(o,{c:cl},cellFrame(cl)),full=()=>{if(TERRA.length>=T_MAXE){toast('땅을 너무 많이 바꿨어요');return true;}return false;};
+function terraAdd(c,dh,pile,ramp){TV++;c=c.clone().normalize();const cl=cellOf(c,2),key=cellKey(cl),mk=o=>Object.assign(o,{c:cl},cellFrame(cl)),full=()=>{if(TERRA.length>=T_MAXE){toast('땅을 너무 많이 바꿨어요');return true;}return false;};
   if(ramp){const i=TERRA.findIndex(q=>q.rd!=null&&q.c&&cellKey(q.c)===key);if(i>=0)TERRA.splice(i,1);if(full())return false;TERRA.push(mk({h:ramp.hi,lo:ramp.lo,rd:ramp.rd,p:1}));}
   else if(pile){/* 지금 단 높이 + 한 층 */const tg=(Math.floor(pileH(cellDir(cl))/T_LV+.5)+1)*T_LV;let e=TERRA.find(q=>q.p&&q.rd==null&&q.c&&cellKey(q.c)===key);if(e)e.h=Math.max(e.h,tg);else{if(full())return false;TERRA.push(mk({h:tg,p:1}));}
     const ri=TERRA.findIndex(q=>q.rd!=null&&cellKey(q.c)===key);if(ri>=0)TERRA.splice(ri,1);}
@@ -296,38 +315,39 @@ function terraAdd(c,dh,pile,ramp){c=c.clone().normalize();const cl=cellOf(c,2),k
   S.terra=TERRA.filter(q=>Math.abs(q.h)>.01||q.rd!=null).map(q=>{const a=[+q.d.x.toFixed(5),+q.d.y.toFixed(5),+q.d.z.toFixed(5),+q.h.toFixed(2),q.p?1:0];if(q.c)a.push(q.c.f,q.c.i,q.c.j);if(q.rd!=null)a.push(q.rd,+q.lo.toFixed(2));return a;});save();terraMesh(c);return true;}
 function terraMesh(c){const P=PL,G=P.G,U=G.userData.u,p=G.attributes.position,n=G.attributes.normal,hs=G.userData.h,ks=G.userData.k,N=p.count;
   const cO=Math.cos((TR+4)/PR),cI=Math.cos((TR+1.5)/PR),mark=[];
-  for(let i=0;i<N;i++){const dt=U[i*3]*c.x+U[i*3+1]*c.y+U[i*3+2]*c.z;if(dt>cO)mark.push(i);}
+  for(const i of vertsNear(G,c,cO))mark.push(i);
   const v=new THREE.Vector3();for(const i of mark){v.set(U[i*3],U[i*3+1],U[i*3+2]);const h=hgt(v);hs[i]=h;const r=geoR(h);p.setXYZ(i,v.x*r,v.y*r,v.z*r);}
   const acc=new Map(),faces=new Set();for(const i of mark)faces.add(Math.floor(i/3));const a=new THREE.Vector3(),b=new THREE.Vector3(),cc=new THREE.Vector3();
   for(const fi of faces){a.fromBufferAttribute(p,fi*3);b.fromBufferAttribute(p,fi*3+1);cc.fromBufferAttribute(p,fi*3+2);const fn=new THREE.Vector3().crossVectors(cc.sub(b),a.sub(b)).normalize();
     for(let k=0;k<3;k++){const key=ks[fi*3+k],q=acc.get(key)||[0,0,0];q[0]+=fn.x;q[1]+=fn.y;q[2]+=fn.z;acc.set(key,q);}}
   for(const i of mark){const dt=U[i*3]*c.x+U[i*3+1]*c.y+U[i*3+2]*c.z;if(dt<cI)continue;const q=acc.get(ks[i]);if(!q)continue;const l=Math.hypot(q[0],q[1],q[2])||1;n.setXYZ(i,q[0]/l,q[1]/l,q[2]/l);}
-  p.needsUpdate=true;n.needsUpdate=true;G.computeBoundingSphere();
+  p.needsUpdate=true;n.needsUpdate=true;if(!G.boundingSphere)G.computeBoundingSphere();G.boundingSphere.radius=Math.max(G.boundingSphere.radius,PR+11);
   P.decoM.forEach(m=>{const d=m.userData.deco,dd=new THREE.Vector3(...d.p);if(dd.angleTo(c)*PR<TR+2)placeOnSphere(m,dd,d.r,-.15);});
   [P.ship,P.gate,P.labB].forEach(o=>{if(o&&o.userData.dir&&o.userData.dir.angleTo(c)*PR<TR+8){if(o===P.ship)updShip();}});
-  GRIDV++;clearTimeout(terraMesh.t);/* 무거운 다시 칠하기는 연속으로 팔 땐 미뤘다가 손을 멈추면 한 번만, 프레임을 나눠서 */terraMesh.t=setTimeout(()=>{if(PL!==P)return;paintPlanet(G);G.attributes.color.needsUpdate=true;requestAnimationFrame(()=>{if(PL!==P)return;const old=P.water.material.userData.tHU.value;P.water.material.userData.tHU.value=heightTex();old.dispose();requestAnimationFrame(()=>{if(PL===P){plantGrass();if((S.springs||[]).length)syncSprings();}});});},P.digBusy?650:300);}
+  GRIDV++;(P.gridDirty=P.gridDirty||[]).push(c.clone());(P.paintDirty=P.paintDirty||[]).push(c.clone());clearTimeout(terraMesh.t);/* 무거운 다시 칠하기는 연속으로 팔 땐 미뤘다가 손을 멈추면 한 번만, 프레임을 나눠서 · 12-11: 바꾼 칸 둘레만 */terraMesh.t=setTimeout(()=>{if(PL!==P)return;const L=P.paintDirty||[];P.paintDirty=[];const many=L.length>16;
+    if(many)paintPlanet(G);else L.forEach(q=>paintPlanet(G,q));G.attributes.color.needsUpdate=true;requestAnimationFrame(()=>{if(PL!==P)return;const tu=P.water.material.userData.tHU;if(many){const old=tu.value;tu.value=heightTex();old.dispose();}else L.forEach(q=>heightTex(tu.value,q));requestAnimationFrame(()=>{if(PL===P){plantGrass();if((S.springs||[]).length)syncSprings();}});});},P.digBusy?650:300);}
 const SHOVEL={pile:['⛰️','쌓기'],dig:['🕳️','파기'],fill:['🟫','메우기'],ramp:['🛤️','비탈길'],bridge:['🌉','다리'],path:['🟤','길 다지기'],spring:['💧','샘']};
 /* 삽으로 다진 흙길: 높이는 그대로, 땅 색만 다진 흙색 · S.paths에 점으로 저장 */
 const PATH_R=2.3,PATH_COS=Math.cos(PATH_R/110);let PATHV=null;
 function pathVecs(){if(!PATHV||PATHV.n!==(S.paths||[]).length||PATHV.S!==S)PATHV={n:(S.paths||[]).length,S,v:(S.paths||[]).map(q=>new THREE.Vector3(...q))};return PATHV.v;}
 function pathAmt(d){let a=0;for(const v of pathVecs()){const c=v.x*d.x+v.y*d.y+v.z*d.z;if(c>PATH_COS){const t=Math.acos(Math.min(1,c))*PR/PATH_R;a=Math.max(a,t<.7?1:1-(t-.7)/.3);}}return a;}
-function paintPaths(G,c){if(!(S.paths||[]).length)return;const U=G.userData.u,pc=(()=>{const x=col3(planetSoil().c),y=col3('#b8946a');return x.map((q,j)=>lerp(q,y[j],.55)*.92);})(),v=new THREE.Vector3();for(let i=0;i<U.length/3;i++){v.set(U[i*3],U[i*3+1],U[i*3+2]);if(G.userData.h[i]<.4)continue;const a=pathAmt(v);if(a>0){const n=hash(i%997,5,7)*.05;for(let j=0;j<3;j++)c[i*3+j]=lerp(c[i*3+j],pc[j]*(1-n),a);}}}
+function paintPaths(G,c,IDX){if(!(S.paths||[]).length)return;const U=G.userData.u,pc=(()=>{const x=col3(planetSoil().c),y=col3('#b8946a');return x.map((q,j)=>lerp(q,y[j],.55)*.92);})(),v=new THREE.Vector3(),NI=IDX?IDX.length:U.length/3;for(let q=0;q<NI;q++){const i=IDX?IDX[q]:q;v.set(U[i*3],U[i*3+1],U[i*3+2]);if(G.userData.h[i]<.4)continue;const a=pathAmt(v);if(a>0){const n=hash(i%997,5,7)*.05;for(let j=0;j<3;j++)c[i*3+j]=lerp(c[i*3+j],pc[j]*(1-n),a);}}}
 const dirtK=()=>planetSoil().k,dirtN=()=>(S.mat||{})[dirtK()]||0;
 function terraBlock(c){const P=PL;for(const o of [P.ship,P.gate,P.labB,...Object.values(P.bld||{})])if(o&&o.userData.dir&&o.userData.dir.angleTo(c)*PR<TR+5)return '건물 가까이는 바꿀 수 없어요';
   const m=P.decoM.find(m=>!m.userData.off&&new THREE.Vector3(...m.userData.deco.p).angleTo(c)*PR<modelR(m.userData.deco.t)+1.4);if(m)return `${(ITEMS[m.userData.deco.t]||{n:'물건'}).n}을(를) 먼저 치워 주세요`;return '';}
-async function shovelAt(c){const P=PL,mode=P.tool;if(!SHOVEL[mode]||P.digBusy)return;c=snapCell(c,mode==='path'?1:2);const h=hgt(c);
+async function shovelAt(c,near){const P=PL,mode=P.tool;/* near=1: 스페이스바(앞 칸) → 걸어가지 않고 그 자리에서 */if(!SHOVEL[mode]||P.digBusy)return;c=snapCell(c,mode==='path'?1:2);const h=hgt(c);
   if(mode==='pile'&&dirtN()<1){toast(`🟫 흙더미가 없어요<br><small>⛏ 파기로 땅을 파면 ${planetSoil().n} 흙더미가 나와요</small>`,2400);return;}
   if(mode==='pile'&&pileH(c)>=T_LV*5-.1){toast('더 높이 쌓을 수 없어요 (5층까지)');return;}if(mode==='dig'&&h<-3.6){toast('더 깊이 팔 수 없어요');return;}
   let need=0;if(mode==='fill'){if(h>=.9){toast('여기는 이미 땅이에요<br><small>물이나 구덩이를 눌러 메워요</small>');return;}need=Math.max(1,Math.ceil((1-h)/1.4));if(dirtN()<need){toast(`🟫 흙더미 ${need}개가 필요해요 (지금 ${dirtN()}개)`,2200);return;}}
   const bl=mode==='path'||mode==='bridge'?null:terraBlock(c);if(bl){toast(bl);return;}if(mode==='path'&&hgt(c)<.4){toast('물 위에는 길을 만들 수 없어요');return;}
   P.digBusy=1;P.digMark=c.clone();
-  if(c.angleTo(P.pos)*PR>3.6){const back=P.pos.clone().sub(c).projectOnPlane(c).normalize(),ax=new THREE.Vector3().crossVectors(c,back).normalize();let goal=c.clone().applyAxisAngle(ax,2.6/PR).normalize();if(!landAt(goal))goal=c.clone();P.target=goal;
+  if(!near&&c.angleTo(P.pos)*PR>3.6){const back=P.pos.clone().sub(c).projectOnPlane(c).normalize(),ax=new THREE.Vector3().crossVectors(c,back).normalize();let goal=c.clone().applyAxisAngle(ax,2.6/PR).normalize();if(!landAt(goal))goal=c.clone();P.target=goal;
     await until(()=>!P.target||c.angleTo(P.pos)*PR<3.4,2500);if(P.target&&c.angleTo(P.pos)*PR<5.2)P.target=null;if(c.angleTo(P.pos)*PR>5.2){P.target=null;P.digBusy=0;P.digMark=null;return;}}
   faceTo(c.clone().sub(P.pos));const me=P.me;me.swing=1;me.swingT=.32;await wait(90);if(curTab!=='planet'){P.digBusy=0;return;}
   const at=c.clone().multiplyScalar(surfR(c)+.2),sc=planetSoil().c;let dh=0;
-  if(mode==='path'){S.paths=S.paths||[];const i=S.paths.findIndex(q=>new THREE.Vector3(...q).angleTo(c)*PR<PATH_R*.8);if(i>=0)S.paths.splice(i,1);else S.paths.push(c.toArray().map(x=>+x.toFixed(5)));save();paintPlanet(P.G);plantGrass();dust(at,c,new THREE.Color(shade(sc,-20)).getHex(),5);JUICE.stop=.04;floatText(i>=0?'길 지움':'🟤 꾹꾹',at,P.cam,'#ffe7a8');qEv('terra');renderPanel();await wait(110);P.digBusy=0;P.digMark=null;return;}
+  if(mode==='path'){S.paths=S.paths||[];const i=S.paths.findIndex(q=>new THREE.Vector3(...q).angleTo(c)*PR<PATH_R*.8);if(i>=0)S.paths.splice(i,1);else S.paths.push(c.toArray().map(x=>+x.toFixed(5)));save();paintPlanet(P.G,c);clearTimeout(shovelAt.gt);shovelAt.gt=setTimeout(()=>{if(PL===P)plantGrass();},400);dust(at,c,new THREE.Color(shade(sc,-20)).getHex(),5);JUICE.stop=.04;floatText(i>=0?'길 지움':'🟤 꾹꾹',at,P.cam,'#ffe7a8');qEv('terra');renderPanel();await wait(110);P.digBusy=0;P.digMark=null;return;}
   if(mode==='ramp'){const cl=cellOf(c,2),cd=cellDir(cl),key=cellKey(cl),ex=TERRA.findIndex(q=>q.rd!=null&&q.c&&cellKey(q.c)===key);
-    if(ex>=0){TERRA.splice(ex,1);terraAdd(cd,0,false);addMat(dirtK(),1);floatText('비탈길 치움 +🟫 1',at,P.cam,'#ffe7a8');}
+    if(ex>=0){TERRA.splice(ex,1);TV++;terraAdd(cd,0,false);addMat(dirtK(),1);floatText('비탈길 치움 +🟫 1',at,P.cam,'#ffe7a8');}
     else{const lo=pileH(cd),want=c.clone().sub(P.pos);let best=null;[[1,0,0],[-1,0,1],[0,1,2],[0,-1,3]].forEach(([di,dj,rd])=>{const n={f:cl.f,i:cl.i+di,j:cl.j+dj,k:2},nd=cellDir(n),hi=pileH(nd);if(hi-lo<T_LV-.1)return;const sc2=nd.clone().sub(cd).normalize().dot(want.clone().normalize());if(!best||sc2>best.sc)best={rd,hi:Math.min(hi,lo+T_LV),sc:sc2};});
       if(!best){toast('🛤️ 언덕 바로 옆 칸을 눌러 주세요<br><small>한 층 높은 칸 쪽으로 비탈길이 생겨요</small>',2400);P.digBusy=0;P.digMark=null;return;}
       if(dirtN()<1){toast('🟫 흙더미 1개가 필요해요',2000);P.digBusy=0;P.digMark=null;return;}
@@ -357,9 +377,14 @@ async function shovelAt(c){const P=PL,mode=P.tool;if(!SHOVEL[mode]||P.digBusy)re
   if(mode==='dig'){addMat(dirtK(),1);floatText(`+🟫 ${planetSoil().n}`,at,P.cam,'#ffe7a8');}else{S.mat[dirtK()]-=mode==='fill'?need:1;save();floatText(`-🟫 ${mode==='fill'?need:1}`,at,P.cam,'#ffd0b0');}
   if(!landAt(P.pos)){const away=P.pos.clone().sub(c).projectOnPlane(P.pos).normalize();for(let k=1;k<30;k++){const ax=new THREE.Vector3().crossVectors(P.pos,away).normalize(),np=P.pos.clone().applyAxisAngle(ax,k*.5/PR).normalize();if(landAt(np)){P.pos.copy(np);break;}}}
   qEv('terra');renderPanel();await wait(120);P.digBusy=0;P.digMark=null;}
+/* 12-11 스페이스바: 캐릭터가 보는 쪽 바로 앞 칸 (도구 칸 크기에 맞춰 이웃 칸 중 정면에 가장 가까운 칸) */
+function frontCell(){const P=PL,k=P.tool==='path'?1:2,cl=cellOf(P.pos,k),c0=cellDir(cl),f=P.fwd.clone().projectOnPlane(P.pos).normalize();let best=null,bs=-2;
+  for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){const d=cellDir(cellOf(cellDir({f:cl.f,i:cl.i+a,j:cl.j+b,k}),k)),sc=d.clone().sub(c0).projectOnPlane(P.pos).normalize().dot(f);if(sc>bs){bs=sc;best=d;}}
+  return best||P.pos.clone().addScaledVector(f,(k*GC)/PR).normalize();}
+function spaceShovel(){const P=PL;if(!SHOVEL[P.tool]){if(P.ghost)placeGhost();return;}if(P.digBusy)return;P.target=null;shovelAt(frontCell(),1);}
 function waterTip(){toast('💧 바다보다 깊게 파려면 가방에 <b>물(H₂O)</b>이 있어야 해요<br><small>실험실 작업책상에서 H 2개 + O 1개로 만들어요</small>',2800);}
 /* 꾸미기 중에는 손에 삽 */
-function syncShovel(){const c=PL.me;if(!c)return;const want=curTab==='planet'&&pSub==='deco';if(want&&!c.shovelM){if(c.toolM&&c.tmpTool){c.armR.remove(c.toolM);c.toolM=null;c.tmpTool=0;}const t=vmesh(model('shovel').clone());t.position.set(0,-.78,.08);t.rotation.x=Math.PI/2;t.scale.setScalar(.85);c.armR.add(t);c.shovelM=t;c.toolM=t;}
+function syncShovel(){const c=PL.me;if(!c)return;const want=curTab==='planet'&&pSub==='deco';if(!want&&PL.mvD){setGhost(null);}if(want&&PL.G&&!PL.G.userData.vb)vertsNear(PL.G,PL.pos,1);if(want&&!c.shovelM){if(c.toolM&&c.tmpTool){c.armR.remove(c.toolM);c.toolM=null;c.tmpTool=0;}const t=vmesh(model('shovel').clone());t.position.set(0,-.78,.08);t.rotation.x=Math.PI/2;t.scale.setScalar(.85);c.armR.add(t);c.shovelM=t;c.toolM=t;}
   else if(!want&&c.shovelM){c.armR.remove(c.shovelM);if(c.toolM===c.shovelM)c.toolM=null;c.shovelM=null;}}
 function placeOnSphere(obj,dir,rot,lift=0){const up=dir.clone().normalize();obj.position.copy(up).multiplyScalar(surfR(up)+lift);obj.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),up);if(rot)obj.rotateY(rot);}
 function addDecoMesh(d){if(isFl(d.t)&&!d.w)flowerGene(d);const m=objMesh(d.t,(d.vr||0)+seasonVar(d.t));const _dp=new THREE.Vector3(...d.p).normalize();placeOnSphere(m,_dp,d.r,decoLift(d.t,_dp));if(d.t==='whale'){const tl=vmesh(model('whaleTail'));tl.position.set(0,-1.6,-4.3);m.add(tl);const sp=vmesh(model('spout'),false);sp.position.set(0,.25,2.2);sp.userData.k=1.7;sp.scale.setScalar(.001);m.add(sp);m.userData.tail=tl;m.userData.spout=sp;}m.userData.deco=d;PL.scene.add(m);PL.decoM.push(m);
@@ -389,7 +414,12 @@ let joy=null;const keys={};const climbTip={t:0};
 /* 걷기·달리기: 달리기 버튼을 켜면 늘 달리고, 끄면 늘 걸음 */
 const RUNK=1.75,isRun=()=>!!(S&&S.cfg&&S.cfg.run),mvK=()=>(isRun()?RUNK:1)*(typeof buffOn==='function'&&buffOn('spd')?1.2:1),legK=()=>isRun()?1.45:1;
 function updRunB(){const b=$('#runB');if(!b)return;const r=isRun();b.classList.toggle('on',r);b.innerHTML=r?'🏃<small>달리기</small>':'🚶<small>걷기</small>';}
-addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=1;});addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=0;});
+/* 12-11: 글자 칸에 입력하는 중엔 캐릭터가 안 움직이게 · 창을 벗어나면 눌린 키를 모두 뗌(계속 걸어가는 문제) */
+const typingIn=e=>{const t=e&&e.target;return !!(t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)));};
+addEventListener('keydown',e=>{if(typingIn(e))return;keys[e.key.toLowerCase()]=1;});addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=0;});
+addEventListener('blur',()=>{for(const k in keys)keys[k]=0;});
+/* 마우스로 누른 버튼에 초점이 남으면 스페이스바가 그 버튼을 또 눌러요 → 마우스 클릭 뒤엔 초점을 뺌 */
+document.addEventListener('click',e=>{if(e.detail>0){const b=e.target.closest&&e.target.closest('button');if(b&&b===document.activeElement)b.blur();}},true);
 /* 화면 기준 방향: 지금 카메라의 오른쪽·위쪽을 땅에 눕힌 것 → 조이스틱을 민 방향 그대로 걸어감 */
 function camAxes(cam,up){cam.updateMatrixWorld();const r=new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld,0).projectOnPlane(up).normalize(),f=new THREE.Vector3().crossVectors(up,r).normalize();return {r,f};}
 function inputVec(){if(EXITING)return {x:0,y:0};let x=0,y=0;if(keys.w||keys.arrowup)y+=1;if(keys.s||keys.arrowdown)y-=1;if(keys.a||keys.arrowleft)x-=1;if(keys.d||keys.arrowright)x+=1;if(joy&&joy.on){x+=joy.x;y+=joy.y;}const l=Math.hypot(x,y);return l>1?{x:x/l,y:y/l}:{x,y};}
@@ -417,9 +447,14 @@ function gridLines(P,k){const pts=[],R=GRID_R/PR,s2=GCA*k,me=P.pos,step=.6/PR,li
     for(const axis of [0,1]){const C0=axis?V0:U0,O0=axis?U0:V0;for(let m=Math.ceil((C0-R*1.3)/s2);m*s2<=C0+R*1.3;m++){const C=m*s2;if(Math.abs(C)>Q+1e-6)continue;let prev=null;
       for(let o=O0-R*1.3;o<=O0+R*1.3;o+=step){const oo=clamp(o,-Q,Q);const d=axis?cellUV(f,oo,C):cellUV(f,C,oo);const ok=d.angleTo(me)<R;if(ok&&prev){pts.push(prev,lift(d));}prev=ok?lift(d):null;if(oo!==o)prev=null;}}}});
   return pts;}
-function gridMesh(P){const want=curTab==='planet'&&pSub==='deco'&&!VISIT&&STG>=0,k=SHOVEL[P.tool]&&P.tool!=='path'?2:1,ck=want?cellKey(cellOf(P.pos,1))+'|'+k+'|'+GRIDV:'';
-  if(P.gridK===ck)return;P.gridK=ck;if(P.grid){P.scene.remove(P.grid);P.grid.traverse(o=>o.geometry&&o.geometry.dispose());P.grid=null;}if(!want)return;
-  const g=new THREE.Group(),mk=(pts,col,op)=>{if(!pts.length)return;const G=new THREE.BufferGeometry().setFromPoints(pts),m=new THREE.LineSegments(G,new THREE.LineBasicMaterial({color:col,transparent:true,opacity:op,depthWrite:false}));m.renderOrder=3;m.frustumCulled=false;g.add(m);};
+function gridMesh(P){const want=curTab==='planet'&&pSub==='deco'&&!VISIT&&STG>=0,k=SHOVEL[P.tool]&&P.tool!=='path'?2:1,ck0=want?cellKey(cellOf(P.pos,1))+'|'+k:'',ck=ck0+'|'+GRIDV;
+  if(P.gridK===ck)return;
+  /* 12-11: 같은 자리에서 땅만 바뀌었으면 바뀐 칸 둘레 선만 높이를 다시 맞춤 */
+  if(want&&P.grid&&P.gridK0===ck0&&(P.gridDirty||[]).length){const cs=Math.cos((TR+2.5)/PR),D=P.gridDirty;P.gridDirty=[];const u=new THREE.Vector3();
+    P.grid.children.forEach(m=>{const pa=m.geometry.attributes.position,U=m.userData.u;let ch=0;for(let i=0;i<pa.count;i++){const x=U[i*3],y=U[i*3+1],z=U[i*3+2];if(!D.some(q=>q.x*x+q.y*y+q.z*z>cs))continue;u.set(x,y,z);const r=surfR(u)+.1;pa.setXYZ(i,x*r,y*r,z*r);ch=1;}if(ch)pa.needsUpdate=true;});
+    P.gridK=ck;return;}
+  P.gridK=ck;P.gridK0=ck0;P.gridDirty=[];if(P.grid){P.scene.remove(P.grid);P.grid.traverse(o=>o.geometry&&o.geometry.dispose());P.grid=null;}if(!want)return;
+  const g=new THREE.Group(),mk=(pts,col,op)=>{if(!pts.length)return;const G=new THREE.BufferGeometry().setFromPoints(pts),m=new THREE.LineSegments(G,new THREE.LineBasicMaterial({color:col,transparent:true,opacity:op,depthWrite:false}));m.userData.u=new Float32Array(pts.length*3);pts.forEach((v,i)=>{const l=v.length()||1;m.userData.u[i*3]=v.x/l;m.userData.u[i*3+1]=v.y/l;m.userData.u[i*3+2]=v.z/l;});m.renderOrder=3;m.frustumCulled=false;g.add(m);};
   if(k===1)mk(gridLines(P,1),0xffffff,.32);mk(gridLines(P,2),k===2?0xffffff:0xfff4c0,k===2?.55:.5);P.grid=g;P.scene.add(g);}
 /* 좁은 물 폴짝: 걸을 때 폭 2.5 · 달릴 때 폭 5까지 · 착지할 땅이 한 층 넘게 높거나, 두 층 아래면 안 뜀 */
 const JUMP_W=2.5,JUMP_R=5;
@@ -512,7 +547,7 @@ function stepJuice(dt){for(let i=JUICE.fx.length-1;i>=0;i--){const f=JUICE.fx[i]
     if(f.k==='chip'){f.v.addScaledVector(f.up,-22*dt);f.m.position.addScaledVector(f.v,dt);f.m.rotation.x+=dt*10;f.m.rotation.z+=dt*7;const g=f.m.position.clone().normalize(),r=surfR(g)+.1;if(f.m.position.length()<r){f.m.position.copy(g).multiplyScalar(r);f.v.multiplyScalar(-.3);}}
     else if(f.k==='dust'){f.m.position.addScaledVector(f.v,dt);f.v.multiplyScalar(1-dt*2.5);f.m.scale.setScalar(1+k*2.2);f.m.material.opacity=.7*(1-k);}
     else if(f.k==='spark'){f.m.scale.setScalar(1+k*2.5);f.m.material.opacity=1-k;f.m.lookAt(PL.cam.position);}
-    if(f.t>=f.life){PL.scene.remove(f.m);f.m.material.dispose();if(f.k!=='chip')f.m.geometry.dispose();JUICE.fx.splice(i,1);}}
+    if(f.t>=f.life){PL.scene.remove(f.m);/* 12-11: 재질은 버리지 않음 → 셰이더를 다시 만들지 않아 끊김 없음 */if(f.k!=='chip')f.m.geometry.dispose();JUICE.fx.splice(i,1);}}
   /* 맞은 물건 찌그러짐(스프링) · 쿨타임 중엔 작아짐 */const now=Date.now();
   PL.decoM.forEach(m=>{const d=m.userData.deco;if(!d.w||!(d.t==='rock'||d.t==='tree'||d.t==='pine'))return;const base=d.cd>now?.62:1;m.userData.bs=lerp(m.userData.bs==null?base:m.userData.bs,base,Math.min(1,dt*4));
     let sq=m.userData.sq||0;if(sq>0){sq=Math.max(0,sq-dt*5);m.userData.sq=sq;}const w=Math.sin(sq*Math.PI*2.5)*sq;m.scale.set(m.userData.bs*(1+w*.18),m.userData.bs*(1-w*.22),m.userData.bs*(1+w*.18));});}
@@ -576,17 +611,22 @@ async function doAct(a){const P=PL,tg=ACT.cur;if(ACT.busy&&a!=='fish')return;
   if(a==='dive'){ACT.busy=1;cine(true);await fadeTo(1,false,450);const msg=$('#loadUI');msg.hidden=false;$('#loadW').hidden=true;$('#loadT').textContent='🤿 바닷속을 살펴보는 중…';$('#loadI').style.width='0%';
     for(let i=0;i<=20;i++){$('#loadI').style.width=(i*5)+'%';await wait(60);}msg.hidden=true;const L=planetSea().filter(q=>q.c!=='fish'),g=L[Math.floor(rnd()*L.length)];await fadeTo(0,false,450);cine(false);ACT.busy=0;gotSea(g);ACT.k='';return;}}
 const DROP_COL={bud:0x8ad860,sap:0xe8a030,cicada:0xc8a060,leafG:0x4ab84a,acorn:0x8a5a2a,pinecone:0x7a5030,icicle:0xcfefff,twig:0x8a6a4a,gravel:0x9a948a,coal:0x2a2830,clay:0xb07a5a,flint:0x5a5a66,fossil:0xf0e6cc,meteor:0x5a4a6a,relic:0xd8a050,arcShard:0xbfe8ff,snowflake:0xe8f6ff,petal:0xffb0c8,shell:0xf4e0c8,maple:0xe0602a,gem_amethyst:0xb07ae0,gem_ruby:0xff4a5a,gem_sapphire:0x4a7aff,gem_emerald:0x3ad07a,stone:0x8a8680,log:0x8a5a2a,quartz:0xe8f0ff,ironore:0x8a5040,copper:0xe07a3a,lime:0xf0ece0,salt:0xf8f0f0,gold:0xffd84a,graphite:0x2a2a30,sulfur:0xf0e040,bauxite:0xb0603a,fluor:0xb07ae0};
+/* 12-11: 떨어진 물건 자리 고르기 · 물(바다·강)·건물·물건 위, 너무 높거나 낮은 단 위는 피하고 캐릭터가 걸어가 주울 수 있는 땅으로 */
+function dropSpot(from,dist){const P=PL,f=from.clone().normalize(),myH=TERRA.length?pileH(P.pos):0,ok=d=>landAt(d)&&!hitDeco(d)&&(!TERRA.length||Math.abs(pileH(d)-myH)<.6);
+  const side=new THREE.Vector3().crossVectors(f,new THREE.Vector3(0,1,0)).normalize();if(side.lengthSq()<.1)side.set(1,0,0);
+  const at=(ang,r)=>{const s2=side.clone().applyAxisAngle(f,ang);return f.clone().applyAxisAngle(new THREE.Vector3().crossVectors(f,s2).normalize(),r/PR).normalize();};
+  const a0=rnd()*6.28;for(let n=0;n<28;n++){const r=dist+.6+rnd()*.8+(n>=12?(n-11)*.35:0),d=at(a0+n*2.4,r);if(ok(d))return d;}
+  /* 마땅한 곳이 없으면 캐릭터 쪽으로 */const tw=P.pos.clone();for(let k=1;k<=8;k++){const d=f.clone().lerp(tw,k/8).normalize();if(ok(d))return d;}return P.pos.clone();}
 function dropItem(g,from,dist){const P=PL;if(g.book){return dropScroll(g,from,dist);}const geo=g.k==='log'?new THREE.CylinderGeometry(.22,.22,.9,8).rotateZ(Math.PI/2):g.k==='stone'?new THREE.DodecahedronGeometry(.32):new THREE.OctahedronGeometry(.3);
   const m=new THREE.Mesh(geo,toonMat({color:DROP_COL[g.k]||0xffffff}));m.castShadow=true;P.scene.add(m);
-  const ang=rnd()*6.28,side=new THREE.Vector3().crossVectors(from,new THREE.Vector3(0,1,0)).normalize();if(side.lengthSq()<.1)side.set(1,0,0);side.applyAxisAngle(from,ang);
-  const to=from.clone().applyAxisAngle(new THREE.Vector3().crossVectors(from,side).normalize(),(dist+.6+rnd()*.8)/PR).normalize();
+  const to=dropSpot(from,dist);
   P.drops=P.drops||[];P.drops.push({m,g,from:from.clone(),to,t:0});
   if(!S.tut||!S.tut.drop){S.tut=S.tut||{};if(!ACT.tipOn){ACT.tipOn=1;$('#holo').classList.add('top');holoSay(`<b>${g.n}</b> 가까이 가봐요`,[]);}}}
 function stepDrops(dt){const P=PL;if(!P.drops||!P.drops.length)return;for(let i=P.drops.length-1;i>=0;i--){const d=P.drops[i];d.t+=dt;
   if(d.pick!=null){d.pick+=dt*3;const me=P.me.g.position.clone().addScaledVector(P.pos,1.2);d.m.position.lerp(me,Math.min(1,d.pick));d.m.scale.setScalar(Math.max(.1,1-d.pick*.7));
-    if(d.pick>=1){P.scene.remove(d.m);d.m.material.dispose();P.drops.splice(i,1);if(d.g.book){gotBook(d.g.id);P.scene.remove(d.m);continue;}addMat(d.g.k,1);sfx('pick');if(d.g.k==='stone')qEv('stone');floatText(`${d.g.i} ${d.g.n} +1`,P.me.g.position.clone().addScaledVector(P.pos,3),P.cam);onPickup();/* PIXELFX-PC */window.__pcfx&&__pcfx.collect(P.scene,bendP(P.me.g.position.clone().addScaledVector(P.pos,1.6)));}continue;}
+    if(d.pick>=1){P.scene.remove(d.m);P.drops.splice(i,1);if(d.g.book){gotBook(d.g.id);P.scene.remove(d.m);continue;}addMat(d.g.k,1);sfx('pick');if(d.g.k==='stone')qEv('stone');floatText(`${d.g.i} ${d.g.n} +1`,P.me.g.position.clone().addScaledVector(P.pos,3),P.cam);onPickup();/* PIXELFX-PC */window.__pcfx&&__pcfx.collect(P.scene,bendP(P.me.g.position.clone().addScaledVector(P.pos,1.6)));}continue;}
   const k=Math.min(1,d.t/.5),dir=d.from.clone().lerp(d.to,k).normalize(),hop=k<1?Math.sin(k*Math.PI)*1.8:Math.abs(Math.sin(d.t*3))*.15;
   d.m.position.copy(dir).multiplyScalar(surfR(dir)+.3+hop);d.m.rotation.y+=dt*2;d.m.rotation.x+=k<1?dt*8:0;
-  if(k>=1&&d.to.angleTo(P.pos)*PR<1.8)d.pick=0;}}
+  if(k>=1){const dd=d.to.angleTo(P.pos)*PR;/* 12-11: 조금 멀어도 줍고, 떨어지고 1초 뒤엔 가까이(7) 있으면 끌려와요 → 퀘스트 개수가 바로 올라가요 */if(dd<2.6||(d.t>1.2&&dd<7))d.pick=0;}}}
 function onPickup(){if(S.tut&&S.tut.drop)return;S.tut=S.tut||{};S.tut.drop=1;save();ACT.tipOn=0;holoSay('이제 바닥에 떨어진 물건 근처에 가면 자동으로 가방에 들어갈 거예요.',['알겠어요']).then(holoHide);}
 function popIcon(txt){const e=document.createElement('div');e.className='popI';e.textContent=txt;document.body.appendChild(e);setTimeout(()=>e.remove(),1100);}
