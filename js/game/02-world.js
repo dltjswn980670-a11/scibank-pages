@@ -311,8 +311,11 @@ function terraAdd(c,dh,pile,ramp){TV++;c=c.clone().normalize();const cl=cellOf(c
   else if(pile){/* 지금 단 높이 + 한 층 */const tg=(Math.floor(pileH(cellDir(cl))/T_LV+.5)+1)*T_LV;let e=TERRA.find(q=>q.p&&q.rd==null&&q.c&&cellKey(q.c)===key);if(e)e.h=Math.max(e.h,tg);else{if(full())return false;TERRA.push(mk({h:tg,p:1}));}
     const ri=TERRA.findIndex(q=>q.rd!=null&&cellKey(q.c)===key);if(ri>=0)TERRA.splice(ri,1);}
   else{let e=TERRA.find(q=>!q.p&&q.c&&cellKey(q.c)===key);if(e)e.h+=dh;else{if(full())return false;TERRA.push(mk({h:dh,p:0}));}}
-  c=cellDir(cl);
-  S.terra=TERRA.filter(q=>Math.abs(q.h)>.01||q.rd!=null).map(q=>{const a=[+q.d.x.toFixed(5),+q.d.y.toFixed(5),+q.d.z.toFixed(5),+q.h.toFixed(2),q.p?1:0];if(q.c)a.push(q.c.f,q.c.i,q.c.j);if(q.rd!=null)a.push(q.rd,+q.lo.toFixed(2));return a;});save();terraMesh(c);return true;}
+  terraCommit(cellDir(cl));return true;}
+/* 12-12: 칸 하나의 단(p)·비탈(r)·구덩이(d) 찾기 */
+function cellEnt(cl,kind){const key=cellKey(cl);return TERRA.find(q=>q.c&&cellKey(q.c)===key&&(kind==='r'?q.rd!=null:kind==='p'?(q.p&&q.rd==null):!q.p));}
+function terraCommit(c){TV++;
+  S.terra=TERRA.filter(q=>Math.abs(q.h)>.01||q.rd!=null).map(q=>{const a=[+q.d.x.toFixed(5),+q.d.y.toFixed(5),+q.d.z.toFixed(5),+q.h.toFixed(2),q.p?1:0];if(q.c)a.push(q.c.f,q.c.i,q.c.j);if(q.rd!=null)a.push(q.rd,+q.lo.toFixed(2));return a;});save();terraMesh(c);}
 function terraMesh(c){const P=PL,G=P.G,U=G.userData.u,p=G.attributes.position,n=G.attributes.normal,hs=G.userData.h,ks=G.userData.k,N=p.count;
   const cO=Math.cos((TR+4)/PR),cI=Math.cos((TR+1.5)/PR),mark=[];
   for(const i of vertsNear(G,c,cO))mark.push(i);
@@ -338,7 +341,8 @@ function terraBlock(c){const P=PL;for(const o of [P.ship,P.gate,P.labB,...Object
 async function shovelAt(c,near){const P=PL,mode=P.tool;/* near=1: 스페이스바(앞 칸) → 걸어가지 않고 그 자리에서 */if(!SHOVEL[mode]||P.digBusy)return;c=snapCell(c,mode==='path'?1:2);const h=hgt(c);
   if(mode==='pile'&&dirtN()<1){toast(`🟫 흙더미가 없어요<br><small>⛏ 파기로 땅을 파면 ${planetSoil().n} 흙더미가 나와요</small>`,2400);return;}
   if(mode==='pile'&&pileH(c)>=T_LV*5-.1){toast('더 높이 쌓을 수 없어요 (5층까지)');return;}if(mode==='dig'&&h<-3.6){toast('더 깊이 팔 수 없어요');return;}
-  let need=0;if(mode==='fill'){if(h>=.9){toast('여기는 이미 땅이에요<br><small>물이나 구덩이를 눌러 메워요</small>');return;}need=Math.max(1,Math.ceil((1-h)/1.4));if(dirtN()<need){toast(`🟫 흙더미 ${need}개가 필요해요 (지금 ${dirtN()}개)`,2200);return;}}
+  const myPit=(()=>{const g=cellEnt(cellOf(c,2),'d');return g&&g.h<-.04?g:null;})();
+  let need=0;if(mode==='fill'&&myPit){need=1;if(dirtN()<1){toast('🟫 흙더미 1개가 필요해요',2000);return;}}else if(mode==='fill'){if(h>=.9){toast('여기는 이미 땅이에요<br><small>물이나 구덩이를 눌러 메워요</small>');return;}need=Math.max(1,Math.ceil((1-h)/1.4));if(dirtN()<need){toast(`🟫 흙더미 ${need}개가 필요해요 (지금 ${dirtN()}개)`,2200);return;}}
   const bl=mode==='path'||mode==='bridge'?null:terraBlock(c);if(bl){toast(bl);return;}if(mode==='path'&&hgt(c)<.4){toast('물 위에는 길을 만들 수 없어요');return;}
   P.digBusy=1;P.digMark=c.clone();
   if(!near&&c.angleTo(P.pos)*PR>3.6){const back=P.pos.clone().sub(c).projectOnPlane(c).normalize(),ax=new THREE.Vector3().crossVectors(c,back).normalize();let goal=c.clone().applyAxisAngle(ax,2.6/PR).normalize();if(!landAt(goal))goal=c.clone();P.target=goal;
@@ -367,6 +371,14 @@ async function shovelAt(c,near){const P=PL,mode=P.tool;/* near=1: 스페이스�
       if(!e1||!e2){toast('🌉 강이 너무 넓어요<br><small>다리는 양쪽 땅까지 12칸 안이어야 해요</small>',2200);P.digBusy=0;P.digMark=null;return;}
       S.mat.log-=BR_COST;S.bridges.push([cl.f,cl.i,cl.j,ax,+((e1-e2)/2).toFixed(2),+((e1+e2)/2).toFixed(2)]);floatText(`🌉 다리 -🪵 ${BR_COST}`,at,P.cam,'#ffd0b0');}
     save();loadBridges();syncBridges();JUICE.stop=.05;qEv('terra');renderPanel();await wait(110);P.digBusy=0;P.digMark=null;return;}
+  {const cl=cellOf(c,2),cd=cellDir(cl);let done='';
+    if(mode==='dig'){const r=cellEnt(cl,'r'),pe=cellEnt(cl,'p');
+      if(r){TERRA.splice(TERRA.indexOf(r),1);done='비탈길 치움';}
+      else if(pe){const lv=Math.round(pe.h/T_LV)-1;if(lv<=0)TERRA.splice(TERRA.indexOf(pe),1);else pe.h=lv*T_LV;done=lv<=0?'단 치움':'한 층 내림';}
+      if(done)addMat(dirtK(),1);}
+    else if((mode==='pile'||mode==='fill')&&myPit){myPit.h=Math.min(0,myPit.h+T_STEP);if(myPit.h>-.05)TERRA.splice(TERRA.indexOf(myPit),1);S.mat[dirtK()]-=1;done=myPit.h>-.05?'평평하게':'한 층 메움';}
+    if(done){terraCommit(cd);dust(at,c,new THREE.Color(sc).getHex(),5);chips(at,c,new THREE.Color(shade(sc,-15)).getHex(),3);JUICE.stop=.05;
+      floatText(`${done} ${mode==='dig'?'+':'-'}🟫 1`,at,P.cam,mode==='dig'?'#ffe7a8':'#ffd0b0');qEv('terra');renderPanel();await wait(120);P.digBusy=0;P.digMark=null;return;}}
   let flood=0;if(mode==='pile')dh=T_STEP;else if(mode==='dig'){dh=-T_STEP;
     /* 바다 높이보다 깊이 파려면 가방에 물(H₂O)이 있어야 물이 차오름 · 없으면 마른 바닥에서 멈춤 */
     if(STG>0&&h-T_STEP<.45){if(h<.35)flood=0;else if((S.sub.H2O||0)>=1)flood=1;else{dh=-(h-.5);if(dh>-.08){P.digBusy=0;P.digMark=null;waterTip();return;}}}}

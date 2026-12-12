@@ -12,7 +12,7 @@ const PARTS = [
   '05-story-core.js',   // 첫 화면·온보딩·우주선 수리·이야기·엔딩·아르케 내핵
   '06-map-fun-net.js',   // 지도·강화소·주민·퀴즈·불꽃놀이·사진·출석·친구·이륙/착륙·상점
 ];
-const VER = '20261212c';           // 고친 뒤 이 값을 바꾸면 캐시된 옛 조각을 다시 받아요
+const VER = '20261212d';           // 고친 뒤 이 값을 바꾸면 캐시된 옛 조각을 다시 받아요
 const base = new URL('./game/', import.meta.url);
 try {
   const txt = await Promise.all(PARTS.map(async f => {
