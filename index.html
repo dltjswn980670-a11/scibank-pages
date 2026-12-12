@@ -3917,7 +3917,9 @@ function g2Go(k) { g2Sub = k; renderGame2(); }
 function gmOpenGame2() {
   const t = gmT(), base = (/\.github\.io$/.test(location.hostname) ? location.href : SB_CONFIG.pageUrl).split('#')[0].split('?')[0].replace(/[^/]*$/, '');
   try { if (/^t_/.test(t)) localStorage.setItem('my-planet-token', t); } catch(e) {}
-  window.open(base + 'dot-planet.html#gm', '_blank');
+  /* 선생님 화면이 다른 주소(PC 미리보기 등)에서 열렸으면 localStorage가 따로라서 토큰을 #gm= 로 넘김(게임이 바로 주소에서 지움) */
+  let same = false; try { same = new URL(base, location.href).origin === location.origin; } catch(e) {}
+  window.open(base + 'dot-planet.html#gm' + (!same && /^t_/.test(t) ? '=' + t : ''), '_blank');
 }
 async function g2Load() {
   const box = $('g2-box'); if (!box) return;
