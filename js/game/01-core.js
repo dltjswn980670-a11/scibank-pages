@@ -30,8 +30,8 @@ const DEF={coins:30,el:{C:4,H:4,O:4},items:{sprout:2,rock:1},deco:null,look:{nam
 /* Sci-Bank에 로그인돼 있으면(sb_tok · my-planet-token) 그 계정으로 바로 로딩 · 아니면 매번 로그인(이 탭에서만 기억) */
 const hashStr=s=>{let h=2166136261;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);return (h>>>0).toString(36);};
 /* 선생님 화면 '게임 열기 (GM)'(#gm)로 열면 이 탭은 선생님 토큰 우선 · 이 탭에서 직접 로그인했으면 그 계정 우선(학생 sb_tok이 덮지 않게) */
-const SBTOK=(()=>{try{const ss=sessionStorage;if(/(^|[#&])gm\b/.test(location.hash.slice(1))){ss.setItem('dp-gm','1');ss.removeItem('dp-cur');ss.removeItem('dp-nosb');history.replaceState(null,'',location.pathname+location.search);}
-  if(ss.getItem('dp-nosb'))return null;const mt=localStorage.getItem('my-planet-token');if(ss.getItem('dp-gm')&&/^t_/.test(mt||''))return mt;if(ss.getItem('dp-cur'))return null;return localStorage.getItem('sb_tok')||mt;}catch(e){return null;}})();
+const SBTOK=(()=>{try{const ss=sessionStorage;const gh=location.hash.match(/(?:^#|&)gm(?:=(t_[0-9a-f]+))?(?:&|$)/);if(gh){if(gh[1])localStorage.setItem('my-planet-token',gh[1]);ss.setItem('dp-gm','1');ss.removeItem('dp-cur');ss.removeItem('dp-nosb');history.replaceState(null,'',location.pathname+location.search);}
+  if(ss.getItem('dp-nosb'))return null;const mt=localStorage.getItem('my-planet-token');if(ss.getItem('dp-gm'))return /^t_/.test(mt||'')?mt:null;if(ss.getItem('dp-cur'))return null;return localStorage.getItem('sb_tok')||mt;}catch(e){return null;}})();
 let CUR=SBTOK?{lid:'sb_'+hashStr(SBTOK),token:SBTOK,sb:1}:(()=>{try{return JSON.parse(sessionStorage.getItem('dp-cur')||'null');}catch(e){return null;}})();
 /* P2-SERVER: 테라포밍 플래닛2 ↔ Sci-Bank 서버(Supabase) · 기능은 전부 p2_api(토큰, 이름, 값) 하나로 부름 · 계정은 플래닛1과 같음 */
 const SV={url:'https://rltgdzwwakvjjvpotpsi.supabase.co',key:'sb_publishable_GzUR51uT4V0HuXVpWcuiAQ_95EaC9iY'};
