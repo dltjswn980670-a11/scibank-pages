@@ -480,7 +480,7 @@ function LOCALAPI(fn,a){const A=JSON.parse(localStorage.getItem('dp-accounts')||
   if(fn==='pg_login'){const u=A[a.lid];if(!u||u.pw!==hashStr(a.lid+':'+a.pw))return null;return {token:u.token,lid:a.lid};}
   if(fn==='pg_name_claim'){const me=CUR&&CUR.lid;for(const [lid,u] of Object.entries(A)){if(lid!==me&&u.names&&u.names[a.k]===a.n)throw new Error('taken');}if(me&&A[me]){A[me].names=A[me].names||{};A[me].names[a.k]=a.n;put();}return true;}
   if(fn==='pg_logout')return true;return NETAPI(fn,a);}
-async function logout(){try{saveFlush();await svPush();}catch(e){}if(CUR&&CUR.sv&&!CUR.sb)svRaw('pg_logout',{t:CUR.token}).catch(()=>{});sessionStorage.removeItem('dp-cur');if(CUR&&CUR.sb)sessionStorage.setItem('dp-nosb','1');(NOSAVE=1,location.reload());}
+async function logout(){try{saveFlush();await svPush();}catch(e){}if(CUR&&CUR.sv&&!CUR.sb)svRaw('pg_logout',{t:CUR.token}).catch(()=>{});sessionStorage.removeItem('dp-cur');sessionStorage.removeItem('dp-gm');if(CUR&&CUR.sb)sessionStorage.setItem('dp-nosb','1');(NOSAVE=1,location.reload());}
 
 /* ── 우주(첫 화면 배경 · 로딩 · 비행 연출) ── */
 const SP={};

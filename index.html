@@ -3917,7 +3917,7 @@ function g2Go(k) { g2Sub = k; renderGame2(); }
 function gmOpenGame2() {
   const t = gmT(), base = (/\.github\.io$/.test(location.hostname) ? location.href : SB_CONFIG.pageUrl).split('#')[0].split('?')[0].replace(/[^/]*$/, '');
   try { if (/^t_/.test(t)) localStorage.setItem('my-planet-token', t); } catch(e) {}
-  window.open(base + 'dot-planet.html', '_blank');
+  window.open(base + 'dot-planet.html#gm', '_blank');
 }
 async function g2Load() {
   const box = $('g2-box'); if (!box) return;
