@@ -296,10 +296,11 @@ function renderPanel(){updHud();let h='';
   else if(curTab==='planet'&&pSub==='deco'){const own=Object.keys(ITEMS).filter(k=>S.items[k]>0);
     if(PL.mvB){const B=PL.mvB;h=`<h3>🏗 ${BNAME[bKind(B.m)]} 옮기는 중</h3><p class="hint" style="margin:0 0 6px">땅을 누르면 그 자리로 옮겨 봐요 · ${B.err?`<b style="color:var(--bad)">${B.err}</b>`:B.d!==B.d0?'<b style="color:var(--good)">여기에 놓을 수 있어요</b>':'아직 그대로예요'}</p><div class="row"><button class="pbtn on" data-a="bHere" ${B.err?'disabled':''}>여기에 놓기</button><button class="pbtn" data-a="bRot">돌리기</button><button class="pbtn" data-a="bStop">그만</button></div>`;}
     else if(PL.selB){h=`<h3>🏗 ${BNAME[bKind(PL.selB)]} 골랐어요</h3><div class="row"><button class="pbtn on" data-a="bMove">옮기기</button><button class="pbtn" data-a="bStop">취소</button></div><p class="hint">건물을 다른 자리로 옮길 수 있어요 · 안에 있는 것은 그대로예요</p>`;}
-    else if(PL.sel){const d=PL.sel.userData.deco;h=`<h3>${d.w?'원래 있던 ':''}${d.gn?fName(d.gn,d.t)+' <small>('+d.gn+')</small>':ITEMS[d.t].n} 골랐어요</h3><div class="row"><button class="pbtn" data-a="remove">${d.w?'치우기 (원소 얻기)':'치우기 (가방으로)'}</button><button class="pbtn" data-a="unsel">취소</button></div>`;}
-    else if(SHOVEL[PL.tool]){const so=planetSoil();h=`<h3>🪴 꾸미기</h3>${toolRow()}<p class="hint" style="margin-top:6px">${PL.tool==='path'?'땅을 누르면 흙을 꾹꾹 다져 길을 만들어요 · 길을 다시 누르면 지워요 (흙더미가 필요 없어요)':PL.tool==='pile'?'칸을 누르면 한 층 높은 단이 생겨요 · 단 위에 또 쌓으면 한 층 더 (흙더미 1개)':PL.tool==='ramp'?'언덕 바로 옆 칸을 누르면 언덕 쪽으로 오르는 비탈길이 생겨요 · 단 위로는 비탈길로만 올라가요 (흙더미 1개 · 다시 누르면 치움)':PL.tool==='bridge'?`강·바다 칸을 누르면 바라보는 방향으로 나무다리를 놓아요 · 물은 다리로만 건너요 (🪵 통나무 ${BR_COST}개, 지금 ${(S.mat||{}).log||0}개 · 다시 누르면 치움)`:PL.tool==='spring'?`땅 칸을 누르면 💧샘이 솟아 물이 낮은 쪽으로 흘러요 · 산 위에 놓으면 폭포, 막힌 곳은 웅덩이 · 비탈길·파기로 물길을 만들어요 (💧 물 ${SPR_COST}개, 지금 ${S.sub.H2O||0}개 · 다시 누르면 치움)`:PL.tool==='dig'?`땅을 누르면 파내요 · 바다 높이보다 깊게 파려면 💧물(H₂O)이 1개씩 들어가요 (지금 ${S.sub.H2O||0}개)`:'물이나 구덩이를 누르면 흙으로 메워 땅으로 만들어요'}</p><div class="row"><span class="el" style="background:#f3e9da">${so.i} ${so.n} 흙더미 ×${dirtN()}</span>${STG===0?'<small>지금은 바다가 없어서 파도 구덩이만 생겨요</small>':''}</div>`;}
+    else if(PL.mvD){const d=PL.mvD.d;h=`<h3>📦 ${d.gn?fName(d.gn,d.t):ITEMS[d.t].n} 옮기는 중</h3><div class="row"><button class="pbtn on" data-a="place">여기에 놓기</button><button class="pbtn" data-a="grot">돌리기</button><button class="pbtn" data-a="gcancel">취소</button></div><p class="hint">물건을 끌거나 땅을 눌러 자리를 정해요 · 파랗게 빛나면 놓을 수 있어요</p>`;}
+    else if(PL.sel){const d=PL.sel.userData.deco;h=`<h3>${d.w?'원래 있던 ':''}${d.gn?fName(d.gn,d.t)+' <small>('+d.gn+')</small>':ITEMS[d.t].n} 골랐어요</h3><div class="row">${d.w||d.t==='sewing'?'':'<button class="pbtn on" data-a="dmove">옮기기</button>'}<button class="pbtn" data-a="remove">${d.w?'치우기 (원소 얻기)':'치우기 (가방으로)'}</button><button class="pbtn" data-a="unsel">취소</button></div>`;}
+    else if(SHOVEL[PL.tool]){const so=planetSoil();h=`<h3>🪴 꾸미기</h3>${toolRow()}<p class="hint" style="margin-top:6px">${SHOVEL[PL.tool]?'⌨️ 스페이스바: 캐릭터 앞 칸에 바로 쓰기 · ':''}${PL.tool==='path'?'땅을 누르면 흙을 꾹꾹 다져 길을 만들어요 · 길을 다시 누르면 지워요 (흙더미가 필요 없어요)':PL.tool==='pile'?'칸을 누르면 한 층 높은 단이 생겨요 · 단 위에 또 쌓으면 한 층 더 (흙더미 1개)':PL.tool==='ramp'?'언덕 바로 옆 칸을 누르면 언덕 쪽으로 오르는 비탈길이 생겨요 · 단 위로는 비탈길로만 올라가요 (흙더미 1개 · 다시 누르면 치움)':PL.tool==='bridge'?`강·바다 칸을 누르면 바라보는 방향으로 나무다리를 놓아요 · 물은 다리로만 건너요 (🪵 통나무 ${BR_COST}개, 지금 ${(S.mat||{}).log||0}개 · 다시 누르면 치움)`:PL.tool==='spring'?`땅 칸을 누르면 💧샘이 솟아 물이 낮은 쪽으로 흘러요 · 산 위에 놓으면 폭포, 막힌 곳은 웅덩이 · 비탈길·파기로 물길을 만들어요 (💧 물 ${SPR_COST}개, 지금 ${S.sub.H2O||0}개 · 다시 누르면 치움)`:PL.tool==='dig'?`땅을 누르면 파내요 · 바다 높이보다 깊게 파려면 💧물(H₂O)이 1개씩 들어가요 (지금 ${S.sub.H2O||0}개)`:'물이나 구덩이를 누르면 흙으로 메워 땅으로 만들어요'}</p><div class="row"><span class="el" style="background:#f3e9da">${so.i} ${so.n} 흙더미 ×${dirtN()}</span>${STG===0?'<small>지금은 바다가 없어서 파도 구덩이만 생겨요</small>':''}</div>`;}
     else h=`<h3>🪴 꾸미기</h3>${toolRow()}${own.length?`<div class="grid">${own.map(k=>`<button class="card ${PL.ghostT===k?'sel':''}" data-a="ghost" data-k="${k}"><b>${ITEMS[k].n}</b><small>×${S.items[k]}${HAB[k]?' · '+HAB_N[HAB[k]]:''}</small></button>`).join('')}</div>`:'<p class="hint">놓을 물건이 없어요 · 실험실에서 만들어 보세요</p>'}
-      ${PL.ghostT?`<div class="row" style="margin-top:8px"><button class="pbtn on" data-a="place">여기에 놓기</button><button class="pbtn" data-a="grot">돌리기</button><button class="pbtn" data-a="gcancel">그만</button></div><p class="hint">땅을 누르면 그 자리로 옮겨요 · 파랗게 빛나면 놓을 수 있어요</p>`:'<p class="hint">물건을 고르거나, 놓인 물건을 눌러 치울 수 있어요</p>'}`;}
+      ${PL.ghostT?`<div class="row" style="margin-top:8px"><button class="pbtn on" data-a="place">여기에 놓기</button><button class="pbtn" data-a="grot">돌리기</button><button class="pbtn" data-a="gcancel">그만</button></div><p class="hint">물건을 끌거나 땅을 눌러 자리를 정해요 · 파랗게 빛나면 놓을 수 있어요</p>`:'<p class="hint">물건을 고르거나, 놓인 물건을 눌러 치울 수 있어요</p>'}`;}
   else if(curTab==='room'){const R=RM;
     if(R.kind==='shop')h=R.work?shopHTML():`<h3>🏪 상점 · 거래소 · 교환소</h3><p class="hint">왼쪽 🤖 로비: 🛒 사기 · 💰 팔기<br>오른쪽 🧑 모아: 📈 거래소 · 🔁 교환소<br>계산대 앞에서 💬 말 걸기 · 오른쪽 🚪 나가기</p>`;
     else if(isMus(R.kind))h=R.work?musHTML():R.hall?`<h3>🦴 ${HALLS[R.hall].n} ${FOSSILS.filter(q=>q.e===HALLS[R.hall].e&&(S.museum||{})[q.k]).length}/${FOSSILS.filter(q=>q.e===HALLS[R.hall].e).length}</h3><p class="hint">전시대 앞에서 🔍 살펴보기 · 오른쪽 문으로 다음 전시실 → ${HALLS[(R.hall+1)%5].n}</p>`:`<h3>🦴 화석 박물관 ${musN()}/${FOSSILS.length}</h3><p class="hint">입구 옆 🐢 느릿 관장에게 💬 말을 걸어 화석 조각을 건네요 · 전시대 앞에서 🔍 살펴보기 · 오른쪽 🚪 나가기</p>`;
@@ -390,6 +391,7 @@ panel.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b
   else if(a==='grot'){PL.ghostR=(PL.ghostR||0)+Math.PI/4;}
   else if(a==='gcancel')setGhost(null);
   else if(a==='remove')removeSel();
+  else if(a==='dmove')moveDecoStart();
   else if(a==='down')goDown();else if(a==='mAuto'){MN.auto=!MN.auto;MN.path=[];MN.dig=null;}else if(a==='mAutoM'){MN.autoMode=k;}else if(a==='up')goUp();
   else if(a==='unsel')selectDeco(null);
   else if(a==='cxPick'||a==='cxSword'){if((S.mat.coreX||0)<5)return;S.mat.coreX-=5;S.coreTool=S.coreTool||{};if(a==='cxPick'){S.coreTool.pick=1;S.pick+=2;toast(`🔶 <b>핵 결정 곡괭이</b>! 곡괭이 Lv.${S.pick}`,2600);}else{S.coreTool.sword=1;S.sword+=2;toast(`🔶 <b>핵 결정 검</b>! 검 Lv.${S.sword}`,2600);}save();}
@@ -436,6 +438,8 @@ function rot(s){if(curTab==='planet'){PL.rot=(PL.rot||0)+s*Math.PI/4;}else if(cu
 /* 손가락 조작: 왼쪽 끌기 = 걷기(조이스틱), 오른쪽 끌기 = 카메라 돌리기·기울이기, 두 손가락 = 확대·축소, 짧게 누르기 = 고르기·이동 */
 const joyEl=$('#joy'),ptrs=new Map();let pinch=null;
 $('#runB').addEventListener('click',e=>{e.stopPropagation();S.cfg=S.cfg||{};S.cfg.run=!S.cfg.run;save();updRunB();toast(S.cfg.run?'🏃 달리기로 바꿨어요':'🚶 걷기로 바꿨어요',1200);});
+/* 12-11: PC에서 Shift 키 = 달리기/걷기 바꾸기 (달리기 버튼이 보이는 화면에서만 · 글자 입력 중엔 안 함) */
+addEventListener('keydown',e=>{if(e.key!=='Shift'||e.repeat||typingIn(e))return;const rb=$('#runB');if(rb&&!rb.hidden)rb.click();});
 /* 고정 조이스틱: 왼쪽 아래 자리에서 누른 손가락만 걷기에 씀 */
 const joyC=()=>{const r=joyEl.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2,r:r.width/2};};
 const joyHit=(x,y)=>{if(joyEl.hidden)return false;const c=joyC();return Math.hypot(x-c.x,y-c.y)<c.r+24;};
@@ -446,7 +450,7 @@ function camTurn(dx,dy){const k=camKey(),C=CAMS[k];if(!C)return;C.p=clamp(C.p+dy
   if(k==='planet')PL.camF.applyAxisAngle(PL.pos,-dx*.008);else if(k==='mine')MN.camA=(MN.camA||0)-dx*.008;else if(k==='hunt')HT.camA=(HT.camA||0)-dx*.008;else if(k==='room'&&RM){RM.camAT=(RM.camAT||0)-dx*.008;RM.camA=RM.camAT;}}
 function camZoom(f){const C=CAMS[camKey()];if(C)C.z=clamp(C.z*f,.45,2.2);}
 cv.addEventListener('pointerdown',e=>{try{cv.setPointerCapture(e.pointerId);}catch(_){}const walkTab=curTab!=='char';
-  ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,moved:false,role:curTab==='char'?'rot':walkTab&&joyHit(e.clientX,e.clientY)&&e.button!==2?'joy':'cam'});const q0=ptrs.get(e.pointerId);if(q0.role==='joy'){q0.moved=true;joyAt(e.clientX,e.clientY);}
+  ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,moved:false,role:curTab==='char'?'rot':walkTab&&joyHit(e.clientX,e.clientY)&&e.button!==2?'joy':ptrs.size===0&&e.button!==2&&decoGrab(e.clientX,e.clientY)?'ghost':'cam'});const q0=ptrs.get(e.pointerId);if(q0.role==='joy'){q0.moved=true;joyAt(e.clientX,e.clientY);}
   if(ptrs.size===2&&![...ptrs.values()].some(p=>p.role==='joy')){const [a,b]=[...ptrs.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y)};a.moved=b.moved=true;}
   if(curTab==='char')CH.drag=true;});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
@@ -455,6 +459,7 @@ cv.addEventListener('pointermove',e=>{const q=ptrs.get(e.pointerId);if(!q)return
   if(pinch&&ptrs.size>=2&&q.role!=='joy'){const [a,b]=[...ptrs.values()],d=Math.hypot(a.x-b.x,a.y-b.y);if(pinch.d>0)camZoom(pinch.d/d);pinch.d=d;return;}
   if(q.role==='rot'){CH.rot+=mx*.012;return;}
   if(q.role==='cam'){camTurn(mx,my);return;}
+  if(q.role==='ghost'){decoDrag(q.x,q.y);return;}
   joyAt(q.x,q.y);});
 const pup=e=>{const q=ptrs.get(e.pointerId);if(!q)return;ptrs.delete(e.pointerId);
   if(!q.moved&&!pinch&&q.role!=='joy'){if(curTab==='planet'||curTab==='friend'||curTab==='set')tapPlanet(e.clientX,e.clientY);else if(curTab==='mine')tapMine(e.clientX,e.clientY);else if(curTab==='hunt')tapHunt(e.clientX,e.clientY);else if(curTab==='room')tapRoom(e.clientX,e.clientY);}

@@ -476,7 +476,7 @@ const mqCur=()=>MAINQ[S.mq.i];
 const mqProg=q=>q.ev==='plv'?Math.min(planetLv(),q.lv):q.ev==='repair'?Math.min(S.ship.lv,q.lv):Math.min(S.mq.c,q.n),mqGoal=q=>q.ev==='repair'||q.ev==='plv'?q.lv:q.n;
 function qEv(ev,n=1){qInit();const q=mqCur();if(q&&q.ev===ev&&q.ev!=='repair'&&q.ev!=='plv'){const was=mqProg(q)>=mqGoal(q);S.mq.c+=n;if(!was&&mqProg(q)>=mqGoal(q))toast(`📋 퀘스트 완료: <b>${q.t}</b><br><small>단말기에서 보상을 받아요</small>`,2400);}
   if(q&&q.ev===ev&&(q.ev==='repair'||q.ev==='plv')&&mqProg(q)>=mqGoal(q))toast(`📋 퀘스트 완료: <b>${q.t}</b>`,2000);
-  S.dq.l.forEach(o=>{const d=DAILY_POOL[o.k];if(d.ev===ev&&!o.got)o.c=Math.min(d.n,o.c+n);});save();updQuestBadge();}
+  S.dq.l.forEach(o=>{const d=DAILY_POOL[o.k];if(d.ev===ev&&!o.got)o.c=Math.min(d.n,o.c+n);});save();updQuestBadge();/* 12-11: 단말기 퀘스트 화면이 열려 있으면 바로 다시 그림 */try{if(termApp==='quest'&&!$('#term').hidden)renderTerm();}catch(e){}}
 function giveRw(rw){if(rw.coins)S.coins+=rw.coins;if(rw.el)Object.entries(rw.el).forEach(([k,n])=>addEl(k,n));updHud();/* PIXELFX-PC: 빛 깜빡임 줄이기 설정이면 햇살 생략 */if(!(S.cfg&&S.cfg.noflash))window.__pcfx&&__pcfx.reward();}
 const rwText=rw=>[rw.coins?`🪙${rw.coins}`:'',...Object.entries(rw.el||{}).map(([k,n])=>`${k}×${n}`)].filter(Boolean).join(' · ');
 async function claimMain(){const q=mqCur();if(!q||mqProg(q)<mqGoal(q))return;giveRw(q.rw);S.mq.i++;S.mq.c=0;save();renderTerm();updQuestBadge();closeTerm();
@@ -618,14 +618,14 @@ function closeTerm(){$('#term').hidden=true;}
 let HELPV='ctl';
 const HELP_S=[
  ['ctl','🎮 조작',()=>`<div class="qc"><b>📱 모바일</b><br><small>왼쪽 아래 <b>조이스틱</b>으로 걷기<br>오른쪽 아래 <b>A 버튼</b> 하나로 모든 행동 (가까이 있는 것에 맞춰 바뀌어요 · 할 게 없으면 회색)<br>화면 끌기 = 카메라 돌리기 · 두 손가락 = 확대<br>🚶/🏃 버튼 = 걷기·달리기 (달리면 물도 더 멀리 뛰어요)</small></div>
-  <div class="qc"><b>⌨ PC</b><br><small><b>W A S D</b> 또는 방향키 = 걷기<br><b>스페이스 · E · F</b> = A 버튼<br><b>Q · E</b> = 카메라 돌리기 (E는 A 버튼도 함께 눌러요)<br>마우스 휠 = 확대 · 땅 클릭 = 그쪽으로 걷기 · 주민 클릭 = 대화</small></div>
+  <div class="qc"><b>⌨ PC</b><br><small><b>W A S D</b> 또는 방향키 = 걷기<br><b>스페이스 · E · F</b> = A 버튼<br><b>Shift</b> = 달리기/걷기 바꾸기<br><b>Q · E</b> = 카메라 돌리기 (E는 A 버튼도 함께 눌러요)<br>마우스 휠 = 확대 · 땅 클릭 = 그쪽으로 걷기 · 주민 클릭 = 대화</small></div>
   <div class="qc"><b>🅰 A 버튼</b><br><small>바위 ⛏️ 채광 · 나무 🪓 벌목 · 과일나무 🍎 따기<br>바다 🎣 낚시 (❗가 뜨면 바로!) · 🤿 잠수<br>주민 💬 대화 · 문 🚪 들어가기/나가기<br>작업대 🔨 · 실험실 책상 ⚗️ · 망원경 🔭<br>탐험 행성 괴물 ⚔️ 공격 (누르고 있으면 계속)</small></div>`],
  ['start','🚀 시작',()=>`<div class="qc"><small>할 일은 늘 <b>📋 퀘스트</b> 앱이 알려 줘요. 끝내면 거기서 <b>받기</b>를 눌러 보상을 받아요. 📱에 빨간 점이 뜨면 받을 보상이 있어요.</small></div>
   <div class="qc"><b>처음 흐름</b><br><small>① 우주선 눌러 보기 → ② 바위에서 돌 8개 → ③ 🏗 광산 입구 → ④ 광산에서 원소 → ⑤ 🚀 우주선 수리 1단계 → ⑥ 실험실 짓기 → ⑦ 물건 만들기 → ⑧ 꾸미기로 놓기 → ⑨ 행성 <b>Lv.3</b> (바다·탐험이 열려요)</small></div>
   <div class="qc"><b>아래 탭</b><br><small>⛏ 채굴 광산 · 🧭 탐험 이웃 행성 · 🌍 행성 내 행성 (위쪽 <b>내 행성/꾸미기</b>) · ♥ 친구 우리 행성 주민 · ☺ 캐릭터 · ⚙ 설정</small></div>
   <div class="qc"><small>⚠ 게임을 끄기 전에 <b>⚙ 설정 › 💾 지금 저장</b></small></div>`],
  ['planet','🌍 행성',()=>`<div class="qc"><b>꾸미기</b><br><small>실험실·작업대에서 만든 물건을 <b>꾸미기</b>로 놓을수록 행성 점수가 올라 <b>행성 레벨</b>이 올라요. 놓은 물건·건물을 누르면 옮기기·돌리기·치우기.</small></div>
-  <div class="qc"><b>🪏 삽</b><br><small>⛰️ 쌓기 (계단 언덕 5단까지) · 🕳️ 파기 (바다보다 깊으면 💧물로 호수) · 🟫 메우기 · 🛤️ 비탈길 (높은 단은 비탈로만) · 🌉 다리 · 🟤 길 다지기 · 💧 샘 (💧물 3개 · 물이 낮은 쪽으로 흘러요, 산 위면 폭포)</small></div>
+  <div class="qc"><b>🪏 삽</b><br><small>⛰️ 쌓기 (계단 언덕 5단까지) · 🕳️ 파기 (바다보다 깊으면 💧물로 호수) · 🟫 메우기 · 🛤️ 비탈길 (높은 단은 비탈로만) · 🌉 다리 · 🟤 길 다지기 · 💧 샘 (💧물 3개 · 물이 낮은 쪽으로 흘러요, 산 위면 폭포)<br>⌨️ 스페이스바 = 고른 도구를 캐릭터 앞 칸에 바로 쓰기 · 물건은 보이는 자리에 놓기<br>🖐 물건은 끌어서 자리를 정해요 · 놓인 물건을 누르고 <b>옮기기</b>(또는 바로 끌기)로 자리를 바꿔요</small></div>
   <div class="qc"><b>행성 레벨</b><br><small>Lv.3 바다·워프게이트·쉬운 탐험 · Lv.5 얼음·버섯·화산 · Lv.7 자동 캐기·사냥 · Lv.8 수정굴·구름섬·태엽 공장</small></div>
   <div class="qc"><b>건물</b><br><small>🔨 작업대 가구·소품·불꽃놀이·분해 · 📦 창고 · 🏪 상점 (친구가 생기면) · 🦕 화석 박물관 · 🔭 망원경 · ⚒️ 곰 강화소 (곰이 살 때)</small></div>`],
  ['mine','⛏ 광산',()=>`<div class="qc"><small>블록을 누르면 걸어가서 캐요. 그 층 <b>광석을 다 캐면</b> 아래층 구멍이 열려요.<br>1~10 지층 · 11 지각 · 16 광맥 · 21 맨틀 🔥 · 26 외핵 🔥🔥 (30층까지)<br>깊을수록 귀한 원소 (은 4층 · 금 6층부터)와 화석, 대신 블록이 단단해요.<br><b>21층부터 뜨거워서 HP가 줄어요</b> · 20층 위로 오면 다시 차요.</small></div>
@@ -635,7 +635,7 @@ const HELP_S=[
   <div class="qc"><small>❤ 최대 체력은 검 레벨·행성 레벨이 오르면 늘어요.</small></div>`],
  ['res','♥ 주민',()=>`<div class="qc"><small>탐험 행성에서 만난 주민의 <b>부탁</b>을 들어주면 이사 약속 → 게임 시간 <b>하루 뒤</b> 유인선을 타고 와요.<br>최대 <b>10명</b> · 더 데려오려면 ♥ 탭에서 🏠 돌려보내기 (하루 뒤 떠나요).<br>선물·요리로 하트 ↑ · 하트 3·6·10에 답례 · 하트 3부터 연속 부탁.<br>친구 행성 주민은 부탁 3번이면 우리 행성으로.</small></div>
   <div class="qc"><b>함께 살면 도움</b><br><small>🐰 농사 빨리 · 🦊 상점 싸게 · 🦭 낚시 더 · 🐧 회복 빨리 · 🦌 레시피북 · 🐻 공격력·곰 강화소 · 🐱 보석 2배 · 🦉 선물 2번 · 🤖 분해 원소 2배</small></div>
-  <div class="qc"><b>🏪 상점</b><br><small>🤖 로비: 사기·팔기 · 🧑 모아: 📈 거래소 (값 정해 팔기)·🔁 교환소 (친구와 1:1)</small></div>`],
+  <div class="qc"><b>🏪 상점</b><br><small>🤖 로비: 사기·팔기 (👗 옷은 여기서 사요 · 계절 재료 옷만 🧵 재봉틀로 지어요) · 🧑 모아: 📈 거래소 (값 정해 팔기)·🔁 교환소 (친구와 1:1)</small></div>`],
  ['ship','🛠 우주선',()=>`<div class="qc"><small><b>🚀 우주선</b> 앱에서 10단계를 고쳐요: 연료관 → 선체 판 → 배선 → 착륙 다리 → 엔진 노즐 → 산소 장치 → 항법 컴퓨터 → 추진기 → 방어막 → 워프 코어</small></div>
   <div class="qc"><b>필요한 것</b><br><small>원소 (광산) + 탐험 특산 재료 (3단계부터) + 우두머리 수호 유물 수 (7단계부터) + 몇몇 단계는 행성 레벨.<br>부품을 맡기면 피피가 <b>며칠씩</b> 걸려 고쳐요. 단계마다 📖 이야기가 한 장씩 열려요.</small></div>`],
  ['app','📱 앱',()=>`<div class="qc"><small>📋 퀘스트 메인·일일·과학 퀴즈·출석<br>🚀 우주선 수리·탐험·꾸미기<br>💬 도우미 피피가 한 말 다시 보기<br>👥 친구 연락처·메시지·게시판·선물 (계정 필요)<br>🪐 행성 별·화석·꽃 도감<br>📖 이야기 장·기억·괴물 도감<br>🧪 실험 가상 실험 (하루 한 번 보상)<br>🏆 업적 칭호는 신분증에<br>🗺 지도 누르면 그곳으로 걷기 · 군도 지도에서 워프</small></div>`],
@@ -1006,8 +1006,8 @@ function mktHTML(){if(isLocalAcc())return '<p class="hint">연습 모드에서�
 function shopHTML(){const R=RM,t=SHOP.tab,tb=(k,n)=>`<button class="pbtn mini ${t===k?'on':''}" data-a="shTab" data-k="${k}">${n}</button>`;let b='';
   const mk=SHOP.who==='mkt',head=`<div class="row" style="justify-content:space-between"><h3 style="margin:0">${mk?'🧑 모아':'🤖 로비'} <small>${t==='trade'?'친구와 1:1로 물건을 바꿔요':t==='mkt'?'물건을 올리면 누구나 코인으로 살 수 있어요':'어서 오세요! 무엇을 도와드릴까요?'}</small></h3><button class="pbtn mini" data-a="shX">닫기</button></div><div class="row" style="margin:6px 0">${mk?tb('mkt','📈 거래소')+tb('trade','🔁 교환소'):tb('buy','🛒 재료')+tb('bcl','👗 옷')+tb('bfu','🪑 가구')+tb('sell','💰 팔기')}<span>🪙 ${S.coins}</span></div>`;
   if(t==='buy')b=`<div class="grid">${SHOP_BUY().map(it=>{const p=buyPrice(it),ok=S.coins>=p;return `<button class="card ${ok?'':'off'}" data-a="shBuy" data-c="${it.c}" data-k="${it.k}" ${ok?'':'disabled'}><b>${itName(it)}</b><small>🪙 ${p} · 가진 것 ${itHave(it)}</small></button>`;}).join('')}</div>`;
-  else if(t==='bcl'||t==='bfu'){const cur=seasonNow(),L=t==='bcl'?SEW.filter(q=>!q.s&&!q.u).map(q=>({c:'cloth',k:q.k})):FURN.filter(q=>(!q.s||q.s===cur)&&q.g!=='arche').map(q=>({c:'furn',k:q.id}));
-    b=`<p class="hint" style="margin:0 0 6px">${t==='bcl'?'계절 옷은 상점에서 팔지 않아요 · 재봉틀로 직접 짓거나 거래소에서 구해요':'가구·소품도 작업대에서 만들 수 있어요 · 계절 가구는 그 계절에만'}</p><div class="grid">${L.map(it=>{const p=buyPrice(it),ok=S.coins>=p,q=t==='bcl'?SEW.find(x=>x.k===it.k):null;return `<button class="card ${ok?'':'off'}" data-a="shBuy" data-c="${it.c}" data-k="${it.k}" ${ok?'':'disabled'}><b>${itName(it)}</b><small>🪙 ${p} · 가진 것 ${itHave(it)}${q&&q.s?' · '+SEASON_KO[q.s]+' 한정':''}</small></button>`;}).join('')}</div>`;}
+  else if(t==='bcl'||t==='bfu'){const cur=seasonNow(),L=t==='bcl'?SEW.filter(q=>!sewSeas(q)).map(q=>({c:'cloth',k:q.k})):FURN.filter(q=>(!q.s||q.s===cur)&&q.g!=='arche').map(q=>({c:'furn',k:q.id}));
+    b=`<p class="hint" style="margin:0 0 6px">${t==='bcl'?'계절 재료가 드는 옷은 상점에서 팔지 않아요 · 🧵 재봉틀로 짓거나 거래소에서 구해요 · 🔒 옷은 조건을 채우면 살 수 있어요':'가구·소품도 작업대에서 만들 수 있어요 · 계절 가구는 그 계절에만'}</p><div class="grid">${L.map(it=>{const q=t==='bcl'?SEW.find(x=>x.k===it.k):null,lk=!!(q&&q.u&&!q.u());if(lk)return `<div class="card off"><b>🔒 ${itName(it)}</b><small>${(q.uh||'').replace('만들 수 있어요','살 수 있어요')}</small></div>`;const p=buyPrice(it),ok=S.coins>=p;return `<button class="card ${ok?'':'off'}" data-a="shBuy" data-c="${it.c}" data-k="${it.k}" ${ok?'':'disabled'}><b>${itName(it)}</b><small>🪙 ${p} · 가진 것 ${itHave(it)}${q&&q.s?' · '+SEASON_KO[q.s]+' 한정':''}</small></button>`;}).join('')}</div>`;}
   else if(t==='sell'){const L=['mat','sea','el','cloth','furn'].flatMap(c=>itOwned(c).map(k=>({c,k})));b=L.length?`<div class="grid">${L.map(it=>`<button class="card" data-a="shSell" data-c="${it.c}" data-k="${it.k}"><b>${itName(it)}</b><small>🪙 ${priceOf(it)} · 가진 것 ${itHave(it)}</small></button>`).join('')}</div><p class="hint">누를 때마다 1개씩 팔아요</p>`:'<p class="hint">팔 물건이 없어요</p>';}
   else if(t==='mkt')b=mktHTML();
   else b=tradeHTML();
@@ -1038,7 +1038,7 @@ async function shopAct(a,b){const k=b.dataset.k,c=b.dataset.c;
   else if(a==='mkCancel'){const x=await NET.call('pg_mkt_cancel',{id:k});if(x){itAdd(x.it,x.it.n);save();toast('물건을 내리고 돌려받았어요',1500);}await loadMkt();updHud();return;}
   else if(a==='mkTake'){const x=await NET.call('pg_mkt_take',{id:k});if(x){S.coins+=x.price;save();popIcon('💰');floatText(`+🪙${x.price}`,RM.me.g.position.clone().setY(4),RM.cam,'#ffd84a');toast(`💰 ${itName(x.it)}이(가) 팔렸어요! 🪙${x.price}`,1800);}await loadMkt();updHud();return;}
   else if(a==='shX'){RM.work=false;ACT.k='';}
-  else if(a==='shBuy'){const it={c,k},p=buyPrice(it);if(S.coins<p)return;S.coins-=p;itAdd(it,1);save();RM.talkT=1.2;floatText(`-🪙${p}`,RM.me.g.position.clone().setY(4),RM.cam,'#ffd84a');toast(`🛒 ${itName(it)}을(를) 샀어요`,1200);}
+  else if(a==='shBuy'){const it={c,k},p=buyPrice(it);if(S.coins<p)return;if(c==='cloth'){const q=SEW.find(x=>x.k===k);if(!q||sewSeas(q)||(q.u&&!q.u()))return;}S.coins-=p;itAdd(it,1);save();RM.talkT=1.2;floatText(`-🪙${p}`,RM.me.g.position.clone().setY(4),RM.cam,'#ffd84a');toast(`🛒 ${itName(it)}을(를) 샀어요`,1200);}
   else if(a==='shSell'){const it={c,k};if(itHave(it)<1)return;itAdd(it,-1);const p=priceOf(it);S.coins+=p;save();RM.talkT=1.2;floatText(`+🪙${p}`,RM.me.g.position.clone().setY(4),RM.cam,'#ffd84a');}
   else if(a==='trAddG'){const kk=SHOP.gk||itOwned(SHOP.gc)[0];if(!kk)return;const it={c:SHOP.gc,k:kk},have=itHave(it),cur=(SHOP.give.find(x=>x.c===it.c&&x.k===it.k)||{n:0}).n;if(cur>=have){toast('가진 것보다 많이 담을 수 없어요');return;}addTo(SHOP.give,it);}
   else if(a==='trAddW'){const kk=SHOP.wk||itCatalog(SHOP.wc)[0];if(!kk)return;addTo(SHOP.want,{c:SHOP.wc,k:kk});}
