@@ -473,13 +473,15 @@ const DAILY_POOL=[{t:'원소 20개 캐기',ev:'mine',n:20,rw:{coins:15}},{t:'괴
 const kday=()=>{const d=new Date(Date.now()+9*36e5);return d.toISOString().slice(0,10);};
 function qInit(){S.mq=S.mq||{i:0,c:0};if(!S.mqv){if(S.mq.i>=10)S.mq.i++;S.mqv=1;}S.ship=S.ship||{lv:0};const day=kday();if(!S.dq||S.dq.day!==day){const p=[...DAILY_POOL.keys()].sort((a,b)=>hash(a,day.length+parseInt(day.replace(/-/g,'')),3)-hash(b,day.length+parseInt(day.replace(/-/g,'')),3)).slice(0,3);S.dq={day,l:p.map(k=>({k,c:0,got:0}))};save();}}
 const mqCur=()=>MAINQ[S.mq.i];
-const mqProg=q=>q.ev==='plv'?Math.min(planetLv(),q.lv):q.ev==='repair'?Math.min(S.ship.lv,q.lv):Math.min(S.mq.c,q.n),mqGoal=q=>q.ev==='repair'||q.ev==='plv'?q.lv:q.n;
+/* 12-13: 퀘스트보다 먼저 해 둔 일도 인정 (광산 입구·실험실은 다시 지을 수 없어서) */const mqPre=q=>q.ev==='stone'?(S.mineGate||((S.mat||{}).stone||0)>=q.n):q.ev==='gate'?!!S.mineGate:q.ev==='lab'?!!S.labB:false;
+const mqProg=q=>q.ev==='plv'?Math.min(planetLv(),q.lv):q.ev==='repair'?Math.min(S.ship.lv,q.lv):mqPre(q)?q.n:Math.min(S.mq.c,q.n),mqGoal=q=>q.ev==='repair'||q.ev==='plv'?q.lv:q.n;
 function qEv(ev,n=1){qInit();const q=mqCur();if(q&&q.ev===ev&&q.ev!=='repair'&&q.ev!=='plv'){const was=mqProg(q)>=mqGoal(q);S.mq.c+=n;if(!was&&mqProg(q)>=mqGoal(q))toast(`📋 퀘스트 완료: <b>${q.t}</b><br><small>단말기에서 보상을 받아요</small>`,2400);}
   if(q&&q.ev===ev&&(q.ev==='repair'||q.ev==='plv')&&mqProg(q)>=mqGoal(q))toast(`📋 퀘스트 완료: <b>${q.t}</b>`,2000);
   S.dq.l.forEach(o=>{const d=DAILY_POOL[o.k];if(d.ev===ev&&!o.got)o.c=Math.min(d.n,o.c+n);});save();updQuestBadge();/* 12-11: 단말기 퀘스트 화면이 열려 있으면 바로 다시 그림 */try{if(termApp==='quest'&&!$('#term').hidden)renderTerm();}catch(e){}}
 function giveRw(rw){if(rw.coins)S.coins+=rw.coins;if(rw.el)Object.entries(rw.el).forEach(([k,n])=>addEl(k,n));updHud();/* PIXELFX-PC: 빛 깜빡임 줄이기 설정이면 햇살 생략 */if(!(S.cfg&&S.cfg.noflash))window.__pcfx&&__pcfx.reward();}
 const rwText=rw=>[rw.coins?`🪙${rw.coins}`:'',...Object.entries(rw.el||{}).map(([k,n])=>`${k}×${n}`)].filter(Boolean).join(' · ');
 async function claimMain(){const q=mqCur();if(!q||mqProg(q)<mqGoal(q))return;giveRw(q.rw);S.mq.i++;S.mq.c=0;save();renderTerm();updQuestBadge();closeTerm();
+  {const nq=mqCur();if(nq&&mqProg(nq)>=mqGoal(nq))setTimeout(()=>toast(`📋 이미 해 둔 일이에요: <b>${nq.t}</b><br><small>단말기에서 바로 보상을 받아요</small>`,2400),300);}
   const nx=mqCur();await holoSay(q.say+(nx?`<br><br>다음 할 일: <b>${nx.t}</b> — ${nx.d}`:''),['알겠어요']);holoHide();}
 function claimDaily(i){const o=S.dq.l[i],d=DAILY_POOL[o.k];if(o.got||o.c<d.n)return;o.got=1;giveRw(d.rw);save();renderTerm();updQuestBadge();}
 function questReady(){qInit();const q=mqCur();return (q&&mqProg(q)>=mqGoal(q))||S.dq.l.some(o=>!o.got&&o.c>=DAILY_POOL[o.k].n);}
