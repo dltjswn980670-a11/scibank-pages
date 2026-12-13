@@ -78,13 +78,18 @@ const SUNK_MDL={'뽀글 물고기':'mfish','이끼 거북':'mturtle','해초 장
 /* 강화 비용 (12-09 코인 밸런스): 코인이 단계의 제곱으로 늘어요 — 한 달 수입의 약 2/3가 강화에 들어가게 */
 const swordCost=()=>({Fe:S.sword*2,Cu:Math.max(0,S.sword-1),coins:20*S.sword*S.sword}),pickCost=()=>({Fe:S.pick*2,coins:25*S.pick*S.pick});
 const hPowK=A=>A.lv>=10?4:A.lv>=8?3:A.lv>=5?1.8:1;
-function spawnMon(big,boss){const A=hPlace(),H=HT,nm0=boss?A.mon[2]:((A.monS&&A.monS[hStage()])||A.mon)[big?1:0],mdl=A.id==='sunk'&&SUNK_MDL[nm0],m=mdl?objMesh(mdl,1):objMesh('slime',A.kind);let x,z,k=0;do{x=(rnd()-.5)*(FL*2-14);z=(rnd()-.5)*(FW*2-6);k++;}while(k<20&&Math.hypot(x-H.pos.x,z-H.pos.z)<14);
+function spawnMon(big,boss){const A=hPlace(),H=HT,nm0=boss?A.mon[2]:((A.monS&&A.monS[hStage()])||A.mon)[big?1:0],mdl=A.id==='sunk'&&SUNK_MDL[nm0],m=mdl?objMesh(mdl,1):objMesh('slime',A.kind);let x,z,k=0;do{x=(rnd()-.5)*(FL*2-14);z=(rnd()-.5)*(FW*2-6);k++;}while(k<40&&(Math.hypot(x-H.pos.x,z-H.pos.z)<14||!monFree(x,z)));
   const sc=boss?2.8:big?1.7:1,sy=H.swim?.6+rnd()*3.4:0;m.scale.setScalar(sc);m.position.set(x,sy,z);if(boss){const cr=vmesh(new Geo().add(CYL(.55,.5,.4,10),'#ffd84a',{p:[0,0,0]}).add(CONE(.16,.4,4),'#ffd84a',{p:[.4,.35,0]}).add(CONE(.16,.4,4),'#ffd84a',{p:[-.4,.35,0]}).add(CONE(.16,.4,4),'#ffd84a',{p:[0,.35,.4]}).add(CONE(.16,.4,4),'#ffd84a',{p:[0,.35,-.4]}).build());cr.position.y=mdl==='moctopus'?3.2:1.85;m.add(cr);}
   H.scene.add(m);const pk0=hPowK(A),hp=Math.round((boss?400:big?50+Math.floor(rnd()*51):15+Math.floor(rnd()*16))*pk0);H.mons.push({m,hp,max:hp,pk:pk0,big:!!big,boss:!!boss,sc,sy,vx:0,vz:0,t:rnd()*2,hop:0,cd:0,nm:boss?A.mon[2]:((A.monS&&A.monS[hStage()])||A.mon)[big?1:0]});
   if(boss&&curTab==='hunt'){toast(`👑 우두머리 <b>${A.mon[2]}</b>이(가) 나타났어요!`,2600);}}
 function tapHunt(cx,cy){const r=rayAt(cx,cy,HT.cam),h=r.intersectObjects(HT.mons.map(o=>o.m),true)[0];if(h){let m=h.object;while(m&&!HT.mons.find(o=>o.m===m))m=m.parent;const o=HT.mons.find(q=>q.m===m);if(o){HT.target=o;return;}}
   const p=r.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),HT.swim?-HT.pos.y:0),new THREE.Vector3());if(p&&Math.abs(p.x)<FL&&Math.abs(p.z)<FW-1){HT.target={pt:p};}}
 const hColR=t=>t==='rock'?modelR('rock')*.75:colR(t);
+/* 12-13 끼임 방지: 괴물은 장식(바위·나무) 속으로 못 들어가요 · 1.4초 동안 가까워지지 못하면 칼이 닿으면 그 자리에서 공격, 아니면 그 괴물은 6초 건너뛰고 다른 괴물로 */
+const monFree=(x,z)=>HT.swim||HT.deco.every(m=>{const r=hColR(m.userData.t)*(m.scale.x);return !r||Math.hypot(x-m.position.x,z-m.position.z)>r+.5;});
+function huntStuck(H,o,dl,dt,now){let s=H.stk;if(!s||s.o!==o)s=H.stk={o,best:dl,t:0};if(dl<s.best-.3){s.best=dl;s.t=0;return 0;}s.t+=dt;if(s.t<1.4)return 0;
+  if(o.pt){H.target=null;H.stk=null;return 2;}if(dl<3+o.sc*1.1-.3)return 1;
+  o.skip=now+6000;H.target=null;H.stk=null;H.avoidS=-(H.avoidS||1);H.avoidT=.8;return 2;}
 const huntOk=p=>Math.abs(p.x)<FL-1&&Math.abs(p.z)<FW-1&&(HT.swim||HT.deco.every(m=>{const r=hColR(m.userData.t)*(m.scale.x);return !r||Math.hypot(p.x-m.position.x,p.z-m.position.z)>r+ME_R;}));
 /* 공격: 앞쪽(부채꼴) 사거리 안 괴물 모두 · 없으면 가까운 괴물 쪽으로 돌아서 */
 function huntAttack(){const H=HT;if(H.atk>0||cineOn)return;H.atk=.42;H.me.swing=1;const f=new THREE.Vector3(Math.sin(H.face),0,Math.cos(H.face));let hit=0;
@@ -94,15 +99,15 @@ function huntAttack(){const H=HT;if(H.atk>0||cineOn)return;H.atk=.42;H.me.swing=
 function stepHunt(dt,now){const H=HT,A=hPlace(),iv=inputVec();let mv=false;stepDive(dt);
   const ca=H.camA||0;
   /* 자동 사냥: 가장 가까운 괴물 옆으로 가서 공격 · HP 25 이하면 멈춤 */
-  if(H.auto&&!(iv.x||iv.y)){if(H.hp<=25){H.auto=false;toast('HP가 낮아서 자동 사냥을 멈췄어요',2200);renderPanel();}else if(!H.target||H.target.pt){const t=H.mons.slice().sort((a,b)=>a.m.position.distanceTo(H.pos)-b.m.position.distanceTo(H.pos))[0];if(t)H.target=t;}}
+  if(H.auto&&!(iv.x||iv.y)){if(H.hp<=25){H.auto=false;toast('HP가 낮아서 자동 사냥을 멈췄어요',2200);renderPanel();}else if(!H.target||H.target.pt){const t=(H.mons.some(o=>!(o.skip>now))?H.mons.filter(o=>!(o.skip>now)):H.mons).slice().sort((a,b)=>a.m.position.distanceTo(H.pos)-b.m.position.distanceTo(H.pos))[0];if(t)H.target=t;}}
   let dir=null;if(iv.x||iv.y){H.target=null;const ax=camAxes(H.cam,new THREE.Vector3(0,1,0));dir=ax.f.multiplyScalar(iv.y).addScaledVector(ax.r,iv.x);}
   else if(H.target){if(!H.target.pt&&!H.mons.includes(H.target))H.target=null;else{const tp=H.target.pt||H.target.m.position;const d=tp.clone().sub(H.pos);d.y=0;const reach=H.target.pt?.4:2.4+H.target.sc*1.0;
-    if(d.length()>reach)dir=d;else if(H.target.pt)H.target=null;else{H.face=Math.atan2(d.x,d.z);huntAttack();}}}
+    if(d.length()>reach){const k=huntStuck(H,H.target,d.length(),dt,now);if(k===1){H.face=Math.atan2(d.x,d.z);huntAttack();}else if(k===0)dir=d;}else{H.stk=null;if(H.target.pt)H.target=null;else{H.face=Math.atan2(d.x,d.z);huntAttack();}}}}
   if(H.held)huntAttack();
   if(dir&&dir.lengthSq()>1e-4){dir.normalize();
     /* 괴물·목적지로 갈 때 앞에 바위·나무가 있으면 옆으로 돌아감 (한번 고른 쪽을 잠시 유지) */
     if(H.target&&!(iv.x||iv.y)){const ok=d=>huntOk(H.pos.clone().addScaledVector(d,1.2))&&huntOk(H.pos.clone().addScaledVector(d,2.6));
-      if(!ok(dir)){const sd=H.avoidS||1;let pick=null;for(const a of [.45,.9,1.3,1.75])for(const k of [sd,-sd]){if(pick)break;const d2=dir.clone().applyAxisAngle(new THREE.Vector3(0,1,0),a*k);if(ok(d2)){pick=d2;H.avoidS=k;}}if(pick){dir=pick;H.avoidT=.5;}}
+      if(!ok(dir)){const sd=H.avoidS||1;let pick=null;for(const a of [.45,.9,1.3,1.75,2.2,2.7])for(const k of [sd,-sd]){if(pick)break;const d2=dir.clone().applyAxisAngle(new THREE.Vector3(0,1,0),a*k);if(ok(d2)){pick=d2;H.avoidS=k;}}if(pick){dir=pick;H.avoidT=.5;}}
       else if(H.avoidT>0)H.avoidT-=dt;else H.avoidS=0;}
     const st=dir.clone().multiplyScalar(9*mvK()*dt),np=H.pos.clone().add(st);if(huntOk(np)){H.pos.copy(np);mv=true;}else{const a=H.pos.clone().add(new THREE.Vector3(st.x,0,0)),b=H.pos.clone().add(new THREE.Vector3(0,0,st.z));if(huntOk(a)){H.pos.copy(a);mv=true;}else if(huntOk(b)){H.pos.copy(b);mv=true;}else if(H.target&&H.target.pt)H.target=null;}H.face=Math.atan2(dir.x,dir.z);}
   H.atk-=dt;H.hit-=dt;if(H.swim)swimStep(H,dt,now,mv);else{H.pos.y=0;H.me.g.rotation.x=0;}H.me.g.position.copy(H.pos);if(H.swim)H.me.g.position.y+=Math.sin(now/520)*.18;H.me.g.rotation.order='YXZ';H.me.g.rotation.y=H.face;animChar(H.me,dt,mv,(H.swim?7:11)*legK());if(H.meFx)H.meFx(H.me,dt);
@@ -110,8 +115,8 @@ function stepHunt(dt,now){const H=HT,A=hPlace(),iv=inputVec();let mv=false;stepD
   /* 게이트 소용돌이 */H.gates.forEach(g=>g.m.traverse(o=>{if(o.userData.swirl)o.rotation.z+=dt*2;}));
   H.mons.forEach(o=>{o.t-=dt;o.cd-=dt;const toMe=H.pos.clone().sub(o.m.position);toMe.y=0;const dist=toMe.length();
     if(o.t<=0){o.t=(o.big?1.4:.8)+rnd()*1.2;const chase=dist<(o.boss?14:10);const a=chase?Math.atan2(toMe.x,toMe.z):rnd()*6.28,sp=(chase?3.4:1.6)*(o.big?.6:1)*(o.boss?.8:1);o.vx=Math.sin(a)*sp;o.vz=Math.cos(a)*sp;o.hop=.5;o.m.rotation.y=a;}
-    if(H.swim){const nx=o.m.position.x+o.vx*dt*.8,nz=o.m.position.z+o.vz*dt*.8;if(Math.abs(nx)<FL-6&&Math.abs(nz)<FW-2){o.m.position.x=nx;o.m.position.z=nz;}o.vx*=1-dt*.3;o.vz*=1-dt*.3;o.m.position.y=o.sy+Math.sin(now/600+o.max)*.45;}
-    else if(o.hop>0){o.hop-=dt;const nx=o.m.position.x+o.vx*dt,nz=o.m.position.z+o.vz*dt;if(Math.abs(nx)<FL-6&&Math.abs(nz)<FW-2){o.m.position.x=nx;o.m.position.z=nz;}o.m.position.y=Math.sin((.5-o.hop)/.5*Math.PI)*.9*(o.big?.6:1);}else o.m.position.y=0;
+    if(H.swim){const nx=o.m.position.x+o.vx*dt*.8,nz=o.m.position.z+o.vz*dt*.8;if(Math.abs(nx)<FL-6&&Math.abs(nz)<FW-2&&(monFree(nx,nz)||!monFree(o.m.position.x,o.m.position.z))){o.m.position.x=nx;o.m.position.z=nz;}o.vx*=1-dt*.3;o.vz*=1-dt*.3;o.m.position.y=o.sy+Math.sin(now/600+o.max)*.45;}
+    else if(o.hop>0){o.hop-=dt;const nx=o.m.position.x+o.vx*dt,nz=o.m.position.z+o.vz*dt;if(Math.abs(nx)<FL-6&&Math.abs(nz)<FW-2&&(monFree(nx,nz)||!monFree(o.m.position.x,o.m.position.z))){o.m.position.x=nx;o.m.position.z=nz;}o.m.position.y=Math.sin((.5-o.hop)/.5*Math.PI)*.9*(o.big?.6:1);}else o.m.position.y=0;
     if(o.flash>0){o.flash-=dt;}const sq=1+Math.sin(now/120+o.max)*.06;o.m.scale.set(o.sc*sq,o.sc/sq,o.sc*sq);
     if(dist<1.6+o.sc*.9&&o.cd<=0){o.cd=o.big?1.6:1.1;const dmg=Math.round((o.boss?8+Math.floor(rnd()*8):o.big?5+Math.floor(rnd()*11):1+Math.floor(rnd()*5))*(1+((o.pk||1)-1)*.5));H.hp-=dmg;H.hit=0;floatText('-'+dmg,H.pos.clone().add(new THREE.Vector3(0,4,0)),H.cam,'#ff7a7a');/* PIXELFX-PC */window.__pcfx&&__pcfx.hurt(H.scene,bendP(H.pos.clone().add(new THREE.Vector3(0,2,0))));
       if(H.hp<=0){H.hp=0;H.auto=false;H.held=false;S.huntBan=Date.now()+HUNT_BAN;save();toast('기절했어요… 행성으로 돌아가 30초 쉬어요',2600);setTimeout(()=>warpTo('planet'),300);}}});
@@ -121,7 +126,7 @@ function stepHunt(dt,now){const H=HT,A=hPlace(),iv=inputVec();let mv=false;stepD
   {const cp=H.cam.position,hd=H.pos.clone().setY(H.pos.y+1.6),seg=hd.clone().sub(cp),L=seg.length();seg.normalize();H.deco.forEach(m=>{const t0=m.userData.t,hh=(MODEL_H[t0]||2)*m.scale.y,c=m.position.clone().setY(hh*.55),v=c.sub(cp),t=v.dot(seg),rr=Math.max(modelR(t0)*m.scale.x*.8,.6);m.visible=!(t>0&&t<L-3&&v.addScaledVector(seg,-t).length()<rr);});}applyEnv(H,H.pos,new THREE.Vector3(0,1,0),new THREE.Vector3(1,0,0),new THREE.Vector3(0,0,-1),H.cam.far);post.uniforms.uPR.value=0;post.uniforms.uH0.value=0;post.uniforms.uHF.value*=.3;if(A.under)waterTint(H,hStage(),now,dt);
   xStep(dt,now);H.fx.g.visible=!A.under;if(!A.under)H.fx.step(dt,H.pos,new THREE.Vector3(0,1,0),(x,z)=>Math.abs(x+H.pos.x)<FL+4&&Math.abs(z+H.pos.z)<FW+3?0:-40);}
 function hitMon(o){sfx('hit');vib(15);const A=hPlace(),dmg=Math.max(1,Math.round(hAtk()*(.8+rnd()*.4)));o.hp-=dmg;floatText('-'+dmg,o.m.position.clone().add(new THREE.Vector3(0,2+o.sc,0)),HT.cam,'#fff27a');burst(HT.scene,o.m.position.clone().add(new THREE.Vector3(0,1.5,0)),0xffffff,3);/* PIXELFX-PC */window.__pcfx&&__pcfx.hit(HT.scene,bendP(o.m.position.clone().add(new THREE.Vector3(0,1.5,0))),'steel');
-  const kb=o.m.position.clone().sub(HT.pos).setY(0).normalize().multiplyScalar(o.boss?0:o.big?.4:1);o.m.position.add(kb);
+  const kb=o.m.position.clone().sub(HT.pos).setY(0).normalize().multiplyScalar(o.boss?0:o.big?.4:1);{const q=o.m.position.clone().add(kb);if(monFree(q.x,q.z))o.m.position.copy(q);}
   if(o.hp<=0){HT.scene.remove(o.m);HT.mons.splice(HT.mons.indexOf(o),1);if(HT.target===o)HT.target=null;burst(HT.scene,o.m.position,A.col,o.boss?30:14);/* PIXELFX-PC */if(window.__pcfx){const q=bendP(o.m.position.clone().add(new THREE.Vector3(0,1.4+o.sc*.5,0)));__pcfx.poof(HT.scene,q,A.col,o.boss||o.big);setTimeout(()=>__pcfx.coins(HT.scene,q),120);}try{monDex(A,o.big,o.boss);}catch(e){}
     const n=o.boss?10+Math.floor(rnd()*5):o.big?3+Math.floor(rnd()*3):1+Math.floor(rnd()*2),got={};for(let i=0;i<n;i++){const e=A.pool[Math.floor(rnd()*A.pool.length)];got[e]=(got[e]||0)+1;}Object.entries(got).forEach(([e,k])=>addEl(e,k));
     const c=Math.round((o.boss?60:o.big?8:3)*(o.pk||1));S.coins+=c;S.kills++;qEv('kill');xKill();const pk=hProg(),st=hStage();
